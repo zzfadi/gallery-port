@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zero to Hero in Kiro · Fadi Zuabi</title>
+<meta name="description" content="A hands-on course on building with Kiro and Kiro Crew, in Fadi's own words. Built twice, by two AI models: same lessons and videos, you pick the interface.">
+<meta name="theme-color" content="#0A0C14">
+<link rel="icon" href="data:,">
+<script>
+/* ── config ─────────────────────────────────────────────────────────────
+   HOME_URL: the landing shown under the folding corner (his live site).
+   C1_TARGET: option 1, the course built by Gemini 4 Neon (its built app lives in b/).
+*/
+const HOME_URL = "https://zuabi.dev/";
+const C1_TARGET = "b/";
+/* our flags → Creator-1's flags */
+const C1_QUERY = { mode: ["release", { full: "full" }], review: ["showReview", { "1": "1" }] };
+
+function deepHash() { return /^#\/(lesson|level|glossary|lab)/.test(location.hash) ? location.hash : ""; }
+function ourQuery() { const p = new URLSearchParams(location.search); p.delete("to"); const s = p.toString(); return s ? "?" + s : ""; }
+function c1Href() {
+  const p = new URLSearchParams(location.search), o = new URLSearchParams();
+  for (const [k, [k2, map]] of Object.entries(C1_QUERY)) if (map[p.get(k)]) o.set(k2, map[p.get(k)]);
+  const s = o.toString();
+  return C1_TARGET + (s ? "?" + s : "") + deepHash();
+}
+if (new URLSearchParams(location.search).get("to") === "b") location.replace(c1Href());
+</script>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('shared/fonts/bricolage-grotesque.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('shared/fonts/barlow-condensed-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Newsreader';src:url('shared/fonts/newsreader.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Newsreader';src:url('shared/fonts/newsreader-italic.woff2') format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+@view-transition{navigation:auto}
+
+:root{--ink:#F5F3EE;--dim:#B7BCCB;--amber:#F7AC08;--night:#0A0C14;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.4,.5,1);--f:72px;--p:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--night);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit;text-decoration:none}
+
+/* ── stage 0 · the landing: his live site, his night sky + gold wafer underneath while it loads ── */
+#land{position:fixed;inset:0;background:radial-gradient(120% 85% at 50% 28%,#262d42 0%,#151929 46%,#0A0C14 100%);overflow:hidden;perspective:1800px}
+#land iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s}
+#land iframe.on{opacity:1}
+.wafer{position:absolute;left:50%;top:58%;width:150vmax;height:150vmax;margin-left:-75vmax;transform-origin:50% 0;transform:rotateX(74deg);border-radius:50%;
+  background:repeating-linear-gradient(0deg,rgba(40,24,0,.38) 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,rgba(40,24,0,.38) 0 1px,transparent 1px 34px),
+    radial-gradient(closest-side,#ffd56b 0%,#f7ac08 30%,#b47606 55%,#5a3c03 78%,#2a1c02 100%);
+  -webkit-mask:radial-gradient(closest-side,#000 92%,transparent 100%);mask:radial-gradient(closest-side,#000 92%,transparent 100%)}
+.mast{position:absolute;top:22px;left:26px;font:700 17px/1 'Bricolage Grotesque';letter-spacing:-.01em}
+/* as the page peels, the landing tips back a little: the course comes forward */
+.opening #land{transform:scale(calc(1 - .06 * var(--p)));filter:brightness(calc(1 - .5 * var(--p)));transform-origin:0 100%}
+
+/* ── stage 1 · the folding corner ──
+   --f is the fold size; --p (0..1) is how far the peel has gone. The course shows through the folded-back
+   triangle and the paper flap lies over it. JS breathes --f when idle, grows it on hover, and sweeps it on click. */
+#course{position:fixed;inset:0;z-index:5;clip-path:polygon(100% 0,100% var(--f),calc(100% - var(--f)) 0)}
+.flapwrap{position:fixed;top:0;right:0;z-index:6;width:var(--f);height:var(--f);pointer-events:none;filter:drop-shadow(-6px 10px 14px rgba(0,0,0,.5))}
+.flap{position:absolute;inset:0;clip-path:polygon(0 0,0 100%,100% 100%);background:linear-gradient(45deg,#8f897c 0%,#d8d2c4 36%,#f3efe5 49.5%,#fffdf6 50%)}
+.flap::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,.55) 48%,transparent 50%)}
+/* the crease: a warm light along the fold line while it travels */
+.crease{position:fixed;top:0;right:0;z-index:6;width:var(--f);height:var(--f);pointer-events:none;opacity:calc(var(--p) * (1 - var(--p)) * 4);
+  background:linear-gradient(45deg,transparent 49.2%,rgba(255,213,107,.9) 49.8%,rgba(247,172,8,.35) 51%,transparent 54%);mix-blend-mode:screen}
+#corner{position:fixed;top:0;right:0;z-index:7;display:flex;align-items:flex-start;justify-content:flex-end;min-width:130px;min-height:110px}
+#corner .lab{margin:20px calc(var(--f) + 12px) 0 0;display:flex;align-items:center;gap:8px;font:600 14px/1 'Bricolage Grotesque';color:var(--ink);white-space:nowrap;
+  padding:8px 12px;border-radius:999px;background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:border-color .3s}
+#corner .lab i{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 18px 3px var(--amber)}}
+#corner:hover .lab,#corner:focus-visible .lab{border-color:var(--amber)}
+#corner:focus-visible{outline:none}
+.is-course #corner,.is-course .flapwrap,.is-course .crease{visibility:hidden}
+.opening #corner{pointer-events:none}.opening #corner .lab{opacity:0;transition:opacity .2s}
+
+/* ── the course scene: three layers that settle as the peel uncovers them ── */
+#course{background:var(--night);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#course:focus{outline:none}
+.scene{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.scene>*{position:absolute;will-change:transform}
+.sky{inset:-10%;background:radial-gradient(120% 85% at 50% 20%,#232a3e 0%,#131726 50%,#0A0C14 100%);transform:scale(calc(1.25 - .25 * var(--p)));transform-origin:100% 0}
+.stars{inset:-10%;opacity:.7;transform:translate(calc((1 - var(--p)) * 6%), calc((1 - var(--p)) * -6%)) scale(calc(1.4 - .4 * var(--p)));transform-origin:100% 0;
+  background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 32% 42%,#cfd6ff 50%,transparent),radial-gradient(1.4px 1.4px at 68% 12%,#fff 50%,transparent),
+    radial-gradient(1px 1px at 82% 36%,#ffe9b0 50%,transparent),radial-gradient(1px 1px at 48% 8%,#fff 50%,transparent),radial-gradient(1.2px 1.2px at 22% 64%,#cfd6ff 50%,transparent),
+    radial-gradient(1px 1px at 90% 70%,#fff 50%,transparent),radial-gradient(1.3px 1.3px at 58% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 6% 40%,#ffe9b0 50%,transparent);
+  background-size:520px 520px;animation:drift 90s linear infinite}
+@keyframes drift{to{background-position:520px -520px}}
+.sun{top:-30vmax;right:-30vmax;width:80vmax;height:80vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(247,172,8,.42),rgba(247,172,8,.12) 45%,transparent 70%);
+  transform:scale(calc(.6 + .4 * var(--p)));opacity:calc(.3 + .7 * var(--p))}
+.floor{left:50%;top:66%;width:150vmax;height:150vmax;margin-left:-75vmax;border-radius:50%;transform:translateY(calc((1 - var(--p)) * 34vh)) rotateX(76deg);transform-origin:50% 0;opacity:.42;
+  -webkit-mask:radial-gradient(closest-side,#000 80%,transparent 100%);mask:radial-gradient(closest-side,#000 80%,transparent 100%);
+  background:repeating-linear-gradient(0deg,rgba(40,24,0,.5) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(40,24,0,.5) 0 1px,transparent 1px 40px),
+    radial-gradient(closest-side,#ffd56b 0%,#f7ac08 26%,#b47606 50%,#5a3c03 72%,transparent 100%)}
+.scene-wrap{position:fixed;inset:0;perspective:1400px;pointer-events:none}
+
+.cbar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;transition:opacity .4s}
+.cbar .mast{position:static}
+body:not(.is-course) .cbar{opacity:0}
+.cbar .mast span{font-weight:500;font-size:14px;color:var(--dim);margin-left:10px}
+.back{font:600 14px/1 'Bricolage Grotesque';padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(10,12,20,.9);color:var(--dim);transition:color .25s,border-color .25s}
+.back:hover{color:var(--ink);border-color:var(--amber)}
+.inner{position:relative;z-index:2;min-height:calc(100% - 72px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px 44px;max-width:1040px;margin:0 auto}
+
+/* ── stage 2 · title, then the two courses arrive, each in its own voice ── */
+h1{font-weight:800;font-size:clamp(40px,6.4vw,88px);letter-spacing:-.045em;line-height:.95;text-wrap:balance}
+h1 .w{display:inline-block;clip-path:inset(-10% -5% -20% -5%)}
+h1 .w>span{display:inline-block;transform:translateY(105%)}
+h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(--amber)}
+.ask{margin:22px 0 22px;font:italic 400 clamp(21px,2.2vw,28px)/1.2 'Newsreader';color:var(--dim);opacity:0}
+/* shared progress: only when this browser has some */
+.prog{display:flex;align-items:center;gap:14px;margin-top:22px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);text-align:left;opacity:0}
+.prog[hidden]{display:none}
+.ring{width:40px;height:40px;flex:none}
+.ring circle{fill:none;stroke-width:4}
+.ring .t{stroke:rgba(255,255,255,.12)}
+.ring .b{stroke:var(--amber);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s var(--ease)}
+.prog b{display:block;font-size:14px}
+.prog small{display:block;font-size:12.5px;color:var(--dim);margin-top:2px}
+
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:960px;perspective:1600px}
+.pick{position:relative;display:flex;flex-direction:column;text-align:left;border-radius:22px;overflow:hidden;isolation:isolate;opacity:0;min-height:340px;
+  transition:transform .55s var(--ease),box-shadow .45s,border-color .35s}
+.pick:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.art{position:relative;flex:1;min-height:180px;overflow:hidden}
+.label{position:relative;padding:18px 24px 22px;display:grid;gap:6px}
+.opt{font:600 11px/1 'Barlow Condensed';letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+.go{position:absolute;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;transition:transform .5s var(--ease),background .3s}
+.pick:hover .go,.pick:focus-visible .go{transform:translateX(4px) rotate(-45deg)}
+.cont{position:absolute;top:14px;left:14px;z-index:3;font:600 10px/1 'Barlow Condensed';letter-spacing:.22em;text-transform:uppercase;padding:7px 10px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cont[hidden]{display:none}
+
+/* option 1 · Gemini 4 Neon: night arcade. Condensed caps, tube glow, a grid that runs */
+.neon{background:#05060f;border:1px solid rgba(34,211,238,.35);color:#e8fbff;transform-origin:0 50%}
+.neon:hover,.neon:focus-visible{border-color:#22d3ee;box-shadow:0 0 0 1px rgba(34,211,238,.5),0 0 60px -10px rgba(34,211,238,.55),0 0 120px -30px rgba(236,72,153,.6);transform:translateY(-6px) rotateY(3deg)}
+.neon .art{background:linear-gradient(180deg,#05060f 0%,#140a2a 55%,#2a0838 100%)}
+.neon .grid{position:absolute;left:-50%;right:-50%;bottom:-40%;height:120%;transform:perspective(320px) rotateX(62deg);transform-origin:50% 100%;
+  background:linear-gradient(transparent 0 0),repeating-linear-gradient(0deg,rgba(236,72,153,.7) 0 1.5px,transparent 1.5px 32px),repeating-linear-gradient(90deg,rgba(34,211,238,.6) 0 1.5px,transparent 1.5px 48px);
+  -webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%);animation:run 3.2s linear infinite}
+.neon:hover .grid{animation-duration:.9s}
+@keyframes run{to{background-position:0 32px,0 32px,0 0}}
+.neon .horizon{position:absolute;left:0;right:0;top:44%;height:2px;background:linear-gradient(90deg,transparent,#ec4899 20%,#22d3ee 50%,#a855f7 80%,transparent);box-shadow:0 0 18px #ec4899,0 0 40px #22d3ee}
+.neon .wall{position:absolute;inset:10% 10% 30%;display:flex;justify-content:center;align-items:center;transform-style:preserve-3d}
+.neon .shot{position:absolute;width:46%;aspect-ratio:16/9;border-radius:6px;object-fit:cover;border:1px solid rgba(34,211,238,.7);box-shadow:0 0 24px -4px rgba(34,211,238,.8);
+  filter:grayscale(1) contrast(1.2) brightness(.9);mix-blend-mode:screen;transition:transform .7s var(--ease),filter .5s}
+.neon .shot:nth-child(1){transform:translate(-62%,6%) rotateY(28deg) scale(.86)}
+.neon .shot:nth-child(2){transform:translateZ(30px);z-index:2;border-color:#ec4899;box-shadow:0 0 30px -4px rgba(236,72,153,.9)}
+.neon .shot:nth-child(3){transform:translate(62%,6%) rotateY(-28deg) scale(.86)}
+.neon:hover .shot{filter:grayscale(0) contrast(1.1) saturate(1.3);mix-blend-mode:normal}
+.neon:hover .shot:nth-child(1){transform:translate(-78%,-2%) rotateY(18deg) scale(.92)}
+.neon:hover .shot:nth-child(2){transform:translateZ(60px) scale(1.08)}
+.neon:hover .shot:nth-child(3){transform:translate(78%,-2%) rotateY(-18deg) scale(.92)}
+.neon .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);pointer-events:none}
+.neon .scan::after{content:"";position:absolute;left:0;right:0;height:30%;top:-30%;background:linear-gradient(transparent,rgba(34,211,238,.18),transparent);animation:sweep 3.6s linear infinite}
+@keyframes sweep{to{top:110%}}
+.neon .label{background:linear-gradient(180deg,rgba(5,6,15,0),#05060f 30%)}
+.neon .opt{color:#7ff3ff}
+.neon .name{font:600 clamp(34px,4vw,54px)/.9 'Barlow Condensed';text-transform:uppercase;letter-spacing:.01em;
+  background:linear-gradient(90deg,#22d3ee,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(168,85,247,.55))}
+.neon .go{border:1px solid rgba(34,211,238,.6);color:#7ff3ff;box-shadow:0 0 14px -2px rgba(34,211,238,.6)}
+.neon .cont{color:#7ff3ff;border:1px solid rgba(34,211,238,.6);background:rgba(5,6,15,.6)}
+
+/* option 2 · Claude Opus 5.5 + Fable 5.2: warm paper. Serif ink, prints on a desk */
+.ink{background:#efe6d6;border:1px solid rgba(255,240,215,.5);color:#201812;transform-origin:100% 50%}
+.ink::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.55;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ink::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 85% 0%,rgba(217,119,87,.25),transparent 55%),radial-gradient(90% 70% at 0% 100%,rgba(180,118,6,.16),transparent 60%)}
+.ink:hover,.ink:focus-visible{border-color:#fff3dc;box-shadow:0 30px 70px -24px rgba(217,119,87,.7),0 0 0 1px rgba(255,240,215,.7);transform:translateY(-6px) rotateY(-3deg)}
+.ink .desk{position:absolute;inset:14% 12% 6%;transform-style:preserve-3d}
+.ink .print{position:absolute;left:50%;top:50%;width:48%;aspect-ratio:16/9;object-fit:cover;padding:5px 5px 16px;background:#fffaf0;border-radius:2px;
+  box-shadow:0 14px 26px -12px rgba(60,30,10,.55),0 1px 0 rgba(0,0,0,.08);filter:sepia(.35) saturate(.85);transition:transform .8s var(--spring),filter .5s}
+.ink .print:nth-child(1){transform:translate(-92%,-46%) rotate(-9deg)}
+.ink .print:nth-child(2){transform:translate(-50%,-56%) rotate(2deg);z-index:2}
+.ink .print:nth-child(3){transform:translate(-8%,-44%) rotate(8deg)}
+.ink:hover .print{filter:sepia(0) saturate(1)}
+.ink:hover .print:nth-child(1){transform:translate(-112%,-40%) rotate(-14deg)}
+.ink:hover .print:nth-child(2){transform:translate(-50%,-68%) rotate(-1deg) scale(1.08)}
+.ink:hover .print:nth-child(3){transform:translate(12%,-38%) rotate(13deg)}
+.ink .opt{color:#9a4a2c}
+.ink .name{font:italic 400 clamp(34px,3.8vw,50px)/.95 'Newsreader';letter-spacing:-.025em;position:relative;width:max-content;max-width:100%}
+.ink .name span{display:block;margin-top:6px;font:400 .44em/1.1 'Bricolage Grotesque';font-style:normal;color:#7a5a44;letter-spacing:0}
+.ink .stroke{position:absolute;left:-2%;bottom:-10px;width:70%;height:14px;overflow:visible}
+.ink .stroke path{fill:none;stroke:#d97757;stroke-width:3;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;transition:stroke-dashoffset .9s var(--ease)}
+.ink:hover .stroke path,.ink:focus-visible .stroke path{stroke-dashoffset:0}
+.ink .go{border:1px solid rgba(32,24,18,.35);color:#201812}
+.ink:hover .go{background:#201812;color:#efe6d6}
+.ink .cont{color:#9a4a2c;border:1px solid rgba(154,74,44,.45);background:rgba(255,250,240,.7)}
+
+/* the entrance, once the peel has passed the middle */
+.enter h1 .w>span{animation:rise .8s var(--ease) both;animation-delay:calc(var(--i) * 70ms)}
+@keyframes rise{to{transform:none}}
+.enter .prog{animation:fade .6s .35s var(--ease) both}
+.enter .ask{animation:fade .6s .45s var(--ease) both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.enter .neon{animation:neon-in 1s .5s both}
+@keyframes neon-in{
+  0%{opacity:0;transform:translateX(-60px) skewX(-6deg);filter:brightness(2.2) hue-rotate(40deg)}
+  12%{opacity:.9} 16%{opacity:.15} 24%{opacity:1} 30%{opacity:.35} 40%{opacity:1;filter:brightness(1.4)}
+  70%{transform:translateX(4px) skewX(.5deg)}
+  100%{opacity:1;transform:none;filter:none}}
+.enter .ink{animation:ink-in 1s .62s cubic-bezier(.16,1,.3,1) both}
+@keyframes ink-in{
+  0%{opacity:1;clip-path:circle(0% at 82% 78%);transform:translateY(26px) rotate(1.6deg)}
+  100%{opacity:1;clip-path:circle(150% at 82% 78%);transform:none}}
+.enter .ink .print{animation:drop .9s .9s var(--spring) both}
+.enter .ink .print:nth-child(2){animation-delay:1s}.enter .ink .print:nth-child(3){animation-delay:1.08s}
+@keyframes drop{from{opacity:0;translate:0 -30px;scale:1.15}}
+.enter .neon .shot{animation:boot .5s 1.05s steps(4) both}
+.enter .neon .shot:nth-child(2){animation-delay:1.15s}.enter .neon .shot:nth-child(3){animation-delay:1.22s}
+@keyframes boot{from{opacity:0}}
+
+/* ── stage 3 · the pick grows into its course (View Transition), then the course loads ── */
+.pick.full{position:fixed;inset:0;z-index:20;border-radius:0;min-height:0;opacity:1;animation:none!important;transform:none!important;box-shadow:none}
+.pick.full .label{position:absolute;inset:auto 0 0 0;padding:0 6vw 9vh}
+.pick.full .name{font-size:clamp(56px,9vw,140px)}
+.pick.full .go,.pick.full .cont,.pick.full .opt{opacity:0}
+.pick.full .desk{inset:10% 6% 34% 38%}
+.pick.full .neon,.neon.full .wall{inset:12% 12% 40%}
+.pick.full .stroke path{stroke-dashoffset:0}
+@media (max-width:760px){.pick.full .desk{inset:14% 4% 46% 4%}.neon.full .wall{inset:16% 6% 50%}}
+.chose .inner>*:not(.picks),.chose .cbar{opacity:0;transition:opacity .25s}
+.chose .picks{perspective:none}   /* a perspective would trap the fixed panel inside the grid */
+::view-transition-group(chosen){animation-duration:.8s;animation-timing-function:cubic-bezier(.7,0,.2,1)}
+::view-transition-old(chosen){animation:vt-fade .22s linear both;height:100%;object-fit:cover}
+::view-transition-new(chosen){animation:none;height:100%;object-fit:cover}
+@keyframes vt-fade{to{opacity:0}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+
+@media (max-width:760px){
+  #corner .lab{font-size:13px;margin-top:16px}
+  .cbar{padding:14px 16px}
+  .inner{justify-content:flex-start;padding-top:8px}
+  .picks{grid-template-columns:1fr;gap:14px}
+  .pick{min-height:250px}
+  .art{min-height:140px}
+  .label{padding:14px 20px 18px}
+  .go{right:16px;bottom:16px;width:40px;height:40px}
+  .ask{margin:18px 0 16px}
+  .neon{transform-origin:50% 0}.ink{transform-origin:50% 100%}
+  @keyframes neon-in{0%{opacity:0;transform:translateY(-30px);filter:brightness(2.2) hue-rotate(40deg)}12%{opacity:.9}16%{opacity:.15}24%{opacity:1}30%{opacity:.35}40%{opacity:1;filter:brightness(1.4)}100%{opacity:1;transform:none;filter:none}}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  h1 .w>span{transform:none}.ask,.prog,.pick{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<div id="land">
+  <div class="wafer"></div>
+  <div class="mast">Fadi Zuabi</div>
+</div>
+
+<a id="corner" href="#courses" aria-label="New course: Zero to Hero in Kiro"><span class="lab"><i></i>New course</span></a>
+<div class="flapwrap" aria-hidden="true"><div class="flap"></div></div>
+<div class="crease" aria-hidden="true"></div>
+
+<main id="course" tabindex="-1" aria-label="Zero to Hero in Kiro">
+  <div class="scene" aria-hidden="true"><div class="sky"></div><div class="stars"></div><div class="sun"></div><div class="scene-wrap"><div class="floor"></div></div></div>
+  <div class="cbar">
+    <a class="mast" href="https://zuabi.dev/">Fadi Zuabi<span>/ Kiro course</span></a>
+    <a class="back" id="back" href="./">← Back</a>
+  </div>
+  <div class="inner">
+    <h1 aria-label="Zero to Hero in Kiro"><span class="w"><span style="--i:0">Zero</span></span> <span class="w"><span style="--i:1">to</span></span> <span class="w"><span style="--i:2">Hero</span></span> <span class="w"><span style="--i:3">in</span></span> <span class="w"><span class="kiro" style="--i:4">Kiro</span></span></h1>
+    <div class="prog" id="prog" hidden>
+      <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="t" cx="22" cy="22" r="18"/><circle class="b" id="ringBar" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg>
+      <div><b id="progText"></b><small id="progRank"></small></div>
+    </div>
+    <h2 class="ask">Which model built your course?</h2>
+    <div class="picks">
+      <a class="pick neon" id="toB" data-view="b" href="b/">
+        <span class="art" aria-hidden="true">
+          <span class="grid"></span><span class="horizon"></span>
+          <span class="wall"><img class="shot" alt="" data-p="p/m1-t2-02.jpg"><img class="shot" alt="" data-p="p/m1-t2-10.jpg"><img class="shot" alt="" data-p="p/m1-t1-06.jpg"></span>
+          <span class="scan"></span>
+        </span>
+        <span class="cont" hidden>Continue</span>
+        <span class="label"><span class="opt">Option 1</span><span class="name">Gemini 4 Neon</span></span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+      <a class="pick ink" id="toA" data-view="a" href="a/">
+        <span class="art" aria-hidden="true">
+          <span class="desk"><img class="print" alt="" data-p="p/m2-a1.jpg"><img class="print" alt="" data-p="p/m2-sb1n.jpg"><img class="print" alt="" data-p="p/m2-kc.jpg"></span>
+        </span>
+        <span class="cont" hidden>Continue</span>
+        <span class="label"><span class="opt">Option 2</span><span class="name">Claude Opus 5.5 <span>+ Fable 5.2</span><svg class="stroke" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 40 3, 80 12, 120 6 S 180 4, 198 8"/></svg></span></span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const KEY = "kiro-course.view";
+  // a cross-page transition is skipped when the next page doesn't opt in (option 1): that's fine, keep it quiet
+  addEventListener("pageswap", e => { const t = e.viewTransition; if (!t) return; [t.ready, t.finished, t.updateCallbackDone].forEach(q => q.catch(() => {}));
+    const to = e.activation && e.activation.entry && e.activation.entry.url; if (to && !/\/a\/$|\/a\/index\.html$/.test(new URL(to).pathname)) t.skipTransition(); });
+  addEventListener("pagereveal", e => { const t = e.viewTransition; if (t) [t.ready, t.finished, t.updateCallbackDone].forEach(q => q.catch(() => {})); });
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const root = document.documentElement, body = document.body, land = $("#land"), course = $("#course"), corner = $("#corner");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const onKiroPath = /^\/kiro(\/|$)/.test(location.pathname);
+  const hash = deepHash(), qs = ourQuery();
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  let ringTo = null;   // the progress ring fills once the title has arrived
+
+  // links carry #/lesson/<slug>, ?mode and ?review through
+  $("#toA").href = `a/${qs}${hash}`;
+  $("#toB").href = c1Href();
+  if (onKiroPath) $("#back").href = "/";
+
+  // ── stage 1: the fold. --f (px) drives the corner; --p (0..1) drives the layers behind it ──
+  const full = () => Math.hypot(innerWidth, innerHeight) * 1.45;   // big enough to uncover the whole screen
+  const ease = p => p * p * p * (p * (p * 6 - 15) + 10);           // smootherstep, the same curve as his site's flip
+  let f = 72, mode = "idle", hover = false, t0 = performance.now(), raf = 0, tw = null;
+  const setF = (v, p) => { f = v; root.style.setProperty("--f", v.toFixed(2) + "px"); root.style.setProperty("--p", p.toFixed(4)); };
+  function idle(now) {
+    const g = hover ? 116 : 70 + 14 * Math.sin((now - t0) / 700);
+    setF(f + (g - f) * .12, 0); raf = requestAnimationFrame(idle);
+  }
+  // a timed sweep from f to `to`; `cb` at the end. Stays under 1.5 s.
+  function sweep(to, ms, cb, onp) {
+    cancelAnimationFrame(raf);
+    const from = f, start = performance.now(), F = full();
+    tw = { cb, to, F };
+    const step = now => {
+      const k = Math.min(1, (now - start) / ms), e = ease(k), v = from + (to - from) * e;
+      setF(v, Math.min(1, v / F)); onp && onp(v / F);
+      if (k < 1) raf = requestAnimationFrame(step); else { tw = null; cb(); }
+    };
+    raf = requestAnimationFrame(step);
+    // finish even if frames are throttled (background tab)
+    setTimeout(() => { if (tw && tw.cb === cb) { cancelAnimationFrame(raf); tw = null; setF(to, Math.min(1, to / F)); onp && onp(1); cb(); } }, ms + 400);
+  }
+  function done(m) {
+    body.classList.toggle("is-course", m === "course"); body.classList.remove("opening");
+    land.hidden = m === "course";
+    course.style.clipPath = m === "course" ? "none" : "";
+    document.title = m === "course" ? "Zero to Hero in Kiro · Pick your course" : "Fadi Zuabi";
+    if (m === "course") { cancelAnimationFrame(raf); course.focus({ preventScroll: true }); }
+  }
+  const enter = () => { if (!body.classList.contains("enter")) { body.classList.add("enter"); fillRing(); } };
+  function open(animate) {
+    if (!animate || reduce) { setF(full(), 1); enter(); return done("course"); }
+    body.classList.remove("enter"); body.classList.add("opening");
+    sweep(full(), 1150, () => done("course"), p => p > .42 && enter());
+  }
+  function close() {
+    done("land"); loadHome(); body.classList.remove("enter");
+    if (reduce) { setF(72, 0); return; }
+    setF(full(), 1); body.classList.add("opening");
+    sweep(72, 950, () => { body.classList.remove("opening"); setF(72, 0); t0 = performance.now(); raf = requestAnimationFrame(idle); });
+  }
+
+  // the landing under the corner is his live site (loaded only when someone sees the landing)
+  let homeLoaded = false;
+  function loadHome() {
+    if (homeLoaded) return; homeLoaded = true;
+    const fr = document.createElement("iframe");
+    fr.src = HOME_URL; fr.title = "Fadi Zuabi";
+    const show = () => fr.classList.add("on"); fr.addEventListener("load", show); setTimeout(show, 1500);
+    land.append(fr);
+  }
+
+  corner.addEventListener("pointerenter", () => hover = true);
+  corner.addEventListener("pointerleave", () => hover = false);
+  corner.addEventListener("click", e => { e.preventDefault(); history.pushState(null, "", "#courses"); open(true); });
+  $("#back").addEventListener("click", e => {
+    if (onKiroPath) return;                       // production /kiro/: Back goes to the real home page
+    e.preventDefault(); history.pushState(null, "", location.pathname + qs); close();
+  });
+  addEventListener("popstate", () => (location.hash === "#courses" || deepHash()) ? open(true) : close());
+  addEventListener("resize", () => { if (body.classList.contains("is-course")) setF(full(), 1); });
+
+  // ── stage 3: the chosen course grows to fill the screen, then loads ──
+  function choose(pick, e) {
+    try { localStorage.setItem(KEY, pick.dataset.view); } catch {}
+    if (reduce || !document.startViewTransition || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;   // plain link
+    e.preventDefault();
+    const go = () => location.href = pick.href;
+    pick.style.viewTransitionName = "chosen";
+    let left = false; const leave = () => { if (!left) { left = true; go(); } };
+    const t = document.startViewTransition(() => { body.classList.add("chose"); pick.classList.add("full"); });
+    t.finished.then(() => setTimeout(leave, 120), leave);
+    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
+    setTimeout(leave, 1400);
+  }
+  $$(".pick").forEach(p => p.addEventListener("click", e => choose(p, e)));
+  // coming back with the browser's back button: undo the grown state
+  addEventListener("pageshow", e => { if (e.persisted) { body.classList.remove("chose"); $$(".pick").forEach(p => { p.classList.remove("full"); p.style.viewTransitionName = ""; }); } });
+
+  // start: #courses, a lesson link, or /kiro/ opens the course screen straight away
+  if (location.hash === "#courses" || hash || onKiroPath) open(false);
+  else { done("land"); loadHome(); if (reduce) setF(72, 0); else raf = requestAnimationFrame(idle); }
+
+  // ── shared progress (kiro-course.done, written by both courses) ──
+  function fillRing() { if (ringTo != null) setTimeout(() => $("#ringBar").style.strokeDashoffset = ringTo, 500); }
+  fetch("shared/course.json", { cache: "no-cache" }).then(r => r.json()).then(c => {
+    // posters come from meta.mediaBase, written relative to a/ and b/ (or a full URL, such as R2)
+    const mb = new URL(c.meta.mediaBase, new URL("a/", location.href));
+    $$("img[data-p]").forEach(i => i.src = new URL(i.dataset.p, mb).href);
+    const P = new URLSearchParams(location.search), FULL = P.get("mode") === "full" || c.meta.releaseMode === "full", REVIEW = P.get("review") === "1";
+    const visible = x => (x.status === "live" || (REVIEW && x.status === "review")) && (FULL || x.release === "now");
+    const locked = lv => !FULL && lv.lockUntil && Date.now() < Date.parse(lv.lockUntil);
+    // lessons you can take now: the same count view A uses
+    const open = new Set(c.lessons.filter(l => !locked(c.levels.find(v => v.n === l.level)) && l.cuts.some(visible)).map(l => l.slug));
+    let done = [];
+    try { done = JSON.parse(get(c.meta.storagePrefix + "done") || "[]"); } catch {}
+    const n = new Set(done.filter(s => open.has(s))).size, total = open.size;   // same rule as view A
+    if (!n || !total) return;
+    const rank = n >= total ? "Hero" : c.levels[Math.min(5, Math.floor(n / total * 6))].rank;
+    $("#progText").textContent = `${n} of ${total} lessons done`;
+    $("#progRank").textContent = `Rank: ${rank}`;
+    $("#prog").hidden = false;
+    ringTo = (113.1 * (1 - n / total)).toFixed(1);
+    if (body.classList.contains("enter")) fillRing();
+    const last = get(KEY);
+    if (last === "a" || last === "b") $(`.pick[data-view="${last}"] .cont`).hidden = false;
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

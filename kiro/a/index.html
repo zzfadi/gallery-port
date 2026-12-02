@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero to Hero in Kiro · zuabi.dev</title>
+<meta name="description" content="A hands-on course on building with Kiro and Kiro Crew, in Fadi's own words, built from the real build of the Dental Crew app.">
+<meta name="theme-color" content="#07060b">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="loading">
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<canvas id="burst" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"><span></span></div>
+
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-lines" id="loaderLines"></div>
+    <div class="loader-bar"><span id="loaderBar"></span></div>
+    <div class="loader-count"><span>zero → hero</span></div>
+  </div>
+</div>
+
+<header class="hdr" id="hdr">
+  <a href="#/" class="logo" data-hover><span class="logo-mark"></span>zuabi.dev <small>/ kiro · view A</small></a>
+  <nav class="nav">
+    <a href="#/" data-nav="home">Course</a>
+    <a href="#/level/0" data-nav="level">Path</a>
+    <a href="#/lesson/demo" data-nav="demo">Demo</a>
+    <a href="#/glossary" data-nav="glossary">Glossary</a>
+    <a href="../b/" id="switchView" class="switch-view" title="Same lessons and videos, the other model's interface">Switch view ⇄</a>
+  </nav>
+  <button class="kbtn" id="kbtn" data-hover><span>Search lessons</span><kbd>⌘K</kbd></button>
+  <a class="xp" href="#/" id="xp" data-hover title="Your progress">
+    <svg viewBox="0 0 40 40"><defs><linearGradient id="xpgrad" x1="0" x2="1"><stop offset="0" stop-color="#3cf0c5"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs>
+      <circle class="track" cx="20" cy="20" r="16"/><circle class="bar" id="xpbar" cx="20" cy="20" r="16" stroke-dasharray="100.5" stroke-dashoffset="100.5"/></svg>
+    <span class="xp-txt"><b id="xpRank">Zero</b><span id="xpCount">0</span></span>
+  </a>
+</header>
+
+<main id="view"></main>
+
+<div class="pal" id="pal" role="dialog" aria-label="Search lessons">
+  <div class="pal-box">
+    <input id="palIn" placeholder="Search lessons and terms… try “agent” or “credits”" autocomplete="off">
+    <ul id="palList"></ul>
+  </div>
+</div>
+<a class="built-badge" href="../#courses" title="This course was built twice. Pick an interface on the intro page.">Option 2 · built by Claude Opus 5.5 + Fable 5.2</a>
+<div class="toast" id="toast"><div class="badge" id="toastBadge">+1</div><div><b id="toastT">Lesson complete</b><small id="toastS"></small></div></div>
+
+<script src="js/gl.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

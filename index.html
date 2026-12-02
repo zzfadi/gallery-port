@@ -178,6 +178,28 @@ html.js body.is-page .card:not(.is-open){transform:none!important}
 html.js body.is-page .card.is-open{visibility:visible;position:relative;height:auto;margin-top:var(--S,90vh);will-change:auto}
 html.js body.is-page .card.is-open .clip{position:relative;height:auto;overflow:visible;box-shadow:none;border-radius:0;background:none}
 html.js #spacer{display:block}
+
+/* ---- the new course: a corner that peels back from the top right and leads to /kiro/ ----
+   --f is the size of the fold. The script breathes it while idle, grows it on hover, and sweeps it over the whole window on click. */
+#nc-under{position:fixed;inset:0;z-index:8;pointer-events:none;clip-path:polygon(100% 0,100% var(--f,0px),calc(100% - var(--f,0px)) 0);
+  background:radial-gradient(90% 70% at 70% 20%,rgba(247,172,8,.22),rgba(247,172,8,0) 60%),radial-gradient(120% 90% at 50% 30%,#1b2135 0%,#0A0C14 70%)}
+#nc-flap{position:fixed;top:0;right:0;z-index:8;width:var(--f,0px);height:var(--f,0px);pointer-events:none;filter:drop-shadow(-6px 10px 14px rgba(0,0,0,.5))}
+#nc-flap::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,0 100%,100% 100%);background:linear-gradient(45deg,#8f897c 0%,#d8d2c4 36%,#f3efe5 49.5%,#fffdf6 50%)}
+#nc{position:fixed;top:0;right:0;z-index:9;display:flex;align-items:flex-start;justify-content:flex-end;min-width:130px;min-height:96px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#nc .lab{margin:14px calc(var(--f,64px) + 10px) 0 0;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;white-space:nowrap;
+  font:600 14px/1 'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;color:var(--ink);background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.18);transition:border-color .3s,opacity .2s}
+#nc .lab i{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:nc-beat 2.4s ease-in-out infinite}
+@keyframes nc-beat{50%{box-shadow:0 0 18px 3px var(--amber)}}
+#nc:focus-visible{outline:none}
+#nc:focus-visible .lab{outline:3px solid #9CC2FF;outline-offset:3px}
+@media (hover:hover){#nc:hover .lab{border-color:var(--amber)}}
+html.nc-go #nc{pointer-events:none}
+html.nc-go #nc .lab{opacity:0}
+@media (max-width:719px){#nc .lab{font-size:13px;margin-top:12px}}
+@media (prefers-reduced-motion:reduce){#nc .lab i{animation:none}}
+/* out of the way while a page is unrolled or open, and under a page from the archive */
+html.js #stage.is-moving~#nc,html.js #stage.is-moving~#nc-flap,html.js #stage.is-moving~#nc-under,
+html.js body.is-page #nc,html.js body.is-page #nc-flap,html.js body.is-page #nc-under{visibility:hidden}
 </style>
 </head>
 <body>
@@ -1274,6 +1296,10 @@ html.js #spacer{display:block}
 
 </div>
 
+<div id="nc-under" aria-hidden="true"></div>
+<div id="nc-flap" aria-hidden="true"></div>
+<a id="nc" href="kiro/#courses" aria-label="New course: Zero to Hero in Kiro"><span class="lab"><i></i>New course</span></a>
+
 <div id="spacer" aria-hidden="true"></div>
 <div id="probe" aria-hidden="true"></div>
 
@@ -1896,6 +1922,48 @@ html.js #spacer{display:block}
   }
   pin(); window.addEventListener('load', pin);
   requestAnimationFrame(function () { veil.classList.add('is-out'); });
+})();
+
+// The new course in the top-right corner: the corner breathes, grows on hover, and on click peels over the whole window, then /kiro/ opens on its choice screen.
+(function () {
+  'use strict';
+  var link = document.getElementById('nc'), root = document.documentElement;
+  if (!link || !window.requestAnimationFrame) return;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var f = 0, hover = false, t0 = performance.now(), raf = 0, going = false;
+  function ease(p) { return p * p * p * (p * (p * 6 - 15) + 10); }
+  function setF(v) { f = v; root.style.setProperty('--f', v.toFixed(2) + 'px'); }
+  function rest() { return window.innerWidth < 720 ? 52 : 64; }
+  function idle(now) {
+    var g = hover ? rest() + 40 : rest() + (reduced ? 0 : 10 * Math.sin((now - t0) / 700));
+    setF(f + (g - f) * 0.12);
+    raf = requestAnimationFrame(idle);
+  }
+  link.addEventListener('pointerenter', function () { hover = true; });
+  link.addEventListener('pointerleave', function () { hover = false; });
+  link.addEventListener('click', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;   // a new tab: the plain link
+    if (reduced || going) return;
+    ev.preventDefault();
+    going = true; cancelAnimationFrame(raf);
+    root.classList.add('nc-go');
+    var from = f, to = Math.hypot(window.innerWidth, window.innerHeight) * 2.05, start = performance.now(), ms = 900, href = link.href, left = false;
+    function leave() { if (!left) { left = true; location.href = href; } }
+    (function step(now) {
+      var k = Math.min(1, (now - start) / ms);
+      setF(from + (to - from) * ease(k));
+      if (k < 1) raf = requestAnimationFrame(step); else leave();
+    })(start);
+    setTimeout(leave, ms + 400);                                // even if frames are throttled
+  });
+  // back from the course with the browser's Back button: fold the corner up again
+  window.addEventListener('pageshow', function (ev) {
+    if (!ev.persisted) return;
+    going = false; root.classList.remove('nc-go'); setF(rest()); t0 = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(idle);
+  });
+  setF(rest());
+  raf = requestAnimationFrame(idle);
 })();
 </script>
 </body>
