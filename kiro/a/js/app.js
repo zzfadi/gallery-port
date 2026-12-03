@@ -55,7 +55,7 @@ function start(COURSE) {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const secs = d => { const [m, s] = d.split(":").map(Number); return m * 60 + s; };
   const levelRuntime = l => { const t = l.lessons.reduce((a, id) => a + secs(LESSONS[id].dur), 0); return t >= 60 ? `${Math.floor(t / 60)} min ${pad(t % 60)} s` : `${t} s`; };
-  const MODEL = { "model-2": "Model 2", "model-1": "Model 1" };
+  const MODEL = { "model-2": "Claude Opus 5.5", "model-1": "Gemini 4 Neon" };
   const VOICE = { real: "Real voice", cloned: "AI copy of Fadi's voice", mixed: "Real + AI voice" };
 
   // ---------- countdown to the Dec 4 release ----------
@@ -190,6 +190,11 @@ function start(COURSE) {
             frag.append(w);
           });
           c.replaceWith(frag);
+        } else if (c.nodeType === 1 && c.classList.contains("grad")) {
+          // Gradient text animates as one unit: Safari won't paint a parent's background-clip:text into split child spans.
+          const w = document.createElement("span"); w.className = "w";
+          c.replaceWith(w); w.append(c);
+          c.classList.add("ch"); c.style.setProperty("--i", i); i += c.textContent.length;
         } else if (c.nodeType === 1) walk(c);
       });
     };
@@ -440,7 +445,7 @@ function start(COURSE) {
       <div class="wrap">
         <h2 data-split>Start at <span class="grad">zero.</span></h2>
         <a class="btn btn-primary" style="margin-top:44px" href="#/level/0" data-magnetic data-hover>Begin <span class="arr">→</span></a>
-        <div class="foot"><span>© 2026 Fadi · zuabi.dev</span><span class="built-by">View A · built by model 2</span></div>
+        <div class="foot"><span>© 2026 Fadi · zuabi.dev</span><span class="built-by">View A · built by Claude Opus 5.5 + Fable 5.2</span></div>
       </div>
     </section>`;
   }
