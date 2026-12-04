@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/site.css">
+<script src="../shared/theme.js" data-theme="ink"></script>
 </head>
 <body class="loading">
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -27,13 +28,13 @@
 </div>
 
 <header class="hdr" id="hdr">
-  <a href="#/" class="logo" data-hover><span class="logo-mark"></span>zuabi.dev <small>/ kiro · view A</small></a>
+  <a href="#/" class="logo" data-hover><span class="logo-mark"></span>zuabi.dev <small>/ kiro</small></a>
   <nav class="nav">
     <a href="#/" data-nav="home">Course</a>
     <a href="#/level/0" data-nav="level">Path</a>
     <a href="#/lesson/demo" data-nav="demo">Demo</a>
     <a href="#/glossary" data-nav="glossary">Glossary</a>
-    <a href="../b/" id="switchView" class="switch-view" title="Same lessons and videos, the other model's interface">Switch view ⇄</a>
+    <a href="#/about" data-nav="about">About</a>
   </nav>
   <button class="kbtn" id="kbtn" data-hover><span>Search lessons</span><kbd>⌘K</kbd></button>
   <a class="xp" href="#/" id="xp" data-hover title="Your progress">
@@ -51,7 +52,6 @@
     <ul id="palList"></ul>
   </div>
 </div>
-<a class="built-badge" href="../#courses" title="This course was built twice. Pick an interface on the intro page.">Option 2 · built by Claude Opus 5.5 + Fable 5.2</a>
 <div class="toast" id="toast"><div class="badge" id="toastBadge">+1</div><div><b id="toastT">Lesson complete</b><small id="toastS"></small></div></div>
 
 <script src="js/gl.js"></script>

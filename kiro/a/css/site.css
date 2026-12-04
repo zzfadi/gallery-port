@@ -797,3 +797,17 @@ body.inner .built-badge, body.scrolled .built-badge { opacity: 0; translate: 0 1
 @media (hover: none) { .sc-tip { display: none; } }
 .lv-hero { overflow-x: clip; }
 .board-h { font-size: clamp(40px, 5vw, 76px); letter-spacing: -.045em; line-height: .95; font-weight: 600; }
+
+/* ── course-first pass: design switch, scope tags, About page ── */
+.foot-links { display: flex; gap: 22px; }
+.foot-links a { color: var(--ink); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.foot-links a:hover { border-color: hsl(var(--hue) 100% 70%); }
+.ls-meta .scope { padding: 5px 9px; border-radius: 99px; border: 1px solid var(--line); letter-spacing: .08em; }
+.ls-meta .sc-any { color: #3cf0c5; border-color: rgba(60,240,197,.35); }
+.about-body { max-width: 720px; display: grid; gap: 18px; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; color: #d9d4ec; padding-bottom: 80px; }
+.about-body h3 { margin-top: 28px; font-size: clamp(22px, 2vw, 28px); color: var(--ink); }
+.about-cmp { display: flex; flex-wrap: wrap; gap: 10px; }
+.about .ls-head, .about-body { max-width: 720px; margin-left: auto; margin-right: auto; }
+
+/* phones: nothing may widen the page, or fixed corners (progress ring, theme fold) slide off-screen */
+html { overflow-x: clip; }

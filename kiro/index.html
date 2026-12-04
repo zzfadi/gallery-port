@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zero to Hero in Kiro · Fadi Zuabi</title>
-<meta name="description" content="A hands-on course on building with Kiro and Kiro Crew, in Fadi's own words. Built twice, by two AI models: same lessons and videos, you pick the interface.">
+<meta name="description" content="A free, hands-on course on building with AI agents in Kiro, cut from the real build of the Dental Crew app, in Fadi's own words.">
 <meta name="theme-color" content="#0A0C14">
 <link rel="icon" href="data:,">
 <script>
@@ -18,7 +18,7 @@ const C1_TARGET = "b/";
 const C1_QUERY = { mode: ["release", { full: "full" }], review: ["showReview", { "1": "1" }] };
 
 function deepHash() { return /^#\/(lesson|level|glossary|lab)/.test(location.hash) ? location.hash : ""; }
-function ourQuery() { const p = new URLSearchParams(location.search); p.delete("to"); const s = p.toString(); return s ? "?" + s : ""; }
+function ourQuery() { const p = new URLSearchParams(location.search); p.delete("to"); p.delete("pick"); const s = p.toString(); return s ? "?" + s : ""; }
 function c1Href() {
   const p = new URLSearchParams(location.search), o = new URLSearchParams();
   for (const [k, [k2, map]] of Object.entries(C1_QUERY)) if (map[p.get(k)]) o.set(k2, map[p.get(k)]);
@@ -26,6 +26,12 @@ function c1Href() {
   return C1_TARGET + (s ? "?" + s : "") + deepHash();
 }
 if (new URLSearchParams(location.search).get("to") === "b") location.replace(c1Href());
+/* A link to a lesson or level goes straight there, in the theme this browser used last (Ink the first time).
+   The theme picker is the front door only: /kiro/ and the corner on zuabi.dev. */
+else if (deepHash() && new URLSearchParams(location.search).get("pick") !== "1") {
+  let last = null; try { last = localStorage.getItem("kiro-course.view"); } catch {}
+  location.replace(last === "b" ? c1Href() : "a/" + ourQuery() + deepHash());
+}
 </script>
 <style>
 @font-face{font-family:'Bricolage Grotesque';src:url('shared/fonts/bricolage-grotesque.woff2') format('woff2');font-weight:200 800;font-display:swap}
@@ -104,7 +110,8 @@ h1{font-weight:800;font-size:clamp(40px,6.4vw,88px);letter-spacing:-.045em;line-
 h1 .w{display:inline-block;clip-path:inset(-10% -5% -20% -5%)}
 h1 .w>span{display:inline-block;transform:translateY(105%)}
 h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(--amber)}
-.ask{margin:22px 0 22px;font:italic 400 clamp(21px,2.2vw,28px)/1.2 'Newsreader';color:var(--dim);opacity:0}
+.ask{margin:14px 0 22px;font:italic 400 clamp(19px,1.9vw,24px)/1.2 'Newsreader';color:var(--dim);opacity:0}
+.pitch{margin:20px auto 0;max-width:600px;font:400 clamp(15px,1.3vw,18px)/1.5 'Bricolage Grotesque';color:var(--ink);opacity:0}
 /* shared progress: only when this browser has some */
 .prog{display:flex;align-items:center;gap:14px;margin-top:22px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);text-align:left;opacity:0}
 .prog[hidden]{display:none}
@@ -176,7 +183,11 @@ h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(-
 .ink .opt{color:#9a4a2c}
 .ink .name{font:italic 400 clamp(34px,3.8vw,50px)/.95 'Newsreader';letter-spacing:-.025em;position:relative;width:max-content;max-width:100%}
 .ink .name span{display:block;margin-top:6px;font:400 .44em/1.1 'Bricolage Grotesque';font-style:normal;color:#7a5a44;letter-spacing:0}
-.ink .stroke{position:absolute;left:-2%;bottom:-10px;width:70%;height:14px;overflow:visible}
+.ink .stroke{position:absolute;left:-6%;bottom:-8px;width:112%;height:14px;overflow:visible}
+/* who designed each theme: a quiet line under its name */
+.by{font:500 13px/1.2 'Bricolage Grotesque';letter-spacing:.01em;margin-top:8px;padding-right:56px}
+.neon .by{color:#9fb4c9}.ink .by{color:#7a5a44;margin-top:14px}
+.pick.full .by{opacity:0}
 .ink .stroke path{fill:none;stroke:#d97757;stroke-width:3;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;transition:stroke-dashoffset .9s var(--ease)}
 .ink:hover .stroke path,.ink:focus-visible .stroke path{stroke-dashoffset:0}
 .ink .go{border:1px solid rgba(32,24,18,.35);color:#201812}
@@ -187,6 +198,7 @@ h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(-
 .enter h1 .w>span{animation:rise .8s var(--ease) both;animation-delay:calc(var(--i) * 70ms)}
 @keyframes rise{to{transform:none}}
 .enter .prog{animation:fade .6s .35s var(--ease) both}
+.enter .pitch{animation:fade .6s .3s var(--ease) both}
 .enter .ask{animation:fade .6s .45s var(--ease) both}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .enter .neon{animation:neon-in 1s .5s both}
@@ -232,13 +244,13 @@ h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(-
   .art{min-height:140px}
   .label{padding:14px 20px 18px}
   .go{right:16px;bottom:16px;width:40px;height:40px}
-  .ask{margin:18px 0 16px}
+  .ask{margin:10px 0 16px}.pitch{margin-top:14px;padding:0 6px}
   .neon{transform-origin:50% 0}.ink{transform-origin:50% 100%}
   @keyframes neon-in{0%{opacity:0;transform:translateY(-30px);filter:brightness(2.2) hue-rotate(40deg)}12%{opacity:.9}16%{opacity:.15}24%{opacity:1}30%{opacity:.35}40%{opacity:1;filter:brightness(1.4)}100%{opacity:1;transform:none;filter:none}}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
-  h1 .w>span{transform:none}.ask,.prog,.pick{opacity:1}
+  h1 .w>span{transform:none}.ask,.pitch,.prog,.pick{opacity:1}
 }
 </style>
 </head>
@@ -265,7 +277,8 @@ h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(-
       <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="t" cx="22" cy="22" r="18"/><circle class="b" id="ringBar" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg>
       <div><b id="progText"></b><small id="progRank"></small></div>
     </div>
-    <h2 class="ask">Which model built your course?</h2>
+    <p class="pitch">A free course in <span id="nLessons">short lessons</span>, cut from the real recordings of building one app with AI agents.</p>
+    <h2 class="ask">Same lessons, same progress. Pick your theme.</h2>
     <div class="picks">
       <a class="pick neon" id="toB" data-view="b" href="b/">
         <span class="art" aria-hidden="true">
@@ -274,7 +287,7 @@ h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(-
           <span class="scan"></span>
         </span>
         <span class="cont" hidden>Continue</span>
-        <span class="label"><span class="opt">Option 1</span><span class="name">Gemini 4 Neon</span></span>
+        <span class="label"><span class="opt">Theme</span><span class="name">Neon</span><span class="by">Designed by Gemini 4 Neon</span></span>
         <span class="go" aria-hidden="true">→</span>
       </a>
       <a class="pick ink" id="toA" data-view="a" href="a/">
@@ -282,7 +295,7 @@ h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(-
           <span class="desk"><img class="print" alt="" data-p="p/m2-a1.jpg"><img class="print" alt="" data-p="p/m2-sb1n.jpg"><img class="print" alt="" data-p="p/m2-kc.jpg"></span>
         </span>
         <span class="cont" hidden>Continue</span>
-        <span class="label"><span class="opt">Option 2</span><span class="name">Claude Opus 5.5 <span>+ Fable 5.2</span><svg class="stroke" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 40 3, 80 12, 120 6 S 180 4, 198 8"/></svg></span></span>
+        <span class="label"><span class="opt">Theme</span><span class="name">Ink<svg class="stroke" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 40 3, 80 12, 120 6 S 180 4, 198 8"/></svg></span><span class="by">Designed by Claude Opus 5.5 + Fable 5.2</span></span>
         <span class="go" aria-hidden="true">→</span>
       </a>
     </div>
@@ -336,7 +349,7 @@ h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(-
     body.classList.toggle("is-course", m === "course"); body.classList.remove("opening");
     land.hidden = m === "course";
     course.style.clipPath = m === "course" ? "none" : "";
-    document.title = m === "course" ? "Zero to Hero in Kiro · Pick your course" : "Fadi Zuabi";
+    document.title = m === "course" ? "Zero to Hero in Kiro · Pick your theme" : "Fadi Zuabi";
     if (m === "course") { cancelAnimationFrame(raf); course.focus({ preventScroll: true }); }
   }
   const enter = () => { if (!body.classList.contains("enter")) { body.classList.add("enter"); fillRing(); } };
@@ -407,6 +420,7 @@ h1 .kiro{font:italic 400 1.04em/1 'Newsreader';letter-spacing:-.02em;color:var(-
     let done = [];
     try { done = JSON.parse(get(c.meta.storagePrefix + "done") || "[]"); } catch {}
     const n = new Set(done.filter(s => open.has(s))).size, total = open.size;   // same rule as view A
+    if (total) $("#nLessons").textContent = `${total} short lessons`;   // 29 before the Dec 4 unlock, more after
     if (!n || !total) return;
     const rank = n >= total ? "Hero" : c.levels[Math.min(5, Math.floor(n / total * 6))].rank;
     $("#progText").textContent = `${n} of ${total} lessons done`;

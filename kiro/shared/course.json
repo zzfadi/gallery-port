@@ -85,7 +85,7 @@
    "order": 1,
    "title": "An agent is three things",
    "hook": "Swap any one of the three and you get a different agent.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "short",
    "needs": [],
    "body": [
@@ -138,7 +138,7 @@
    "order": 2,
    "title": "Stop memorizing the menus",
    "hook": "Every tool is the same loop with different buttons.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "explainer",
    "needs": [
     "what-an-agent-is"
@@ -184,7 +184,7 @@
    "order": 3,
    "title": "The five faces of Kiro",
    "hook": "IDE, agent view, CLI, web and Crew. Where each one fits.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "explainer",
    "needs": [],
    "body": [
@@ -260,7 +260,7 @@
    "order": 4,
    "title": "Skill, plugin, app",
    "hook": "Three words that get mixed up. Here's how I drew it.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "short",
    "needs": [
     "what-an-agent-is"
@@ -330,7 +330,7 @@
    "order": 5,
    "title": "Pick your permission mode",
    "hook": "How much do you trust it today?",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "short",
    "needs": [
     "what-an-agent-is"
@@ -406,7 +406,7 @@
    "order": 1,
    "title": "Why a dedicated agent workspace",
    "hook": "The whole week in under two minutes.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "explainer",
    "needs": [],
    "body": [
@@ -465,7 +465,7 @@
    "order": 2,
    "title": "A blank Mac and one link",
    "hook": "Can the agent install it all by itself?",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "explainer",
    "needs": [],
    "body": [
@@ -574,7 +574,7 @@
    "order": 3,
    "title": "Kiro Crew on a fresh Mac, the full tour",
    "hook": "Download, sign in, and every control on the first screen.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "walkthrough",
    "needs": [
     "blank-mac-one-link"
@@ -642,7 +642,7 @@
    "order": 4,
    "title": "Pick the model by cost",
    "hook": "Check the multiplier before the famous name.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "short",
    "needs": [
     "what-an-agent-is"
@@ -716,7 +716,7 @@
    "order": 5,
    "title": "Sketch it before you spec it",
    "hook": "Five ugly boxes beat five hundred words.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "any",
    "format": "explainer",
    "needs": [],
    "body": [
@@ -765,7 +765,7 @@
    "order": 6,
    "title": "Dictate your prompt",
    "hook": "Stop typing prompts. Say them.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "short",
    "needs": [],
    "body": [
@@ -821,7 +821,7 @@
    "order": 7,
    "title": "I pitched the app out loud",
    "hook": "No spec. Just the mic.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "short",
    "needs": [],
    "body": [
@@ -872,7 +872,7 @@
    "order": 8,
    "title": "Sketch pad, incognito and voice",
    "hook": "Three small things in the message box I kept using.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "short",
    "needs": [
     "sketch-before-spec"
@@ -920,7 +920,7 @@
    "order": 1,
    "title": "Conductor mode",
    "hook": "One chat. 82 tasks done.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "explainer",
    "needs": [
     "what-an-agent-is"
@@ -1029,7 +1029,7 @@
    "order": 2,
    "title": "Side chats keep context clean",
    "hook": "Ask about anything without polluting the main chat.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "short",
    "needs": [],
    "body": [
@@ -1100,7 +1100,7 @@
    "order": 3,
    "title": "Steer with a comment",
    "hook": "Change direction mid-run.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "kiro",
    "format": "short",
    "needs": [
     "conductor-mode"
@@ -1153,7 +1153,7 @@
    "order": 4,
    "title": "AI drafts. A person decides.",
    "hook": "Nothing is final until someone says so.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "any",
    "format": "short",
    "needs": [],
    "body": [
@@ -1209,7 +1209,7 @@
    "order": 5,
    "title": "Parallel work in separate copies",
    "hook": "Two agents, one checkout, one mess.",
-   "difficulty": "deep-dive",
+   "difficulty": "deep-dive", "scope": "any",
    "format": "short",
    "needs": [
     "conductor-mode"
@@ -1255,7 +1255,7 @@
    "order": 6,
    "title": "Agent Worlds",
    "hook": "Your running agents as pixel-art characters.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "short",
    "needs": [],
    "body": [
@@ -1320,7 +1320,7 @@
    "order": 7,
    "title": "Kiro Web: let it run in the cloud",
    "hook": "Specs and pull requests while the laptop lid is closed.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "kiro",
    "format": "walkthrough",
    "needs": [
     "five-faces-of-kiro"
@@ -1379,7 +1379,7 @@
    "order": 8,
    "title": "From one chat to a crew (deep dive)",
    "hook": "The six habits that took me past a single chat window.",
-   "difficulty": "deep-dive",
+   "difficulty": "deep-dive", "scope": "kiro",
    "format": "deep-dive",
    "needs": [
     "conductor-mode"
@@ -1466,7 +1466,7 @@
    "order": 1,
    "title": "Everything you can customize",
    "hook": "A walk through the Customize tab.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "walkthrough",
    "needs": [
     "skill-plugin-app"
@@ -1576,7 +1576,7 @@
    "order": 2,
    "title": "Powers are plugins",
    "hook": "Open one up. It's a bundle of skills.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "short",
    "needs": [
     "skill-plugin-app"
@@ -1634,7 +1634,7 @@
    "order": 3,
    "title": "Workflows, not sub-agents",
    "hook": "Same idea, more deterministic.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "kiro",
    "format": "short",
    "needs": [
     "conductor-mode"
@@ -1693,7 +1693,7 @@
    "order": 4,
    "title": "Bring your own harness",
    "hook": "Kiro Agent is the default, not the only option.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "kiro",
    "format": "explainer",
    "needs": [
     "what-an-agent-is"
@@ -1774,7 +1774,7 @@
    "order": 5,
    "title": "The settings most people never open",
    "hook": "There's a whole platform under the chat box.",
-   "difficulty": "deep-dive",
+   "difficulty": "deep-dive", "scope": "kiro",
    "format": "walkthrough",
    "needs": [],
    "body": [
@@ -1859,7 +1859,7 @@
    "order": 6,
    "title": "One skill fixed 33 UI bugs",
    "hook": "Stop asking for \"clean and modern\".",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "any",
    "format": "explainer",
    "needs": [
     "skill-plugin-app"
@@ -1910,7 +1910,7 @@
    "order": 1,
    "title": "What 4,000 credits bought",
    "hook": "855. Then 2,029. Then 3,822.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "kiro",
    "format": "explainer",
    "needs": [
     "pick-model-by-cost"
@@ -1989,7 +1989,7 @@
    "order": 2,
    "title": "Make the agent read the docs first",
    "hook": "Ground it in the real SDK.",
-   "difficulty": "deep-dive",
+   "difficulty": "deep-dive", "scope": "any",
    "format": "explainer",
    "needs": [],
    "body": [
@@ -2065,7 +2065,7 @@
    "order": 3,
    "title": "Stop rebuilding the platform",
    "hook": "Move what you built onto what Kiro gives you.",
-   "difficulty": "deep-dive",
+   "difficulty": "deep-dive", "scope": "any",
    "format": "short",
    "needs": [
     "ground-in-the-docs"
@@ -2138,7 +2138,7 @@
    "order": 4,
    "title": "Give your project a memory page",
    "hook": "A living HTML page that every new chat can read.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "any",
    "format": "explainer",
    "needs": [],
    "body": [
@@ -2250,7 +2250,7 @@
    "order": 5,
    "title": "Don't build the intelligence layer",
    "hook": "Let Kiro Crew run the agents. You build the app.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "any",
    "format": "explainer",
    "needs": [
     "skill-plugin-app"
@@ -2328,7 +2328,7 @@
    "order": 6,
    "title": "We deleted our MCP server",
    "hook": "Plain JSON and one repair turn beat a custom tool server.",
-   "difficulty": "deep-dive",
+   "difficulty": "deep-dive", "scope": "any",
    "format": "explainer",
    "needs": [
     "skill-plugin-app"
@@ -2379,7 +2379,7 @@
    "order": 1,
    "title": "The Dental Crew demo",
    "hook": "The hackathon demo, start to finish.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "case",
    "format": "explainer",
    "needs": [],
    "body": [
@@ -2502,7 +2502,7 @@
    "order": 2,
    "title": "7 days, 18 versions",
    "hook": "What Day 1 actually looked like.",
-   "difficulty": "deep-dive",
+   "difficulty": "deep-dive", "scope": "case",
    "format": "deep-dive",
    "needs": [
     "demo"
@@ -2573,7 +2573,7 @@
    "order": 3,
    "title": "Dental Crew, every screen",
    "hook": "The full walkthrough, no fast-forwards.",
-   "difficulty": "deep-dive",
+   "difficulty": "deep-dive", "scope": "case",
    "format": "walkthrough",
    "needs": [
     "demo"
@@ -2640,7 +2640,7 @@
    "order": 4,
    "title": "Background jobs and the bell",
    "hook": "Start an X-ray read, then go do something else.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "case",
    "format": "short",
    "needs": [],
    "body": [
@@ -2684,7 +2684,7 @@
    "order": 5,
    "title": "Pumpkin Parlour",
    "hook": "Why a dental app has a Halloween portrait booth.",
-   "difficulty": "beginner",
+   "difficulty": "beginner", "scope": "case",
    "format": "short",
    "needs": [],
    "body": [
@@ -2744,7 +2744,7 @@
    "order": 6,
    "title": "The whole build in five chapters",
    "hook": "Five surfaces, one problem, and the platform I didn't have to build.",
-   "difficulty": "going-further",
+   "difficulty": "going-further", "scope": "case",
    "format": "explainer",
    "needs": [
     "demo"

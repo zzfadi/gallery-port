@@ -56,7 +56,18 @@ function start(COURSE) {
   const secs = d => { const [m, s] = d.split(":").map(Number); return m * 60 + s; };
   const levelRuntime = l => { const t = l.lessons.reduce((a, id) => a + secs(LESSONS[id].dur), 0); return t >= 60 ? `${Math.floor(t / 60)} min ${pad(t % 60)} s` : `${t} s`; };
   const MODEL = { "model-2": "Claude Opus 5.5", "model-1": "Gemini 4 Neon" };
-  const VOICE = { real: "Real voice", cloned: "AI copy of Fadi's voice", mixed: "Real + AI voice" };
+  const SCOPE = { any: "Works in any agent tool", kiro: "Kiro specific" };
+  // A lesson's cuts are named by what the learner gets: the shortest is "Quick", the longest "Full walkthrough"
+  // (or just "Longer cut" when even the longest is under a minute).
+  const cutKind = (s, c) => {
+    if (s.vis.length < 2) return "";
+    const by = [...s.vis].sort((a, b) => secs(a.dur) - secs(b.dur)), lo = by[0], hi = by[by.length - 1];
+    if (secs(lo.dur) === secs(hi.dur)) return "";
+    return c === lo ? "Quick" : c === hi ? (secs(hi.dur) >= 60 ? "Full walkthrough" : "Longer cut") : "";
+  };
+  const cutName = (s, c) => cutKind(s, c) || c.label;
+  const quickSecs = id => { const s = LESSONS[id]; return s.vis.length ? Math.min(...s.vis.map(c => secs(c.dur))) : secs(s.dur); };
+  const COMPARABLE = () => ORDER.filter(id => new Set(LESSONS[id].vis.map(c => c.by)).size === 2);
 
   // ---------- countdown to the Dec 4 release ----------
   const left = () => { const ms = Math.max(0, UNLOCK - Date.now()); const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60; return { d, h, m, s, done: ms === 0 }; };
@@ -325,9 +336,9 @@ function start(COURSE) {
     <section class="hero" id="hero">
       <div class="wrap hero-copy">
         <h1 data-split><span class="l1">Zero</span><span class="l2"><span class="arrow-ch">→</span><span class="grad">Hero</span></span><span class="l3">in <span class="serif">Kiro</span></span></h1>
-        <p class="hero-sub" data-reveal style="--d:.7s">Short videos from a real build.</p>
+        <p class="hero-sub" data-reveal style="--d:.7s">${META.pitch}</p>
         <div class="hero-cta" data-reveal style="--d:.85s">
-          <a class="btn btn-primary" href="#/level/0" data-magnetic data-hover>Start at zero <span class="arr">→</span></a>
+          <a class="btn btn-primary" href="#/" data-goto="picker" data-magnetic data-hover>Pick your starting point <span class="arr">→</span></a>
           ${demoOpen ? `<a class="btn btn-ghost" href="#/lesson/demo" data-magnetic data-label="Play"><span class="play-dot"></span> Watch the 3-minute demo</a>` : `<a class="btn btn-ghost" href="#/level/5" data-magnetic data-hover><span class="lock-dot">🔒</span> Demo · Dec 4</a>`}
         </div>
       </div>
@@ -339,23 +350,23 @@ function start(COURSE) {
       </div>
     </section>
 
-    <section class="sec onramp" id="onramp">
+    <section class="sec picker-sec" id="picker">
+      <div class="wrap">
+        <div class="picker" data-reveal>
+          <div class="picker-head"><h3>Where are you starting?</h3></div>
+          <div class="picker-opts">${Object.entries(ROUTES).map(([k, r]) => `<button class="pick" data-route="${k}" data-hover><span class="pick-dot"></span>${r.label}</button>`).join("")}</div>
+          <div class="picker-out" id="pickOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec onramp" id="onramp" style="padding-top:0">
       <div class="wrap">
         <div class="sec-head">
           <div><h2 data-split>Before you <span class="serif">start.</span></h2></div>
         </div>
         <div class="onramp-grid">
           ${ONRAMP.map((o, i) => `<details class="or-card" data-reveal style="--d:${i * .08}s"><summary data-hover><span class="or-k">${o.k}</span><h3>${o.h}</h3><i class="or-plus" aria-hidden="true">+</i></summary><div class="or-more"><p data-gloss>${o.p}</p><a class="or-link" href="#/lesson/${o.link}" data-hover>${o.cta} <span class="arr">→</span></a></div></details>`).join("")}
-        </div>
-      </div>
-    </section>
-
-    <section class="sec picker-sec" id="picker" style="padding-top:0">
-      <div class="wrap">
-        <div class="picker" data-reveal>
-          <div class="picker-head"><h3>Where are you starting from?</h3></div>
-          <div class="picker-opts">${Object.entries(ROUTES).map(([k, r]) => `<button class="pick" data-route="${k}" data-hover><span class="pick-dot"></span>${r.label}</button>`).join("")}</div>
-          <div class="picker-out" id="pickOut"></div>
         </div>
       </div>
     </section>
@@ -445,7 +456,7 @@ function start(COURSE) {
       <div class="wrap">
         <h2 data-split>Start at <span class="grad">zero.</span></h2>
         <a class="btn btn-primary" style="margin-top:44px" href="#/level/0" data-magnetic data-hover>Begin <span class="arr">→</span></a>
-        <div class="foot"><span>© 2026 Fadi · zuabi.dev</span><span class="built-by">View A · built by Claude Opus 5.5 + Fable 5.2</span></div>
+        <div class="foot"><span>© 2026 Fadi · zuabi.dev</span><span class="foot-links"><a href="#/about" data-hover>About this course</a><a class="js-switch" href="../b/" data-theme-switch data-hover>Switch theme</a></span></div>
       </div>
     </section>`;
   }
@@ -462,7 +473,7 @@ function start(COURSE) {
           <div class="ps-media"><img src="${poster(start)}" alt=""><span class="dur">${s.dur}</span></div>
           <div class="ps-body"><span class="ps-k">Start here</span><h3>${s.title}</h3><p>${r.why}</p></div>
         </a>
-        <div class="pick-route"><span class="ps-k">Your route · ${r.path.length} lessons</span>
+        <div class="pick-route"><span class="ps-k">Your route · ${r.path.length} lessons · about ${Math.max(1, Math.round(r.path.reduce((a, id) => a + quickSecs(id), 0) / 60))} min</span>
           <ol>${r.path.map(id => `<li class="${done.has(id) ? "done" : ""} ${isOpen(id) ? "" : "lk"}"><a href="#/lesson/${id}" data-hover><span>${LEVEL_OF[id].n}</span>${LESSONS[id].title}${isOpen(id) ? "" : " <small>· Dec 4</small>"}</a></li>`).join("")}</ol>
           <button class="pick-clear" id="pickClear" data-hover>Clear my choice</button></div>`;
       out.classList.add("show");
@@ -569,10 +580,10 @@ function start(COURSE) {
   function levelHTML(l) {
     const done = store.done; const next = LEVELS[l.n + 1]; const prev = LEVELS[l.n - 1];
     const rk = getRoute(), route = rk ? ROUTES[rk] : null, onRoute = new Set(route ? route.path : []);
-    const card = (id) => { const s = LESSONS[id], i = l.all.indexOf(id), lk = s.state !== "open", two = new Set(s.vis.map(c => c.by)).size > 1; return `
+    const card = (id) => { const s = LESSONS[id], i = l.all.indexOf(id), lk = s.state !== "open", two = s.vis.some(c => cutKind(s, c) === "Full walkthrough"); return `
         <a class="lesson-card ${lk ? "lc-locked" : ""}" href="#/lesson/${id}" data-id="${id}" data-reveal style="--d:${(i % 6) * .08}s" data-label="${lk ? "Soon" : "Watch"}">
           <div class="lc-media"><img src="${poster(id)}" alt="" loading="lazy"><span class="idx">${l.n}.${i + 1}</span>${done.has(id) ? `<span class="chk">✓</span>` : ""}${lk ? `<span class="lc-lock">🔒 Dec 4</span>` : ""}<span class="dur">${s.dur}</span></div>
-          <div class="lc-body"><h3>${onRoute.has(id) ? `<span class="lc-star" title="On your route">★</span>` : ""}${s.title}</h3><p class="lc-hook">${s.hook}</p>${two || (REVIEW && !s.textChecked) ? `<div class="lc-tags">${two ? `<span class="diff d-2">2 models</span>` : ""}${REVIEW && !s.textChecked ? `<span class="diff d-draft">Draft</span>` : ""}</div>` : ""}</div>
+          <div class="lc-body"><h3>${onRoute.has(id) ? `<span class="lc-star" title="On your route">★</span>` : ""}${s.title}</h3><p class="lc-hook">${s.hook}</p>${two || (REVIEW && !s.textChecked) ? `<div class="lc-tags">${two ? `<span class="diff d-2">Quick + full</span>` : ""}${REVIEW && !s.textChecked ? `<span class="diff d-draft">Draft</span>` : ""}</div>` : ""}</div>
         </a>`; };
     const group = d => l.lessons.filter(id => diffOf(id) === d);
     const beg = group("Beginner"), fur = group("Going further"), deep = group("Deep dive");
@@ -633,7 +644,7 @@ function start(COURSE) {
   // LESSON
   // =====================================================================
   function cutTags(c) {
-    return `<span class="ctag v-${c.voice}">${VOICE[c.voice]}</span>${c.music ? `<span class="ctag">Music</span>` : ""}${c.status === "review" ? `<span class="ctag rv">In review</span>` : ""}${c.release === "dec4" ? `<span class="ctag d4">Dec 4</span>` : ""}`;
+    return `${c.music ? `<span class="ctag">Music</span>` : ""}${c.status === "review" ? `<span class="ctag rv">In review</span>` : ""}${c.release === "dec4" ? `<span class="ctag d4">Dec 4</span>` : ""}`;
   }
   function lockedHTML(id) {
     return `<div class="screen h locked-screen" id="screen" style="view-transition-name:hero-media">
@@ -646,8 +657,8 @@ function start(COURSE) {
     const prev = open ? ORDER[gi - 1] : seq[seq.indexOf(id) - 1], next = open ? ORDER[gi + 1] : (l.lessons.find(x => l.all.indexOf(x) > li) || ORDER[0]);
     const done = store.done.has(id); const tries = store.tries[id] || [];
     const byModel = ["model-2", "model-1"].sort((a, b) => (b === DEF_BY) - (a === DEF_BY)).map(m => [m, s.vis.filter(c => c.by === m)]).filter(([, cs]) => cs.length);
-    const canCompare = byModel.length === 2;
     const c0 = s.vis[0];
+    const rk = getRoute(), rp = rk ? ROUTES[rk].path.filter(isOpen) : [], ri = rp.indexOf(id), rnext = ri >= 0 ? rp[ri + 1] : null;
     const draft = REVIEW && !s.textChecked ? `<span class="diff d-draft" title="textChecked is false in course.json">Draft · ${s.basis}</span>` : "";
     const needs = (s.needs || []).filter(n => LESSONS[n] && LESSONS[n].state !== "hidden");
     const many = s.vis.length > 1;
@@ -656,7 +667,7 @@ function start(COURSE) {
       <header class="ls-head">
         <a class="ls-up" href="#/level/${l.n}" data-hover>← Level ${l.n}</a>
         <h1 data-split>${s.title}</h1>
-        <div class="ls-meta"><span>${l.rank}</span><span id="cutDur">${open ? c0.dur : s.dur}</span>${draft}</div>
+        <div class="ls-meta"><span>${l.rank}</span><span id="cutDur">${open ? c0.dur : s.dur}</span>${SCOPE[s.scope] ? `<span class="scope sc-${s.scope}">${SCOPE[s.scope]}</span>` : ""}${draft}</div>
       </header>
       <div class="theater">
         ${open ? `
@@ -665,12 +676,11 @@ function start(COURSE) {
         <div class="scrub" id="chapters"></div>
         <div class="theater-bar">
           <div class="seg" id="seg"><span class="pill"></span><button data-fmt="h">16:9</button><button data-fmt="v">9:16</button></div>
-          ${many ? `<button class="cut-btn" id="cutBtn" aria-expanded="false" aria-controls="cuts" data-hover><span class="cut-n" aria-hidden="true">⇄</span><span id="cutLbl">${c0.label}</span><i>▾</i></button>` : ""}
-          ${canCompare ? `<button class="cmp-btn" id="cmpBtn" data-hover><span class="cmp-ic"><i></i><i></i></span>Compare</button>` : ""}
+          ${many ? `<button class="cut-btn" id="cutBtn" aria-expanded="false" aria-controls="cuts" data-hover><span class="cut-n" aria-hidden="true">⇄</span><span id="cutLbl">${cutName(s, c0)}</span><i>▾</i></button>` : ""}
         </div>
         ${many ? `<div class="fold" id="cutsFold"><div class="fold-in"><div class="cutpick" id="cuts">
-          ${byModel.map(([m, cs]) => `<div class="cp-group"><div class="cp-h">${MODEL[m]}${m === DEF_BY ? " · this view" : ""}</div>
-            ${cs.map(c => `<button class="cp ${c === c0 ? "on" : ""}" data-cut="${c.id}" data-hover><img src="${MB + c.poster}" alt=""><span class="cp-t"><b>${c.label}</b><small>${c.formatDur ? Object.entries(c.formatDur).map(([f, d]) => `${f} ${d}`).join(" · ") : c.dur}</small><span class="cp-tags">${cutTags(c)}</span></span></button>`).join("")}</div>`).join("")}
+          <div class="cp-group">
+            ${[...s.vis].sort((a, b) => secs(a.dur) - secs(b.dur)).map(c => `<button class="cp ${c === c0 ? "on" : ""}" data-cut="${c.id}" data-hover><img src="${MB + c.poster}" alt=""><span class="cp-t"><b>${cutName(s, c)}</b><small>${cutKind(s, c) ? c.label + " · " : ""}${c.formatDur ? Object.entries(c.formatDur).map(([f, d]) => `${f} ${d}`).join(" · ") : c.dur}</small><span class="cp-tags">${cutTags(c)}</span></span></button>`).join("")}</div>
         </div></div></div>` : ""}` : lockedHTML(id)}
       </div>
       ${open ? `
@@ -697,7 +707,7 @@ function start(COURSE) {
       </div>` : ""}
       <nav class="ls-nav">
         ${prev ? `<a href="#/lesson/${prev}" class="pv" data-hover><div class="lab">←</div><div class="t">${LESSONS[prev].title}</div></a>` : `<span></span>`}
-        ${next && next !== id ? `<a href="#/lesson/${next}" class="nx" data-hover><div class="lab">Next →</div><div class="t">${LESSONS[next].title}</div></a>` : `<a href="#/" class="nx" data-hover><div class="lab">You made it →</div><div class="t">Back to the course</div></a>`}
+        ${rnext ? `<a href="#/lesson/${rnext}" class="nx" data-hover><div class="lab">Next on your route →</div><div class="t">${LESSONS[rnext].title}</div></a>` : next && next !== id ? `<a href="#/lesson/${next}" class="nx" data-hover><div class="lab">Next →</div><div class="t">${LESSONS[next].title}</div></a>` : `<a href="#/" class="nx" data-hover><div class="lab">You made it →</div><div class="t">Back to the course</div></a>`}
       </nav>
     </div></section>`;
   }
@@ -715,7 +725,7 @@ function start(COURSE) {
         <button class="cmp-b" id="cmpPlay" data-hover>Pause both</button><button class="cmp-b" id="cmpRestart" data-hover>Restart</button><button class="cmp-x" id="cmpX" aria-label="Close" data-hover>✕</button></div></div>
       <div class="cmp-grid">${sides.map((c, i) => `<figure class="cmp-side" data-side="${i}">
         <div class="cmp-media ${c.formats["16:9"] ? "h" : "v"}"><video src="${src(c)}" poster="${MB + c.poster}" muted playsinline preload="auto" loop></video><span class="cmp-sound">🔊</span></div>
-        <figcaption><b>${MODEL[c.by]}${c.by === DEF_BY ? " · this view" : ""}</b><span>${c.label} · ${c.dur}</span><span class="cp-tags">${cutTags(c)}</span></figcaption></figure>`).join("")}</div>
+        <figcaption><b>${MODEL[c.by]}${c.by === DEF_BY ? " · this theme" : ""}</b><span>${c.label} · ${c.dur}</span><span class="cp-tags">${cutTags(c)}</span></figcaption></figure>`).join("")}</div>
       <p class="cmp-note">Both play muted. With “audio follows hover” on, the side under your pointer (or the one you tap) plays its sound.</p></div>`;
     document.body.append(box); document.body.classList.add("cmp-open");
     requestAnimationFrame(() => box.classList.add("show"));
@@ -814,7 +824,7 @@ function start(COURSE) {
     $$("#cuts .cp").forEach(b => b.addEventListener("click", () => {
       if (b.classList.contains("on")) return;
       $$("#cuts .cp").forEach(x => x.classList.toggle("on", x === b));
-      cut = s.vis.find(c => c.id === b.dataset.cut); $("#cutLbl").textContent = cut.label;
+      cut = s.vis.find(c => c.id === b.dataset.cut); $("#cutLbl").textContent = cutName(s, cut);
       syncFmt(); chapters(); load(false);
     }));
     const cb = $("#cmpBtn"); if (cb) cb.addEventListener("click", () => { v.pause(); openCompare(id); });
@@ -850,6 +860,7 @@ function start(COURSE) {
     if (k === "lesson" && LESSONS[a] && LESSONS[a].state === "hidden") return { name: "level", level: LEVELS[LESSONS[a].level] };
     if (k === "lesson" && LESSONS[a]) return { name: "lesson", id: a };
     if (k === "glossary") return { name: "glossary", focus: GL_BY[a] ? a : null };
+    if (k === "about") return { name: "about" };
     return { name: "home" };
   }
   function render() {
@@ -861,11 +872,13 @@ function start(COURSE) {
     if (r.name === "home") { view.innerHTML = homeHTML(); theme(268, 1); document.title = "Zero to Hero in Kiro · zuabi.dev"; }
     if (r.name === "level") { view.innerHTML = levelHTML(r.level); theme(r.level.hue, .7); document.title = `${r.level.title} · Zero to Hero in Kiro`; }
     if (r.name === "lesson") { const l = LEVEL_OF[r.id]; view.innerHTML = lessonHTML(r.id); theme(l.hue, .5); document.title = `${LESSONS[r.id].title} · Zero to Hero in Kiro`; }
+    if (r.name === "about") { view.innerHTML = aboutHTML(); theme(268, .6); document.title = "About this course · Zero to Hero in Kiro"; }
     if (r.name === "glossary") { view.innerHTML = glossaryHTML(r.focus); theme(200, .6); document.title = "Glossary · Zero to Hero in Kiro"; }
     hideTip(true); glossify(view);
     scrollTo(0, 0);
     observe(view); magnetic(view); tilt(view); hoverPreviews(view);
     if (r.name === "home") homeMount();
+    if (r.name === "about") { $$("[data-cmp]", view).forEach(b => b.addEventListener("click", () => openCompare(b.dataset.cmp))); setTimeout(() => $$("[data-reveal-split]", view).forEach(el => el.classList.add("in")), 60); }
     if (r.name === "level") { levelMount(); setTimeout(() => $$("[data-reveal-split]", view).forEach(el => el.classList.add("in")), 60); }
     switchLink();
     if (r.name === "glossary") {
@@ -877,7 +890,32 @@ function start(COURSE) {
     if (r.name === "lesson") { lessonMount(r.id); setTimeout(() => $$("[data-reveal-split]", view).forEach(el => el.classList.add("in")), 60); }
   }
   // "Switch view" carries the current hash (and any ?mode / ?review) to view B
-  function switchLink() { const a = $("#switchView"); if (a) a.href = `../b/${location.search}${location.hash}`; }
+  function switchLink() { const h = /^#\/(lesson|level)\//.test(location.hash) ? location.hash : ""; $$(".js-switch").forEach(a => a.href = `../b/${location.search}${h}`); }
+
+  // =====================================================================
+  // ABOUT: how the course was made. The model comparison lives here, out of the learner's path.
+  // =====================================================================
+  function aboutHTML() {
+    const cmp = COMPARABLE();
+    return `
+    <section class="ls about"><div class="wrap">
+      <header class="ls-head">
+        <a class="ls-up" href="#/" data-hover>← Course</a>
+        <h1 data-split>About this course</h1>
+      </header>
+      <div class="about-body">
+        <p>${META.pitch}</p>
+        <p>Every lesson is cut from the real screen recordings of that week. Where a lesson has two cuts, pick <b>Quick</b> for the idea in under a minute or <b>Full walkthrough</b> to watch it happen.</p>
+        <p>Narrated cuts use an AI copy of my voice, and each one says so on screen. The rest is my real voice from the recordings.</p>
+        <h3>Two themes, one course</h3>
+        <p>The course comes in two themes on the same lessons, videos and progress. This one is <b>Ink</b>, designed by Claude Opus 5.5 with Fable 5.2. The other is <b>Neon</b>, designed by Gemini 4 Neon. Turn the corner at the bottom right of any page to switch, and you land on the same lesson.</p>
+        <p><a class="btn btn-ghost js-switch" href="../b/" data-theme-switch data-hover>Switch to Neon <span class="arr">→</span></a></p>
+        ${cmp.length ? `<h3>Compare the cuts side by side</h3>
+        <p>Some lessons were also cut twice, once by each model. Open one to watch both versions play together.</p>
+        <div class="about-cmp">${cmp.map(id => `<button class="cmp-btn" data-cmp="${id}" data-hover><span class="cmp-ic"><i></i><i></i></span>${LESSONS[id].title}</button>`).join("")}</div>` : ""}
+      </div>
+    </div></section>`;
+  }
   let first = true;
   function navigate() {
     if (first || reduce) { first = false; render(); return; }
