@@ -5,7 +5,7 @@
   "title": "Zero to Hero in Kiro",
   "author": "Fadi",
   "pitch": "I built a dental office app in about a week, mostly by telling AI agents what to build and checking their work. This is everything I learned, from zero.",
-  "releaseMode": "pre-dec4",
+  "releaseMode": "full",
   "unlockIso": "2026-12-04T22:00:00Z",
   "mediaBase": "https://pub-b83298ede11d4e41b19bea3e1632cfe4.r2.dev/",
   "storagePrefix": "kiro-course.",
