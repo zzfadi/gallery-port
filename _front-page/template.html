@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>/*@TITLE@*/</title>
-<meta name="description" content="Fadi Zuabi. Five ways to read one record, and an archive of the pages different AI models built from one profile.">
+<meta name="description" content="Fadi Zuabi. Four ways to read one record, his hackathons, his career, and an archive of the pages different AI models built from one profile.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/*@ICON@*/">
 <style>
@@ -16,7 +16,7 @@ html{background:var(--night)}
 body{margin:0;background:var(--night);color:var(--ink);overflow-anchor:none;font-family:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid #9CC2FF;outline-offset:3px}
 
-/* ---- the five pages: shared basics, then each page's own rules ---- */
+/* ---- the four pages: shared basics, then each page's own rules ---- */
 .page{position:relative;text-align:left}
 .page h1,.page h2,.page h3,.page p,.page ul,.page ol,.page figure,.page blockquote{margin:0}
 .page ul,.page ol{padding:0;list-style:none}
@@ -25,7 +25,7 @@ body{margin:0;background:var(--night);color:var(--ink);overflow-anchor:none;font
 .page a:hover{text-decoration-thickness:2px}
 /*@SCOPED_CSS@*/
 
-/* ---- without script: a plain list, the five pages one after another, then the archive as a grid ---- */
+/* ---- without script: a plain list, the four pages one after another, then the archive as a grid ---- */
 #sky,#wafer,#veil,.dial,#spacer,.fog,.roll,.curl,.pool,#ingot,#cap,#fold,#mast .where{display:none}
 #probe{position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none}
 #mast{padding:14px clamp(16px,2.6vw,30px)}
@@ -57,7 +57,7 @@ html.js #veil{display:block;position:absolute;inset:0;z-index:1;background:#1013
 html.js #veil.is-out{opacity:0}
 @media (prefers-reduced-motion:reduce){html.js #veil{transition:none}}
 
-/* the wafer and the five pages that stand on it */
+/* the wafer and the four pages that stand on it */
 html.js .card{position:absolute;left:0;top:0;width:100%;height:var(--H,100vh);transform-origin:50% 0;will-change:transform,opacity;--s:.4}
 html.js .clip{position:absolute;left:0;top:0;width:100%;height:var(--h0,60vh);overflow:hidden;overflow:clip;background:#fff;
   box-shadow:0 0 0 calc(1px/var(--s)) rgba(255,255,255,.16),0 calc(26px/var(--s)) calc(60px/var(--s)) rgba(0,0,0,.5)}
@@ -262,7 +262,7 @@ html.js body.is-page .pc,html.js body.is-page .pc-flap,html.js body.is-page .pc-
 <div id="spacer" aria-hidden="true"></div>
 <div id="probe" aria-hidden="true"></div>
 
-<button type="button" id="back" class="pill" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="10" cy="11" rx="7.5" ry="3.6"/><path d="M10 2.8v6.4M7.4 5.2 10 2.6l2.6 2.6"/></svg>All five</button>
+<button type="button" id="back" class="pill" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="10" cy="11" rx="7.5" ry="3.6"/><path d="M10 2.8v6.4M7.4 5.2 10 2.6l2.6 2.6"/></svg>All four</button>
 
 <div id="viewer" hidden>
 <div id="viewer-shot"></div>
@@ -442,7 +442,7 @@ html.js body.is-page .pc,html.js body.is-page .pc-flap,html.js body.is-page .pc-
     var narrow = W < 720;
     P = Math.max(1000, W * 1.3);
 
-    // The wafer: shrink until the five pages and the wafer fit between the name and the bottom edge.
+    // The wafer: shrink until the four pages and the wafer fit between the name and the bottom edge.
     var cw = narrow ? W * 0.5 : clamp(W * 0.44, 300, 900);
     var hf = narrow ? 0.6 : 0.66, D, kb, kn, a, e2, f, nb, ch, tries;
     var oy = H * 0.44, bandTop = (mast.offsetHeight || 48) + 4, bandBot = H - (narrow ? 58 : 40);
@@ -563,7 +563,7 @@ html.js body.is-page .pc,html.js body.is-page .pc-flap,html.js body.is-page .pc-
     }
 
     var wy = foot0 - R * SIN_T + drop, wz = -R * COS_T - e * 300;
-    wafer.style.transform = 'translate3d(0,' + wy.toFixed(2) + 'px,' + wz.toFixed(2) + 'px) rotateX(68deg) rotateZ(' + ((kv + e * 0.55) * 72).toFixed(3) + 'deg) scale(' + (1 + e * 1.5).toFixed(4) + ')';
+    wafer.style.transform = 'translate3d(0,' + wy.toFixed(2) + 'px,' + wz.toFixed(2) + 'px) rotateX(68deg) rotateZ(' + ((kv + e * 0.55) * 360 / N).toFixed(3) + 'deg) scale(' + (1 + e * 1.5).toFixed(4) + ')';
     wafer.style.opacity = clamp(1.25 - e * 1.6, 0, 1);
     var oy = H * 0.44, sc = P / (P - wz);
     sky.style.setProperty('--gy', (oy + (wy - oy) * sc).toFixed(1) + 'px');
@@ -645,7 +645,7 @@ html.js body.is-page .pc,html.js body.is-page .pc-flap,html.js body.is-page .pc-
     stage.classList.toggle('is-archive', view === 'archive');
     setInert(scene2, view !== 'archive');
     foldLab.textContent = view === 'archive' ? 'Back' : 'Archive';
-    fold.setAttribute('aria-label', view === 'archive' ? 'Back to the five pages' : 'Open the archive');
+    fold.setAttribute('aria-label', view === 'archive' ? 'Back to the four pages' : 'Open the archive');
     setSpacer();
     try { history.replaceState(null, '', view === 'archive' ? '#archive' : '#' + parts[sel].key); } catch (err) {}
     if (view === 'archive' && vPending) { var pv = vPending; vPending = null; openViewer(tileBySrc(pv), true); }
