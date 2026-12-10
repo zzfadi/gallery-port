@@ -181,6 +181,37 @@ html.nc-go #nc .lab{opacity:0}
 /* out of the way while a page is unrolled or open, and under a page from the archive */
 html.js #stage.is-moving~#nc,html.js #stage.is-moving~#nc-flap,html.js #stage.is-moving~#nc-under,
 html.js body.is-page #nc,html.js body.is-page #nc-flap,html.js body.is-page #nc-under{visibility:hidden}
+/* ---- two more corners on the left, peeled the same way: hackathons top left, career bottom left ----
+   --fh and --fj are their fold sizes. They rest still (only the new course breathes), grow on hover, and sweep over the window on click. */
+.pc-under{position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(120% 90% at 50% 30%,#1b2135 0%,#0A0C14 70%)}
+#hk-under{clip-path:polygon(0 0,var(--fh,0px) 0,0 var(--fh,0px))}
+#jr-under{clip-path:polygon(0 100%,0 calc(100% - var(--fj,0px)),var(--fj,0px) 100%);background:radial-gradient(120% 90% at 50% 20%,#F6F8FB 0%,#E3E8F1 70%)}
+.pc-flap{position:fixed;left:0;z-index:8;pointer-events:none}
+#hk-flap{top:0;width:var(--fh,0px);height:var(--fh,0px);filter:drop-shadow(6px 10px 14px rgba(0,0,0,.5))}
+#hk-flap::before{content:"";position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);background:linear-gradient(315deg,#8f897c 0%,#d8d2c4 36%,#f3efe5 49.5%,#fffdf6 50%)}
+#jr-flap{bottom:0;width:var(--fj,0px);height:var(--fj,0px);filter:drop-shadow(6px -8px 14px rgba(0,0,0,.5))}
+#jr-flap::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 100%);background:linear-gradient(225deg,#8f897c 0%,#d8d2c4 36%,#f3efe5 49.5%,#fffdf6 50%)}
+.pc{position:fixed;left:0;z-index:9;display:flex;min-width:120px;min-height:90px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#hk{top:0;align-items:flex-start}
+#jr{bottom:0;align-items:flex-end}
+.pc .lab{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;white-space:nowrap;
+  font:600 14px/1 'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;color:var(--ink);background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.18);transition:border-color .3s,opacity .2s}
+#hk .lab{margin:60px 0 0 14px}
+#jr .lab{margin:0 0 16px calc(var(--fj,56px) + 10px)}
+.pc .lab svg{flex:none;opacity:.8}
+.pc:focus-visible{outline:none}
+.pc:focus-visible .lab{outline:3px solid #9CC2FF;outline-offset:3px}
+@media (hover:hover){.pc:hover .lab{border-color:var(--amber)}}
+html.pc-go .pc{pointer-events:none}
+html.pc-go .pc .lab{opacity:0}
+html.pc-go #nc,html.pc-go #nc-flap,html.pc-go #nc-under,html.nc-go .pc,html.nc-go .pc-flap,html.nc-go .pc-under{visibility:hidden}
+html.pc-go .pc:not(.is-going),html.pc-go .pc-flap:not(.is-going),html.pc-go .pc-under:not(.is-going){visibility:hidden}
+/* the name moves over to make room for the fold */
+html.js #mast{padding-left:calc(var(--fh,56px) + 14px)}
+html.js #cap{bottom:calc(clamp(14px,2.8vh,26px) + 58px)}
+@media (max-width:719px){.pc .lab{font-size:13px}#hk .lab{margin-top:46px;margin-left:10px}}
+html.js #stage.is-moving~.pc,html.js #stage.is-moving~.pc-flap,html.js #stage.is-moving~.pc-under,
+html.js body.is-page .pc,html.js body.is-page .pc-flap,html.js body.is-page .pc-under{visibility:hidden}
 </style>
 </head>
 <body>
@@ -220,6 +251,13 @@ html.js body.is-page #nc,html.js body.is-page #nc-flap,html.js body.is-page #nc-
 <div id="nc-under" aria-hidden="true"></div>
 <div id="nc-flap" aria-hidden="true"></div>
 <a id="nc" href="kiro/#courses" aria-label="New course: Zero to Hero in Kiro"><span class="lab"><i></i>New course</span></a>
+
+<div id="hk-under" class="pc-under" aria-hidden="true"></div>
+<div id="hk-flap" class="pc-flap" aria-hidden="true"></div>
+<a id="hk" class="pc" href="hackathons/" data-var="--fh" data-key="hackathons" aria-label="Hackathons: what I built at each one"><span class="lab"><svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1 7 6 10 1"/><rect x="1.5" y="6" width="11" height="9" rx="2"/></svg>Hackathons</span></a>
+<div id="jr-under" class="pc-under" aria-hidden="true"></div>
+<div id="jr-flap" class="pc-flap" aria-hidden="true"></div>
+<a id="jr" class="pc" href="journey/" data-var="--fj" data-key="journey" aria-label="Career: the professional journey, desk by desk"><span class="lab"><svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="4" width="14" height="9" rx="2"/><path d="M5.5 4V2.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V4"/></svg>Career</span></a>
 
 <div id="spacer" aria-hidden="true"></div>
 <div id="probe" aria-hidden="true"></div>
@@ -885,6 +923,51 @@ html.js body.is-page #nc,html.js body.is-page #nc-flap,html.js body.is-page #nc-
   });
   setF(rest());
   raf = requestAnimationFrame(idle);
+})();
+// The two corners on the left: hackathons at the top, career at the bottom. Each rests folded, grows on hover,
+// and on click peels over the whole window, then its page opens and folds the corner back.
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  if (!window.requestAnimationFrame) return;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ease(p) { return p * p * p * (p * (p * 6 - 15) + 10); }
+  function rest() { return window.innerWidth < 720 ? 40 : 52; }
+  [].slice.call(document.querySelectorAll('.pc')).forEach(function (link) {
+    var v = link.getAttribute('data-var'), f = rest(), goal = f, raf = 0, going = false;
+    function setF(x) { f = x; root.style.setProperty(v, x.toFixed(2) + 'px'); }
+    function ease_to() {
+      setF(f + (goal - f) * 0.16);
+      if (Math.abs(goal - f) > 0.2) raf = requestAnimationFrame(ease_to); else { setF(goal); raf = 0; }
+    }
+    function to(g) { goal = g; if (reduced) { setF(g); return; } if (!raf) raf = requestAnimationFrame(ease_to); }
+    link.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') to(rest() + 36); });
+    link.addEventListener('pointerleave', function () { if (!going) to(rest()); });
+    link.addEventListener('click', function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+      if (reduced || going) return;
+      ev.preventDefault();
+      going = true; cancelAnimationFrame(raf); raf = 0;
+      root.classList.add('pc-go');
+      [link, link.previousElementSibling, link.previousElementSibling.previousElementSibling].forEach(function (e) { e.classList.add('is-going'); });
+      try { sessionStorage.setItem('zd-peel', link.getAttribute('data-key')); } catch (e) {}
+      var from = f, end = Math.hypot(window.innerWidth, window.innerHeight) * 2.05, start = performance.now(), ms = 900, href = link.href, left = false;
+      function leave() { if (!left) { left = true; location.href = href; } }
+      (function step(now) {
+        var k = Math.min(1, (now - start) / ms);
+        setF(from + (end - from) * ease(k));
+        if (k < 1) raf = requestAnimationFrame(step); else leave();
+      })(start);
+      setTimeout(leave, ms + 400);
+    });
+    window.addEventListener('pageshow', function (ev) {
+      if (!ev.persisted) return;
+      going = false; root.classList.remove('pc-go');
+      [].slice.call(document.querySelectorAll('.is-going')).forEach(function (e) { e.classList.remove('is-going'); }); cancelAnimationFrame(raf); raf = 0; setF(rest()); goal = f;
+    });
+    window.addEventListener('resize', function () { if (!going) { setF(rest()); goal = f; } });
+    setF(rest());
+  });
 })();
 </script>
 </body>
