@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The professional journey · Fadi Zuabi</title>
+<meta name="description" content="Fadi Zuabi's professional journey, newest first: machine learning at Solidigm, SSD firmware at Solidigm and Intel, avionics at GE Aviation, and a silicon wafer at the University of Illinois. At each desk you do one task yourself.">
+<meta name="theme-color" content="#EEF1F6">
+<link rel="icon" href="../favicon.svg">
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('../home/fonts/bricolage-grotesque.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('../home/fonts/barlow-condensed-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Barlow';src:url('../home/fonts/barlow-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Barlow';src:url('../home/fonts/barlow-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Newsreader';src:url('../home/fonts/newsreader-italic.woff2') format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+
+:root{--amber:#F7AC08;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{background:#EEF1F6;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+html,body{overflow-x:hidden;overflow-x:clip}
+body{margin:0;font-family:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#12151F}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid #2F6BFF;outline-offset:3px}
+.dark :focus-visible{outline-color:#9CC2FF}
+
+/* the corner home, bottom left, where the front page peeled */
+#home{position:fixed;left:0;bottom:0;z-index:20;display:flex;align-items:flex-end;gap:12px;text-decoration:none;color:#12151F;-webkit-tap-highlight-color:transparent}
+#home .ear{position:relative;width:58px;height:58px;filter:drop-shadow(6px -6px 12px rgba(0,0,0,.35));transition:transform .28s ease;transform-origin:0 100%}
+#home .ear::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 100%,0 100%);background:radial-gradient(120% 120% at 0 100%,#262d42,#0A0C14)}
+#home .ear::after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 100%);background:linear-gradient(45deg,transparent 50%,#f3efe5 50.5%,#d8d2c4 64%,#8f897c 100%)}
+#home .lab{margin-bottom:14px;padding:7px 11px;border-radius:999px;font:600 13px/1 'Bricolage Grotesque',sans-serif;background:rgba(10,12,20,.78);border:1px solid rgba(255,255,255,.2);color:#C9CEDB}
+@media (hover:hover){#home:hover .ear{transform:scale(1.18)}#home:hover .lab{color:#fff}}
+#home .lab{transition:opacity .25s}
+html.deep #home .lab{opacity:0}
+html.deep #home:hover .lab,html.deep #home:focus-visible .lab{opacity:1}
+@media (max-width:600px){#home .ear{width:38px;height:38px}#home .lab{margin-bottom:8px}#card{transform:scale(.88) rotate(1.5deg);transform-origin:100% 0}}
+#home:focus-visible{outline:none}#home:focus-visible .lab{outline:3px solid #9CC2FF;outline-offset:2px}
+
+/* the time card: one hole per desk, punched when you finish its task */
+#card{position:fixed;right:clamp(10px,2vw,22px);top:clamp(10px,2vw,22px);z-index:15;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 10px;border-radius:10px;
+  background:#FBF7EA;color:#3A3220;box-shadow:0 10px 26px rgba(0,0,0,.22);font:600 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;transform:rotate(1.5deg)}
+#card ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+#card li{width:14px;height:14px;border-radius:50%;border:2px solid #C8BB95;background:transparent;transition:background .3s,border-color .3s}
+#card li.on{background:#12151F;border-color:#12151F;box-shadow:inset 0 0 0 2px #FBF7EA}
+#card a{text-decoration:none;display:flex;align-items:center;gap:10px}
+
+/* depth gauge: the year and the layer you are standing on */
+#gauge{position:fixed;right:clamp(10px,2vw,22px);top:50%;z-index:14;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;mix-blend-mode:difference;color:#fff}
+#gauge b{font:600 40px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+#gauge span{font:600 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+#gauge i{display:block;width:2px;height:120px;margin:8px 6px 0 0;background:linear-gradient(currentColor var(--d,0%),rgba(255,255,255,.25) var(--d,0%))}
+@media (max-width:900px){#gauge{display:none}}
+
+/* ---- sections ---- */
+section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
+.wrap{max-width:1180px;margin:0 auto}
+.dark{color:#EEF0F5}
+.kicker{font:600 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+
+#top{min-height:92vh;display:flex;align-items:center;background:linear-gradient(180deg,#F6F8FB 0%,#EEF1F6 100%)}
+#top h1{margin:16px 0 0;font-size:clamp(48px,8vw,108px);line-height:.94;font-weight:760;letter-spacing:-.03em;max-width:12ch}
+#top .lede{max-width:620px;margin:22px 0 0;font:400 clamp(18px,1.7vw,21px)/1.5 'Barlow',sans-serif;color:#3D4355}
+.desks{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0;padding:0;list-style:none}
+.desks a{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;background:#fff;border:1px solid #D7DCE6;font:600 14px/1 'Barlow',sans-serif;text-decoration:none}
+.desks a i{font-style:normal;font:600 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#6A7184}
+.clockin{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:16px 22px;border-radius:12px;border:0;background:#12151F;color:#fff;font:700 18px/1 'Bricolage Grotesque',sans-serif;text-decoration:none;box-shadow:0 10px 24px rgba(18,21,31,.25)}
+.clockin:hover{background:#000}
+
+.desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,64px);align-items:start}
+.when{font:600 clamp(16px,1.4vw,18px)/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.desk h2{margin:12px 0 0;font-size:clamp(34px,4.6vw,60px);line-height:1;font-weight:750;letter-spacing:-.02em}
+.title{margin:10px 0 0;font:600 18px/1.3 'Barlow',sans-serif}
+.layer{display:inline-block;margin-top:14px;padding:5px 10px;border-radius:6px;font:600 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;opacity:.8}
+.desk p{margin:16px 0 0;font:400 17px/1.55 'Barlow',sans-serif;max-width:52ch}
+.desk ul.did{margin:16px 0 0;padding:0;list-style:none;font:400 16px/1.5 'Barlow',sans-serif;max-width:52ch}
+.desk ul.did li{position:relative;padding-left:20px;margin-top:8px}
+.desk ul.did li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:2px;background:currentColor;opacity:.6}
+.desk .src{margin-top:14px;font:400 14px/1.4 'Barlow',sans-serif;opacity:.75}
+
+/* the task: one instrument and one button */
+.task{position:relative;border-radius:18px;padding:20px;box-shadow:0 24px 50px rgba(0,0,0,.18)}
+.task header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.task h3{margin:0;font:600 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.task .goal{margin:8px 0 0;font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.task .note{margin:14px 0 0;font:400 13px/1.4 'Barlow',sans-serif;opacity:.65}
+.do{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:46px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;font:700 16px/1 'Bricolage Grotesque',sans-serif;background:var(--btn,#12151F);color:var(--btnInk,#fff);transition:transform .15s}
+.do:active{transform:scale(.97)}
+.do[disabled]{opacity:.6;cursor:default}
+.do .ok{display:none}
+.is-done .do .ok{display:inline}
+.is-done .do .go{display:none}
+.result{margin-top:12px;min-height:1.4em;font:600 15px/1.4 'Barlow',sans-serif}
+
+/* desk 1: the agent platform */
+#d-ml{background:linear-gradient(180deg,#EEF1F6 0%,#E6EAF2 100%)}
+#d-ml .task{background:#fff;color:#12151F;border:1px solid #DDE2EC}
+.tickets{position:relative;margin-top:16px;display:grid;gap:6px;min-height:236px;overflow:hidden;border-radius:10px}
+.ticket{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;background:#F3F5F9;border:1px dashed #C5CCDA;font:400 14px/1.2 'Barlow',sans-serif;transition:transform .45s cubic-bezier(.5,0,.75,0),opacity .45s}
+.ticket em{font-style:normal;font:600 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#8A90A2;text-transform:uppercase}
+.ticket.gone{transform:translateX(110%) rotate(6deg);opacity:0}
+.prompt{position:absolute;left:0;right:0;top:0;padding:14px;border-radius:10px;background:#0D1020;color:#E7EAF3;font:400 14px/1.5 var(--mono);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.prompt.on{opacity:1;transform:none}
+.prompt .caret{display:inline-block;width:8px;height:16px;margin-left:2px;background:#F7AC08;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.checks span{padding:5px 9px;border-radius:999px;background:#1A2036;color:#9FB0D9;font:600 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.35;transition:opacity .3s,background .3s,color .3s}
+.checks span.on{opacity:1;background:#1F7A4D;color:#E6FFF1}
+.count{margin-top:12px;font:600 15px/1.3 'Barlow',sans-serif;color:#C9CEDB}
+.count b{font:600 30px/1 'Barlow Condensed',sans-serif;color:#fff;letter-spacing:.02em}
+
+/* desk 2: the workshop */
+#d-teach{background:linear-gradient(180deg,#E6EAF2 0%,#D9DFEA 100%)}
+#d-teach .task{background:#FFFDF6;color:#12151F;border:1px solid #E7DFC6}
+.sites{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.site{position:relative;padding:10px 10px 26px;border-radius:10px;background:#F4EEDC}
+.site .seats{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:200px}
+.site .seats i{display:block;aspect-ratio:1;border-radius:50%;background:#DCD2B4;transition:background .25s,transform .25s}
+.site .seats i.on{background:#12151F;transform:scale(1.08)}
+.site .tag{position:absolute;left:10px;right:8px;bottom:7px;font:600 11px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7A4C;opacity:0;transition:opacity .4s}
+.site.own .tag{opacity:1;color:#1F7A4D}
+.site.own{box-shadow:inset 0 0 0 2px #1F7A4D}
+
+/* desk 3: SSD firmware */
+#d-ssd{background:linear-gradient(180deg,#D9DFEA 0%,#1C2440 9%,#18203A 100%)}
+#d-ssd .task{background:#0E1427;color:#E7EAF3;border:1px solid #2A3557;--btn:#F7AC08;--btnInk:#12151F}
+.run{margin-top:18px}
+.run .lab{display:flex;justify-content:space-between;font:600 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9AA6C6}
+.weeks{display:flex;gap:3px;margin-top:8px;height:38px}
+.weeks i{flex:1 1 0;border-radius:4px;background:#2B4A8C;transition:flex .7s cubic-bezier(.6,0,.2,1),margin .7s,opacity .5s,background .3s;font:600 10px/38px 'Barlow Condensed',sans-serif;font-style:normal;text-align:center;color:#AFC3EE;overflow:hidden}
+.weeks i.bug{background:#C2410C;color:#fff}
+.weeks i.cut{flex:0 0 0;margin-left:-3px;opacity:0}
+.builds{margin-top:18px;display:grid;gap:8px}
+.build{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font:600 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9AA6C6}
+.build span{display:block;height:14px;border-radius:7px;background:#2B4A8C;width:var(--w,100%);transition:width 1.1s cubic-bezier(.6,0,.2,1)}
+.build.after span{background:#F7AC08}
+.cores{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:18px;font:400 12px/1 var(--mono);color:#7E8AAD}
+.cores b{font-weight:400}
+.cores span{position:relative;height:12px;border-radius:3px;background:repeating-linear-gradient(90deg,#24305A 0 10px,#1C2649 10px 13px)}
+.cores span::after{content:"";position:absolute;top:-3px;bottom:-3px;width:3px;left:var(--x,0%);background:#F7AC08;border-radius:2px;transition:left 1.2s cubic-bezier(.6,0,.2,1)}
+
+/* desk 4: Intel, NAND */
+#d-intel{background:linear-gradient(180deg,#18203A 0%,#14213F 100%)}
+#d-intel .task{background:#0B1630;color:#E7EAF3;border:1px solid #233A6B;--btn:#7DB2FF;--btnInk:#0B1630}
+.nand{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:16px}
+.nand i{aspect-ratio:1;border-radius:3px;background:#2D5FA8;transition:background .4s,transform .4s,box-shadow .4s}
+.nand i.bad{background:#C2410C !important;box-shadow:0 0 0 2px #FDBA74}
+.nand i.dead{background:#3A1E14 !important;box-shadow:none}
+.nand i.dead::after{content:"×";display:grid;place-items:center;height:100%;color:#FDBA74;font:600 12px/1 'Barlow Condensed',sans-serif}
+.nand i.fresh{background:#2FAE62 !important;box-shadow:0 0 0 2px #A7F3D0;transform:scale(1.1)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font:400 12px/1 'Barlow',sans-serif;color:#9AA6C6}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rename{display:flex;align-items:center;gap:14px;margin-top:22px;padding:14px;border-radius:12px;background:#0F1C3A;border:1px dashed #2E4A86}
+.badge{position:relative;width:118px;height:64px;border-radius:9px;perspective:600px;flex:0 0 auto}
+.badge .in{position:absolute;inset:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.75,.25,1)}
+.badge.flip .in{transform:rotateY(180deg)}
+.badge b{position:absolute;inset:0;display:grid;place-items:center;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font:700 17px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em}
+.badge b:first-child{background:#E8EEF9;color:#0B3A86}
+.badge b:last-child{background:#1C1033;color:#F2E9FF;-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.rename p{margin:0;font:400 14px/1.45 'Barlow',sans-serif;color:#C9D3EA}
+
+/* desk 5: GE Aviation */
+#d-ge{background:linear-gradient(180deg,#14213F 0%,#0A1226 60%,#0A1226 100%)}
+#d-ge::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background:
+  radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 34% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 30%,#fff,transparent),radial-gradient(1px 1px at 80% 16%,#fff,transparent),radial-gradient(1px 1px at 90% 44%,#fff,transparent),radial-gradient(1px 1px at 6% 70%,#fff,transparent),radial-gradient(1px 1px at 46% 84%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 66%,#fff,transparent)}
+#d-ge .task{background:#060B18;color:#C8F7D4;border:1px solid #1F3A2B;--btn:#3DDC84;--btnInk:#06140C}
+.box{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 12px;border-radius:10px;background:#0C1424;border:1px solid #23304A;font:600 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8FA0C2}
+.bars{display:flex;align-items:flex-end;gap:3px;height:20px}
+.bars i{width:5px;border-radius:1px;background:#2A364F;transition:background .3s}
+.bars i:nth-child(1){height:25%}.bars i:nth-child(2){height:50%}.bars i:nth-child(3){height:75%}.bars i:nth-child(4){height:100%}
+.bars i.on{background:#3DDC84}
+.leds{display:flex;gap:10px}
+.leds span{display:flex;align-items:center;gap:5px}
+.leds span::before{content:"";width:8px;height:8px;border-radius:50%;background:#3A2020;transition:background .3s,box-shadow .3s}
+.leds span.on::before{background:#3DDC84;box-shadow:0 0 8px #3DDC84}
+.term{margin-top:10px;height:262px;overflow:hidden;padding:12px;border-radius:10px;background:#03070F;border:1px solid #16243A;font:400 13px/1.55 var(--mono);white-space:pre-wrap;color:#9BE7B0}
+.term .me{color:#E7EAF3}
+.term .dim{color:#4E6B5A}
+
+/* desk 6: Illinois, the wafer */
+#d-uiuc{background:linear-gradient(180deg,#0A1226 0%,#3A2705 14%,#5A3C06 60%,#3A2603 100%)}
+#d-uiuc .task{background:#241801;color:#FFE7A8;border:1px solid #6B4C0E;--btn:#F7AC08;--btnInk:#241801}
+.xsec{margin-top:16px;padding:16px 14px 10px;border-radius:12px;background:#1A1100}
+.xsec svg{display:block;width:100%;height:auto}
+.xsec .layer-l{opacity:0;transition:opacity .5s}
+.xsec .layer-l.on{opacity:1}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.steps li{padding:5px 9px;border-radius:999px;font:600 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#3A2A06;color:#A88A4A;transition:background .3s,color .3s}
+.steps li.on{background:#F7AC08;color:#241801}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.photos figure{margin:0}
+.photos img{display:block;width:100%;height:170px;object-fit:cover;border-radius:10px}
+.photos figcaption{margin-top:6px;font:400 12px/1.35 'Barlow',sans-serif;color:#D9C38A}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:clamp(40px,6vw,70px)}
+.more article{padding:16px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,220,140,.18)}
+.more h4{margin:0;font-size:19px;line-height:1.15;font-weight:700}
+.more .when{display:block;margin-bottom:8px;font-size:13px}
+.more p{margin:8px 0 0;font:400 15px/1.45 'Barlow',sans-serif;color:#F0DDB0}
+.more img{display:block;width:100%;height:120px;object-fit:cover;border-radius:8px;margin-top:12px;background:#000}
+
+/* the ground floor */
+#ground{background:#2A1B02;color:#F7E7C0;padding-bottom:110px}
+#ground .lines{margin:22px 0 0;padding:0;list-style:none;max-width:760px}
+#ground .lines li{display:grid;grid-template-columns:84px 1fr;gap:14px;padding:12px 0;border-top:1px solid rgba(255,220,140,.18);font:400 17px/1.45 'Barlow',sans-serif}
+#ground .lines b{font:600 18px/1.4 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#F7AC08}
+#ground h2{margin:10px 0 0;font-size:clamp(32px,4.4vw,56px);line-height:1;font-weight:750;letter-spacing:-.02em}
+.forward{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.forward a,.forward button{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,231,168,.4);background:none;color:#FFE7A8;font:700 16px/1 'Bricolage Grotesque',sans-serif;text-decoration:none;cursor:pointer}
+.forward button{background:#F7AC08;color:#241801;border-color:#F7AC08}
+.quote{margin:30px 0 0;font:italic 400 clamp(22px,2.4vw,30px)/1.3 'Newsreader',Georgia,serif;color:#FFE7A8;max-width:30ch}
+
+@media (max-width:900px){
+  .desk{grid-template-columns:1fr}
+  .more{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .sites{grid-template-columns:repeat(2,1fr)}
+  .nand{grid-template-columns:repeat(8,1fr)}
+  .nand i:nth-child(n+65){display:none}
+  #card span.t{display:none}
+}
+
+/* arriving from the front page: the corner folds back down into the bottom left */
+#peel{position:fixed;inset:0;z-index:30;pointer-events:none;background:radial-gradient(120% 90% at 50% 70%,#1b2135 0%,#0A0C14 70%);clip-path:polygon(0 100%,0 calc(100% - var(--g,0px)),var(--g,0px) 100%)}
+</style>
+</head>
+<body>
+
+<a id="home" href="../" aria-label="Back to zuabi.dev"><span class="ear" aria-hidden="true"></span><span class="lab">zuabi.dev</span></a>
+
+<div id="card" aria-label="Time card"><a href="#top"><span class="t">Time card</span><ol aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ol><span id="card-n">0/6</span></a></div>
+<div id="gauge" aria-hidden="true"><span id="g-layer">Today</span><b id="g-year">2026</b><i></i></div>
+
+<main>
+<section id="top">
+ <div class="wrap">
+  <div class="kicker" style="color:#6A7184">Fadi Zuabi · The professional journey</div>
+  <h1>Do my job for a minute.</h1>
+  <p class="lede">Six desks, newest first. At each one you get a task I actually had, cut down to one button. Scroll down and you go back in time and down the stack: from AI agents, to SSD firmware, to avionics, to a wafer I made by hand.</p>
+  <ul class="desks">
+   <li><a href="#d-ml"><i>2026</i>Machine learning</a></li>
+   <li><a href="#d-teach"><i>2025</i>Teaching</a></li>
+   <li><a href="#d-ssd"><i>2021</i>SSD firmware</a></li>
+   <li><a href="#d-intel"><i>2021</i>NAND firmware</a></li>
+   <li><a href="#d-ge"><i>2019</i>Avionics</a></li>
+   <li><a href="#d-uiuc"><i>2016</i>Silicon</a></li>
+  </ul>
+  <a class="clockin" href="#d-ml">Clock in <span aria-hidden="true">↓</span></a>
+ </div>
+</section>
+
+<!-- 1 -->
+<section id="d-ml" data-year="2026" data-layer="Agents">
+ <div class="wrap desk">
+  <div>
+   <div class="when">Jun 2026 – now</div>
+   <h2>Solidigm</h2>
+   <div class="title">Machine Learning Engineer</div>
+   <span class="layer">Layer: agents and the people who use them</span>
+   <p>I lead development of the company’s AI agent platform and its governance. A five-person team built it, largely with coding agents. 1,400+ people use it.</p>
+   <ul class="did">
+    <li>Governance covers agent identity, access and cost controls.</li>
+    <li>Benchmarks from past firmware projects evaluate agents before release.</li>
+    <li>Behind it: a skills registry, a plugin marketplace, and a tools skill that connects agents to the systems engineers already use.</li>
+   </ul>
+  </div>
+  <div class="task" data-task="0">
+   <header><h3>Your task</h3><span class="kicker" style="opacity:.5">1 of 6</span></header>
+   <p class="goal">A team wants an agent. Set it up.</p>
+   <div class="tickets" aria-live="polite">
+    <div class="ticket">Request access to the model<em>waiting</em></div>
+    <div class="ticket">Ask for an account and a key<em>waiting</em></div>
+    <div class="ticket">Find the right tools and install them<em>waiting</em></div>
+    <div class="ticket">Get permissions approved<em>waiting</em></div>
+    <div class="ticket">Write the config by hand<em>waiting</em></div>
+    <div class="ticket">Ask someone why it fails<em>waiting</em></div>
+    <div class="prompt"><span class="typed"></span><span class="caret"></span>
+     <div class="checks"><span>identity</span><span>access</span><span>cost limits</span><span>skills</span></div>
+     <div class="count">Setup: <b>one pasted prompt</b></div>
+    </div>
+   </div>
+   <button type="button" class="do"><span class="go">Paste the prompt</span><span class="ok">Done ✓ Run it again</span></button>
+   <div class="result" aria-live="polite">Before: half a day of requests.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 -->
+<section id="d-teach" data-year="2025" data-layer="People">
+ <div class="wrap desk">
+  <div>
+   <div class="when">2025 – 2026, alongside firmware</div>
+   <h2>Teaching</h2>
+   <div class="title">Coding-agent workshops, Solidigm</div>
+   <span class="layer">Layer: people</span>
+   <p>I built hands-on workshops for firmware engineers learning to work with coding agents, then a program others can teach. 120+ engineers trained so far.</p>
+   <ul class="did">
+    <li>The first series rated it 4.8 out of 5 (27 responses).</li>
+    <li>In 2026 it reached six sites. Three now teach it without me, one in Polish.</li>
+    <li>Teaching was there from the start: repair technicians, then FPGA students, then engineers.</li>
+   </ul>
+  </div>
+  <div class="task" data-task="1">
+   <header><h3>Your task</h3><span class="kicker" style="opacity:.5">2 of 6</span></header>
+   <p class="goal">Teach the room. Then make it run without you.</p>
+   <div class="sites">
+    <div class="site"><div class="seats"></div><span class="tag">Teaches it without me</span></div>
+    <div class="site"><div class="seats"></div><span class="tag">Teaches it without me</span></div>
+    <div class="site"><div class="seats"></div><span class="tag">In Polish, without me</span></div>
+    <div class="site"><div class="seats"></div><span class="tag"></span></div>
+    <div class="site"><div class="seats"></div><span class="tag"></span></div>
+    <div class="site"><div class="seats"></div><span class="tag"></span></div>
+   </div>
+   <button type="button" class="do"><span class="go">Start the workshop</span><span class="ok">Done ✓ Run it again</span></button>
+   <div class="result" aria-live="polite">Six sites, 20 seats each.</div>
+   <p class="note">Seats are a picture, not a seating chart: 120+ is the running total.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 3 -->
+<section id="d-ssd" class="dark" data-year="2021" data-layer="Firmware">
+ <div class="wrap desk">
+  <div>
+   <div class="when">Dec 2021 – Jun 2026</div>
+   <h2>Solidigm</h2>
+   <div class="title">Software Engineer, SSD firmware</div>
+   <span class="layer">Layer: firmware</span>
+   <p>Transport-layer firmware in C++ for enterprise SSDs, debugged across multiple cores. I led delivery across development, validation and manufacturing teams.</p>
+   <ul class="did">
+    <li>Fixing a drive-spare bug cut one reliability run from 15 weeks to 13.</li>
+    <li>I enabled open-source Clang and Xtensa compilers for one product’s firmware. Compile times dropped by more than half.</li>
+   </ul>
+  </div>
+  <div class="task" data-task="2">
+   <header><h3>Your task</h3><span class="kicker" style="opacity:.5">3 of 6</span></header>
+   <p class="goal">Find the bug that keeps the reliability run long. Then make the build faster.</p>
+   <div class="cores" aria-hidden="true"><b>core 0</b><span style="--x:8%"></span><b>core 1</b><span style="--x:22%"></span><b>core 2</b><span style="--x:14%"></span></div>
+   <div class="run"><div class="lab"><span>Reliability run</span><span class="wk">15 weeks</span></div><div class="weeks" aria-hidden="true"></div></div>
+   <div class="run"><div class="lab"><span>Compile time, one product</span><span class="ct">before</span></div></div><div class="builds" aria-hidden="true" style="margin-top:8px"><div class="build"><b>Before</b><span></span></div><div class="build after"><b>After</b><span style="--w:100%"></span></div></div>
+   <button type="button" class="do"><span class="go">Step through and fix it</span><span class="ok">Done ✓ Run it again</span></button>
+   <div class="result" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 -->
+<section id="d-intel" class="dark" data-year="2021" data-layer="Firmware">
+ <div class="wrap desk">
+  <div>
+   <div class="when">Jun – Dec 2021</div>
+   <h2>Intel</h2>
+   <div class="title">Software Engineer, NAND firmware · NAND Storage Group</div>
+   <span class="layer">Layer: firmware, closer to the flash</span>
+   <p>NAND and media-management firmware in C for enterprise SSDs: the code that decides where data lives on the flash and keeps it readable as the flash wears.</p>
+   <ul class="did">
+    <li>My move from avionics to storage.</li>
+    <li>In December 2021 the group became Solidigm after the SK hynix acquisition. Same work, a new name on the badge.</li>
+   </ul>
+  </div>
+  <div class="task" data-task="3">
+   <header><h3>Your task</h3><span class="kicker" style="opacity:.5">4 of 6</span></header>
+   <p class="goal">A block is wearing out. Save its data before it fails.</p>
+   <div class="nand" aria-hidden="true"></div>
+   <div class="legend"><span><i style="background:#2D5FA8"></i>healthy</span><span><i style="background:#C2410C"></i>wearing out</span><span><i style="background:#2FAE62"></i>new home</span><span><i style="background:#3A1E14"></i>retired</span></div>
+   <button type="button" class="do"><span class="go">Move the data</span><span class="ok">Done ✓ Run it again</span></button>
+   <div class="result" aria-live="polite"></div>
+   <div class="rename">
+    <div class="badge" aria-hidden="true"><div class="in"><b>Intel</b><b>Solidigm</b></div></div>
+    <p>December 2021. The NAND group became Solidigm. I stayed with the work.</p>
+   </div>
+   <p class="note">A simplified picture of media management, not the real firmware.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 5 -->
+<section id="d-ge" class="dark" data-year="2019" data-layer="Embedded">
+ <div class="wrap desk">
+  <div>
+   <div class="when">Aug 2019 – Jun 2021</div>
+   <h2>GE Aviation</h2>
+   <div class="title">Embedded Software Development Engineer</div>
+   <span class="layer">Layer: embedded software, on an aircraft</span>
+   <p>I owned cellular-module development for an aircraft health monitoring unit: C on embedded Linux, under DO-178C, the standard for software that flies.</p>
+   <ul class="did">
+    <li>Bombardier calls the unit Smart Link Plus. It began installing it on Challenger jets in August 2021, after I had moved to Intel. <a href="https://bombardier.com/en/support/enhance-your-aircraft/smart-link-plus">Smart Link Plus on Bombardier’s site</a></li>
+    <li>With a colleague and LDRA engineers, I deployed shared static analysis in Jenkins, reducing runtime and license needs.</li>
+   </ul>
+  </div>
+  <div class="task" data-task="4">
+   <header><h3>Your task</h3><span class="kicker" style="opacity:.5">5 of 6</span></header>
+   <p class="goal">The jet has landed. Bring the cellular link up and send the flight data home.</p>
+   <div class="box"><span>Health monitoring unit</span><span class="leds"><span class="l1">power</span><span class="l2">modem</span><span class="l3">link</span></span><span class="bars"><i></i><i></i><i></i><i></i></span></div>
+   <div class="term" aria-live="polite"><span class="dim">ready.</span></div>
+   <button type="button" class="do"><span class="go">Bring the link up</span><span class="ok">Done ✓ Run it again</span></button>
+   <p class="note">A re-enactment with standard modem commands, not the certified code.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 6 -->
+<section id="d-uiuc" class="dark" data-year="2016" data-layer="Silicon">
+ <div class="wrap desk">
+  <div>
+   <div class="when">2016 – 2019</div>
+   <h2>University of Illinois Urbana-Champaign</h2>
+   <div class="title">B.S. Electrical Engineering, Aug 2019</div>
+   <span class="layer">Layer: devices, logic and boards</span>
+   <p>I wanted to understand how technology works underneath. So I went all the way down: in the cleanroom course in fall 2018 I started from a plain silicon wafer, then fabricated and tested diodes, capacitors, transistors and ring oscillators on it.</p>
+  </div>
+  <div class="task" data-task="5">
+   <header><h3>Your task</h3><span class="kicker" style="opacity:.5">6 of 6</span></header>
+   <p class="goal">Under the yellow light, make a transistor.</p>
+   <div class="xsec" aria-hidden="true">
+    <svg viewBox="0 0 400 150">
+     <rect x="0" y="80" width="400" height="70" fill="#7A7F8C"/><text x="12" y="140" font-family="Barlow Condensed,sans-serif" font-size="13" font-weight="600" fill="#2A2D35" letter-spacing="1">SILICON</text>
+     <g class="layer-l" data-s="0"><rect x="0" y="66" width="400" height="14" fill="#5B8FD6"/><text x="12" y="77" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#0B2347">OXIDE</text></g>
+     <g class="layer-l" data-s="1"><rect x="0" y="52" width="400" height="14" fill="#C77DFF"/><text x="12" y="63" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#2C0B4A">PHOTORESIST</text></g>
+     <g class="layer-l" data-s="2"><rect x="110" y="0" width="60" height="52" fill="#FFE27A" opacity=".55"/><rect x="230" y="0" width="60" height="52" fill="#FFE27A" opacity=".55"/><text x="176" y="20" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#FFE27A">LIGHT THROUGH THE MASK</text></g>
+     <g class="layer-l" data-s="3"><rect x="110" y="52" width="60" height="28" fill="#1A1100"/><rect x="230" y="52" width="60" height="28" fill="#1A1100"/></g>
+     <g class="layer-l" data-s="4"><rect x="112" y="80" width="56" height="18" rx="4" fill="#E86A3A"/><rect x="232" y="80" width="56" height="18" rx="4" fill="#E86A3A"/><text x="128" y="93" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#2A0E02">DOPED</text><text x="248" y="93" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#2A0E02">DOPED</text></g>
+     <g class="layer-l" data-s="5"><rect x="116" y="28" width="48" height="52" fill="#D8D8D8"/><rect x="236" y="28" width="48" height="52" fill="#D8D8D8"/><rect x="186" y="40" width="28" height="26" fill="#D8D8D8"/><text x="120" y="22" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#FFE7A8">SOURCE</text><text x="180" y="34" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#FFE7A8">GATE</text><text x="244" y="22" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#FFE7A8">DRAIN</text></g>
+    </svg>
+    <ol class="steps"><li>Oxide</li><li>Coat</li><li>Expose</li><li>Etch</li><li>Dope</li><li>Metal</li></ol>
+   </div>
+   <button type="button" class="do"><span class="go">Next step: grow the oxide</span><span class="ok">Done ✓ Start a new wafer</span></button>
+   <div class="result" aria-live="polite"></div>
+   <div class="photos">
+    <figure><img src="../home/media/wafer.jpg" alt="Fadi's silicon wafer under the yellow light of the cleanroom." width="557" height="743" loading="lazy" decoding="async"><figcaption>My wafer, under the cleanroom’s yellow light.</figcaption></figure>
+    <figure><img src="../home/media/dies.jpg" alt="The devices on the wafer, up close." width="554" height="741" loading="lazy" decoding="async"><figcaption>The devices up close. Fall 2018.</figcaption></figure>
+   </div>
+  </div>
+ </div>
+ <div class="wrap more">
+  <article><span class="when">Spring 2018</span><h4>A game on an FPGA</h4><p>With a lab partner I built Battle City on an Altera DE2-115: two players and an AI opponent, hardware and software together. 10,774 LUTs at 127.16 MHz.</p><img src="../home/media/aes-waveform.webp" alt="AES decryption in a logic simulator, from a lab in the same course." width="1400" height="742" loading="lazy" decoding="async"></article>
+  <article><span class="when">Fall 2018</span><h4>Lighting for 270 glass tubes</h4><p>Senior design, a team of three: wireless lighting control for an artwork in the ECE building. My part was the control unit: an RS485 bus, an AVR microcontroller, and DMX512 to drive the LEDs.</p><img src="../home/media/scope-2115.png" alt="Oscilloscope capture with cursors 44 microseconds apart, one DMX512 slot." width="800" height="503" loading="lazy" decoding="async"></article>
+  <article><span class="when">Aug – Dec 2018</span><h4>Course assistant</h4><p>Back in the same FPGA lab, this time helping students with their FPGA and SoC projects. The spring before, in a nanotechnology course, four of us built an enhanced solar cell in a cleanroom.</p></article>
+ </div>
+</section>
+
+<section id="ground" class="dark" data-year="2010" data-layer="Ground floor">
+ <div class="wrap">
+  <div class="kicker" style="color:#F7AC08">The ground floor</div>
+  <h2>Before the first desk.</h2>
+  <ul class="lines">
+   <li><b>2010</b><span>Started computer engineering at Damascus University.</span></li>
+   <li><b>2014</b><span>Left Syria and came to the U.S. English classes at Arkansas State.</span></li>
+   <li><b>2014–15</b><span>Moraine Valley Community College.</span></li>
+   <li><b>2016</b><span>The University of Illinois Urbana-Champaign. Electrical engineering from 2017.</span></li>
+   <li><b>2019</b><span>B.S. in August. GE Aviation the same month.</span></li>
+  </ul>
+  <p class="quote">From silicon to Super Intelligence. My goal is to make Super Intelligence useful for everyone.</p>
+  <div class="forward"><button type="button" id="replay">Play it forward ↑</button><a href="../hackathons/">Hackathons</a><a href="../">zuabi.dev</a><a href="https://www.linkedin.com/in/fadi-zuabi">LinkedIn</a></div>
+ </div>
+</section>
+</main>
+
+<div id="peel" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function q(s, r) { return (r || document).querySelector(s); }
+  function all(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduced ? 0 : ms); }); }
+
+  // the time card
+  var holes = all('#card li'), punched = [false, false, false, false, false, false];
+  function punch(i) { punched[i] = true; holes[i].classList.add('on'); q('#card-n').textContent = punched.filter(Boolean).length + '/6'; }
+
+  function task(i, run, reset) {
+    var box = q('[data-task="' + i + '"]'), btn = q('.do', box), busy = false;
+    if (reset) reset(box);
+    btn.addEventListener('click', function () {
+      if (busy) return;
+      if (box.classList.contains('is-done')) { box.classList.remove('is-done'); if (reset) reset(box); }
+      busy = true; btn.disabled = true;
+      Promise.resolve(run(box)).then(function (keepGoing) {
+        busy = false; btn.disabled = false;
+        if (keepGoing === 'more') return;
+        box.classList.add('is-done'); punch(i);
+      });
+    });
+  }
+
+  // 1. agent setup
+  var PROMPT = '> Set up this agent for me: <link to the agent>. If you need any sign-in or help from me, give me the steps.';
+  task(0, async function (b) {
+    var t = all('.ticket', b);
+    for (var k = 0; k < t.length; k++) { t[k].classList.add('gone'); await wait(110); }
+    var p = q('.prompt', b), typed = q('.typed', b); p.classList.add('on');
+    for (var n = 0; n <= PROMPT.length; n += 3) { typed.textContent = PROMPT.slice(0, n); await wait(18); }
+    typed.textContent = PROMPT;
+    var c = all('.checks span', b);
+    for (k = 0; k < c.length; k++) { await wait(260); c[k].classList.add('on'); }
+    q('.result', b).textContent = 'Half a day of requests became one pasted prompt. 1,400+ people use the platform.';
+  }, function (b) {
+    all('.ticket', b).forEach(function (t) { t.classList.remove('gone'); });
+    q('.prompt', b).classList.remove('on'); q('.typed', b).textContent = '';
+    all('.checks span', b).forEach(function (c) { c.classList.remove('on'); });
+    q('.result', b).textContent = 'Before: half a day of requests.';
+  });
+
+  // 2. workshops
+  all('#d-teach .seats').forEach(function (s) { for (var k = 0; k < 20; k++) s.appendChild(document.createElement('i')); });
+  task(1, async function (b) {
+    var sites = all('.site', b);
+    for (var s = 0; s < sites.length; s++) {
+      var seats = all('i', sites[s]);
+      for (var k = 0; k < seats.length; k++) { seats[k].classList.add('on'); if (k % 4 === 3) await wait(16); }
+      q('.result', b).textContent = (s + 1) * 20 + (s === 5 ? '+' : '') + ' engineers trained, ' + (s + 1) + (s ? ' sites' : ' site');
+      await wait(120);
+    }
+    for (s = 0; s < 3; s++) { await wait(320); sites[s].classList.add('own'); }
+    q('.result', b).textContent = '120+ trained. Three sites now teach it without me, one in Polish.';
+  }, function (b) {
+    all('.seats i', b).forEach(function (i) { i.classList.remove('on'); });
+    all('.site', b).forEach(function (s) { s.classList.remove('own'); });
+    q('.result', b).textContent = 'Six sites, 20 seats each.';
+  });
+
+  // 3. SSD firmware
+  var wk = q('#d-ssd .weeks');
+  for (var k = 1; k <= 15; k++) { var c = document.createElement('i'); c.textContent = k; wk.appendChild(c); }
+  task(2, async function (b) {
+    var cores = all('.cores span', b);
+    cores.forEach(function (s, j) { s.style.setProperty('--x', [64, 81, 72][j] + '%'); });
+    await wait(1200);
+    var w = all('.weeks i', b);
+    w[13].classList.add('bug'); w[14].classList.add('bug');
+    q('.result', b).textContent = 'Found it: the drive-spare bug.';
+    await wait(900);
+    w[13].classList.add('cut'); w[14].classList.add('cut');
+    q('.wk', b).textContent = '13 weeks';
+    await wait(900);
+    q('.build.after span', b).style.setProperty('--w', '46%'); q('.ct', b).textContent = 'less than half';
+    await wait(1100);
+    q('.result', b).textContent = 'One reliability run went from 15 weeks to 13. Compile times dropped by more than half.';
+  }, function (b) {
+    all('.cores span', b).forEach(function (s, j) { s.style.setProperty('--x', [8, 22, 14][j] + '%'); });
+    all('.weeks i', b).forEach(function (i) { i.classList.remove('bug', 'cut'); });
+    q('.wk', b).textContent = '15 weeks';
+    q('.build.after span', b).style.setProperty('--w', '100%'); q('.ct', b).textContent = 'before';
+    q('.result', b).textContent = '';
+  });
+
+  // 4. NAND
+  var nand = q('#d-intel .nand'), BAD = 29, FRESH = 70;
+  for (k = 0; k < 72; k++) { var i = document.createElement('i'); i.style.backgroundColor = 'hsl(214, 60%, ' + (30 + k * 37 % 23) + '%)'; nand.appendChild(i); }
+  var badge = q('#d-intel .badge');
+  task(3, async function (b) {
+    var cells = all('.nand i', b);
+    cells[BAD].classList.add('bad');
+    q('.result', b).textContent = 'Errors are climbing on one block.';
+    await wait(900);
+    cells[FRESH].classList.add('fresh');
+    q('.result', b).textContent = 'Copying its data to a healthy block…';
+    await wait(1000);
+    cells[BAD].classList.remove('bad'); cells[BAD].classList.add('dead');
+    q('.result', b).textContent = 'Data moved, the worn block retired. The drive keeps going.';
+    await wait(700);
+    badge.classList.add('flip');
+  }, function (b) {
+    all('.nand i', b).forEach(function (i) { i.classList.remove('bad', 'dead', 'fresh'); });
+    badge.classList.remove('flip');
+    q('.result', b).textContent = '';
+  });
+
+  // 5. GE Aviation: a cellular link, AT command by AT command
+  var LINES = [['me', 'AT'], ['', 'OK'], ['me', 'AT+CFUN=1'], ['', 'OK', 'l2'], ['me', 'AT+CPIN?'], ['', '+CPIN: READY'], ['me', 'AT+CSQ'], ['', '+CSQ: 22,99', 'bars'], ['me', 'AT+CREG?'], ['', '+CREG: 0,1   registered', 'l3'], ['dim', 'link up. sending the flight data home…'], ['', 'sent. ✓']];
+  task(4, async function (b) {
+    var term = q('.term', b); term.innerHTML = '';
+    q('.l1', b).classList.add('on');
+    for (var n = 0; n < LINES.length; n++) {
+      var L = LINES[n], el = document.createElement('div');
+      if (L[0]) el.className = L[0];
+      term.appendChild(el);
+      var text = (L[0] === 'me' ? '> ' : '') + L[1];
+      if (L[0] === 'me') { for (var c = 1; c <= text.length; c++) { el.textContent = text.slice(0, c); await wait(28); } }
+      else { await wait(260); el.textContent = text; }
+      if (L[2] === 'bars') { var bars = all('.bars i', b); for (var j = 0; j < bars.length; j++) { await wait(110); bars[j].classList.add('on'); } }
+      else if (L[2]) q('.' + L[2], b).classList.add('on');
+      term.scrollTop = term.scrollHeight;
+    }
+  }, function (b) {
+    q('.term', b).innerHTML = '<span class="dim">ready.</span>';
+    all('.leds span, .bars i', b).forEach(function (e) { e.classList.remove('on'); });
+  });
+
+  // 6. the wafer, one step per press
+  var STEPS = ['Grow the oxide', 'Coat it with photoresist', 'Expose it through the mask', 'Etch the windows', 'Dope the silicon', 'Lay down the metal'];
+  var SAID = ['A thin layer of glass grows on the silicon in a furnace.', 'A light-sensitive coating goes on top.', 'Light through the mask marks where the openings go.', 'The marked windows are etched down to the silicon.', 'The resist comes off, and dopants turn the silicon under each window into a source and a drain.', 'Metal contacts and a gate: a transistor. Next comes testing it.'];
+  var wafer = { s: 0 };
+  task(5, async function (b) {
+    var s = wafer.s;
+    q('.layer-l[data-s="' + s + '"]', b).classList.add('on');
+    if (s === 3) q('.layer-l[data-s="2"]', b).classList.remove('on');
+    if (s === 4) q('.layer-l[data-s="1"]', b).classList.remove('on');
+    all('.steps li', b)[s].classList.add('on');
+    q('.result', b).textContent = SAID[s];
+    wafer.s = s + 1;
+    var go = q('.go', b);
+    if (wafer.s < STEPS.length) { go.textContent = 'Next step: ' + STEPS[wafer.s].charAt(0).toLowerCase() + STEPS[wafer.s].slice(1); await wait(250); return 'more'; }
+    await wait(300);
+    q('.result', b).textContent = 'Done. On my own wafer: diodes, capacitors, transistors and ring oscillators, fabricated and tested.';
+  }, function (b) {
+    wafer.s = 0;
+    all('.layer-l, .steps li', b).forEach(function (e) { e.classList.remove('on'); });
+    q('.go', b).textContent = 'Next step: grow the oxide';
+    q('.result', b).textContent = '';
+  });
+
+  // the depth gauge: year and layer of the desk in view, and how far down you are
+  var secs = all('[data-year]'), gy = q('#g-year'), gl = q('#g-layer'), gi = q('#gauge i');
+  function gauge() {
+    document.documentElement.classList.toggle('deep', scrollY > 300);
+    var mid = innerHeight * 0.45, cur = null;
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top < mid) cur = s; });
+    gy.textContent = cur ? cur.getAttribute('data-year') : '2026';
+    gl.textContent = cur ? cur.getAttribute('data-layer') : 'Today';
+    var max = document.documentElement.scrollHeight - innerHeight;
+    gi.style.setProperty('--d', (max > 0 ? Math.round(scrollY / max * 100) : 0) + '%');
+  }
+  addEventListener('scroll', gauge, { passive: true }); addEventListener('resize', gauge); gauge();
+
+  // play it forward: rise back up through the desks, the gauge counting up
+  q('#replay').addEventListener('click', function () {
+    if (reduced) { scrollTo(0, 0); return; }
+    var from = scrollY, t0 = performance.now(), ms = 3200;
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      document.documentElement.style.scrollBehavior = 'auto';
+      scrollTo(0, from * (1 - e));
+      if (k < 1) requestAnimationFrame(step); else document.documentElement.style.scrollBehavior = '';
+    })(t0);
+  });
+
+  // arrived through the bottom-left corner of the front page: fold that corner back down
+  var peel = q('#peel'), came = false;
+  try { came = sessionStorage.getItem('zd-peel') === 'journey'; sessionStorage.removeItem('zd-peel'); } catch (e) {}
+  if (came && !reduced) {
+    var big = Math.hypot(innerWidth, innerHeight) * 2.05, t1 = performance.now();
+    peel.style.setProperty('--g', big + 'px');
+    (function step(now) {
+      var k = Math.min(1, (now - t1) / 750), e = 1 - Math.pow(1 - k, 3);
+      peel.style.setProperty('--g', (big * (1 - e)).toFixed(1) + 'px');
+      if (k < 1) requestAnimationFrame(step); else peel.remove();
+    })(t1);
+  } else peel.remove();
+
+  q('#home').addEventListener('click', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    try { var r = new URL(document.referrer); if (r.origin === location.origin && r.pathname.replace(/index\.html$/, '') === new URL('../', location.href).pathname && history.length > 1) { ev.preventDefault(); history.back(); } } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hackathons · Fadi Zuabi</title>
+<meta name="description" content="Fadi Zuabi's hackathon badges: robot arms, agents, a device beside a clinician, and a first trained model. What each build was, who made it, and where to see it.">
+<meta name="theme-color" content="#0E1020">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.svg">
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('../home/fonts/bricolage-grotesque.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('../home/fonts/barlow-condensed-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Barlow';src:url('../home/fonts/barlow-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Barlow';src:url('../home/fonts/barlow-600.woff2') format('woff2');font-weight:600;font-display:swap}
+
+:root{--night:#0E1020;--ink:#F5F3EE;--dim:#AEB4C6;--rail:#C9B27A;--amber:#F7AC08}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(90% 60% at 70% 0%,rgba(247,172,8,.13),rgba(247,172,8,0) 60%),radial-gradient(120% 90% at 40% 10%,#1B2036 0%,#0E1020 62%) fixed,var(--night)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(80% 70% at 50% 20%,#000,transparent);mask-image:radial-gradient(80% 70% at 50% 20%,#000,transparent)}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid #9CC2FF;outline-offset:3px}
+
+/* the corner that leads home: the same fold the front page peeled back */
+#home{position:fixed;left:0;top:0;z-index:20;display:flex;align-items:flex-start;gap:12px;text-decoration:none;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#home .ear{position:relative;width:58px;height:58px;filter:drop-shadow(6px 8px 12px rgba(0,0,0,.45));transition:transform .28s ease;transform-origin:0 0}
+#home .ear::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,0 100%);background:radial-gradient(120% 120% at 0 0,#262d42,#0A0C14)}
+#home .ear::after{content:"";position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);background:linear-gradient(315deg,#8f897c 0%,#d8d2c4 36%,#f3efe5 49.5%,transparent 50%)}
+#home .lab{margin-top:14px;padding:7px 11px;border-radius:999px;font:600 13px/1 'Bricolage Grotesque',sans-serif;background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.18);color:var(--dim)}
+@media (hover:hover){#home:hover .ear{transform:scale(1.18)}#home:hover .lab{color:var(--ink)}}
+#home .lab{transition:opacity .25s}
+html.deep #home .lab{opacity:0}
+html.deep #home:hover .lab,html.deep #home:focus-visible .lab{opacity:1}
+@media (max-width:600px){#home .ear{width:42px;height:42px}#home .lab{margin-top:8px}}
+#home:focus-visible{outline:none}#home:focus-visible .lab{outline:3px solid #9CC2FF;outline-offset:2px}
+
+header{position:relative;max-width:1240px;margin:0 auto;padding:96px clamp(18px,4vw,40px) 10px}
+.kicker{font:600 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{margin:12px 0 0;font-size:clamp(46px,7.4vw,96px);line-height:.95;font-weight:750;letter-spacing:-.025em}
+.lede{max-width:640px;margin:18px 0 0;font-size:clamp(17px,1.6vw,20px);line-height:1.45;color:var(--dim)}
+.lede b{color:var(--ink);font-weight:600}
+.how{display:flex;gap:18px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none;font:500 14px/1.3 'Barlow',sans-serif;color:var(--dim)}
+.how li{display:flex;align-items:center;gap:8px}
+@media (hover:none){.how li:first-child{display:none}.how li:last-child i{display:none}}
+.how i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.3);font:600 12px/1 'Barlow Condensed',sans-serif;font-style:normal;color:var(--ink)}
+
+/* the wall: rows of hooks on a brass rail, one lanyard and badge per hook */
+.wall{list-style:none;margin:0 auto;padding:26px clamp(10px,3vw,30px) 40px;max-width:1300px;display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));row-gap:34px}
+.hang{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:16px}
+.hang::before{content:"";position:absolute;left:0;right:0;top:4px;height:8px;border-radius:4px;
+  background:linear-gradient(180deg,#F1DFA8 0%,#C9B27A 45%,#7A6638 100%);box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.hang:first-child::before{left:8%;}
+.hang::after{content:"";position:absolute;top:0;left:calc(50% - 7px);width:14px;height:22px;border:3px solid #CFC9BC;border-bottom:none;border-radius:8px 8px 0 0;z-index:2}
+.swing{position:relative;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;will-change:transform}
+.strap{display:block;width:120px;height:calc(var(--len,70px));margin-top:2px}
+.clip{width:24px;height:22px;margin-top:-4px;border-radius:5px;background:linear-gradient(180deg,#E8E5DC,#9C978A);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);position:relative;z-index:2}
+.clip::after{content:"";position:absolute;left:50%;top:15px;width:6px;height:16px;margin-left:-3px;border-radius:3px;background:#B9B4A6}
+
+.badge{position:relative;display:block;width:240px;height:396px;margin-top:6px;color:inherit;text-align:left;cursor:pointer;-webkit-perspective:1100px;perspective:1100px;-webkit-tap-highlight-color:transparent}
+.flip{position:absolute;inset:0;z-index:4;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:16px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flip:focus-visible{outline:3px solid #9CC2FF;outline-offset:3px}
+.turn{position:absolute;inset:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.75,.25,1)}
+.is-flipped .turn{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 22px 40px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.4) inset}
+.face::after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 62%,rgba(255,255,255,.1) 78%,rgba(255,255,255,0) 90%)}
+.slot{position:absolute;left:50%;top:10px;width:46px;height:9px;margin-left:-23px;border-radius:5px;background:rgba(0,0,0,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);z-index:3}
+
+/* front */
+.front{display:flex;flex-direction:column;background:#F6F4EF;color:#14161F}
+.band{padding:28px 16px 11px;background:var(--c);color:var(--on,#fff)}
+.event{display:block;font:600 15px/1.05 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.where{display:block;margin-top:3px;font:500 12px/1.2 'Barlow',sans-serif;opacity:.85}
+.pic{position:relative;height:118px;margin:12px 14px 0;border-radius:9px;overflow:hidden;background:#0E1020}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.pic svg{display:block;width:100%;height:100%}
+.role{align-self:flex-start;margin:12px 16px 0;padding:4px 9px;border-radius:5px;background:#14161F;color:#F6F4EF;font:600 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.name{margin:7px 16px 0;font-size:27px;line-height:1.02;font-weight:750;letter-spacing:-.02em}
+.what{margin:6px 16px 0;font:400 14px/1.32 'Barlow',sans-serif;color:#454a59}
+.foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding:0 16px 14px}
+.date{font:600 13px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#14161F}
+.bars{height:22px;width:84px;background:repeating-linear-gradient(90deg,#14161F 0 var(--b1,2px),transparent 0 var(--b2,4px),#14161F 0 var(--b3,5px),transparent 0 var(--b4,8px));opacity:.85}
+
+/* back */
+.back{-webkit-transform:rotateY(180deg);transform:rotateY(180deg);display:flex;flex-direction:column;background:#14161F;color:var(--ink);padding:44px 16px 14px;border-top:6px solid var(--c)}
+.back{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.back h2{margin:0;font-size:20px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.back p{margin:8px 0 0;font:400 13.5px/1.38 'Barlow',sans-serif;color:#D4D7E0}
+.back dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:10px 0 0;font:400 13px/1.3 'Barlow',sans-serif}
+.back dt{font:600 12px/1.45 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.back dd{margin:0;color:#E9EAEF}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
+.links a{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font:600 13px/1 'Barlow',sans-serif;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.04)}
+.links a:hover{border-color:var(--c);background:rgba(255,255,255,.1)}
+.links a::after{content:"↗";margin-left:5px;font-size:12px;opacity:.7}
+.links a.in::after{content:"→"}
+.hint{position:absolute;right:10px;top:18px;padding:6px 8px;border:0;border-radius:6px;background:none;cursor:pointer;font:600 11px/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8d93a6}
+.hint:hover{color:#fff;background:rgba(255,255,255,.08)}
+.back .hint{color:#7b8092}
+
+footer{max-width:1240px;margin:0 auto;padding:10px clamp(18px,4vw,40px) 70px;font:400 15px/1.5 'Barlow',sans-serif;color:var(--dim)}
+footer p{margin:0 0 6px;max-width:640px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-weight:600}
+
+/* without script: both sides of a badge, one under the other */
+html:not(.js) .badge{height:auto;cursor:default;perspective:none}
+html:not(.js) .turn{position:static}
+html:not(.js) .face{position:relative;inset:auto;min-height:396px}
+html:not(.js) .back{transform:none;margin-top:10px;min-height:0}
+html:not(.js) .hint,html:not(.js) .flip{display:none}
+
+@media (max-width:600px){
+  header{padding-top:86px}
+  .wall{grid-template-columns:1fr;row-gap:22px}
+}
+@media (prefers-reduced-motion:reduce){.turn{transition:none}#home .ear{transition:none}}
+
+/* arriving from the front page: the corner sweeps back over this page */
+#peel{position:fixed;inset:0;z-index:30;pointer-events:none;background:radial-gradient(120% 90% at 50% 30%,#1b2135 0%,#0A0C14 70%);clip-path:polygon(0 0,var(--g,0px) 0,0 var(--g,0px))}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<a id="home" href="../" aria-label="Back to zuabi.dev"><span class="ear" aria-hidden="true"></span><span class="lab">zuabi.dev</span></a>
+
+<header>
+  <div class="kicker">Fadi Zuabi · Hackathons</div>
+  <h1>A badge for<br>every build.</h1>
+  <p class="lede">Hackathons are where I try the thing I don’t know yet: <b>robot arms, agents, a device that sits beside a clinician, my first trained model.</b> Each badge is one build, with what I made, who made it, and where you can see it.</p>
+  <ul class="how" aria-hidden="true"><li><i>1</i>Brush past a badge to swing it</li><li><i>2</i>Tap it to turn it over</li></ul>
+</header>
+
+<main>
+<ol class="wall" aria-label="Hackathon badges, newest first">
+
+<li class="hang" style="--c:#7A55F2;--len:64px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 64 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-dental" aria-label="Turn over: Dental Crew"></button>
+     <span class="band"><span class="event">Kiro · Halloween hackathon</span><span class="where">Built at home, in about a week</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#120F22"/><g fill="none" stroke="#B9A8FF" stroke-width="2.2" opacity=".9"><path d="M88 26c-14 0-22 10-22 24 0 12 6 18 8 30 2 13 4 26 11 26 6 0 6-14 9-24 2-6 4-8 6-8s4 2 6 8c3 10 3 24 9 24 7 0 9-13 11-26 2-12 8-18 8-30 0-14-8-24-22-24-6 0-9 3-13 3s-7-3-11-3z"/></g><rect x="124" y="20" width="88" height="22" rx="4" fill="#F7AC08"/><text x="130" y="35" font-family="Barlow Condensed,sans-serif" font-size="10.5" font-weight="600" fill="#14161F" letter-spacing=".6">FOR DENTIST REVIEW</text><rect x="128" y="50" width="62" height="6" rx="3" fill="#3B3360"/><rect x="128" y="62" width="70" height="6" rx="3" fill="#3B3360"/><rect x="128" y="74" width="48" height="6" rx="3" fill="#3B3360"/><circle cx="185" cy="98" r="10" fill="#F2902F"/><path d="M185 86v-4" stroke="#3DBE6B" stroke-width="3"/></svg></span>
+     <span class="role">Solo</span>
+     <span class="name">Dental Crew</span>
+     <span class="what">An app for a dental office, built by telling agents what to make and checking their work.</span>
+     <span class="foot"><span class="date">Nov 22 – Dec 1, 2026</span><span class="bars" style="--b1:3px;--b2:5px;--b3:6px;--b4:9px"></span></span>
+    </span>
+    <span class="face back" id="b-dental"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>Dental Crew</h2>
+     <p>Give it an X-ray or a photo and it returns findings for the dentist to review, never a diagnosis. It also drafts claim paperwork for planned work and, with the patient’s OK, a Halloween card from a smile photo.</p>
+     <dl><dt>Made by</dt><dd>Me, with coding agents in Kiro</dd><dt>Data</dt><dd>Synthetic and public samples only. A demo, not for clinical use</dd><dt>After</dt><dd>The recordings became a free course: 39 short lessons</dd></dl>
+     <span class="links"><a href="https://github.com/zzfadi/Dental-Crew">Code</a><a class="in" href="../kiro/">The course</a></span>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#FF6B2C;--len:84px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 84" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 84 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-touch" aria-label="Turn over: The Human Touch"></button>
+     <span class="band"><span class="event">Physical AI Hacks</span><span class="where">Founders Inc, San Francisco</span></span>
+     <span class="pic"><img src="../home/media/physical-ai-lift.jpg" alt="A robot arm lifting a cylinder, seen from two cameras." width="1040" height="390" loading="lazy" decoding="async"></span>
+     <span class="role">Team lead</span>
+     <span class="name">The Human Touch</span>
+     <span class="what">Robot arms learning when and how to hand something to a person.</span>
+     <span class="foot"><span class="date">Nov 7 – 8, 2026</span><span class="bars" style="--b1:2px;--b2:6px;--b3:8px;--b4:10px"></span></span>
+    </span>
+    <span class="face back" id="b-touch"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>The Human Touch</h2>
+     <p>Five of us, 31 hours from first commit to last run. By the end an arm handed a water bottle to a person on camera. I led the team and the robot stack, and kept a live dashboard so everyone could see where each track stood.</p>
+     <dl><dt>Team</dt><dd>Five people</dd><dt>Track</dt><dd>Creative</dd><dt>Moment</dt><dd>The handover, on video</dd></dl>
+     <span class="links"><a href="https://youtu.be/GK2B8TnZ3BI">Handover video</a><a href="https://zzfadi.github.io/geotech-robotics-hackathon/">Wrap-up</a><a href="https://github.com/zzfadi/geotech-robotics-hackathon">Code</a></span>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#FFC233;--on:#1B1206;--len:60px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 60 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-kids" aria-label="Turn over: KidsClaw"></button>
+     <span class="band"><span class="event">Hackathon</span><span class="where">Kids and AI</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#1A1630"/><g transform="translate(26 19)"><rect x="0" y="0" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="10" y="0" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="20" y="0" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="30" y="0" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="40" y="0" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="50" y="0" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="60" y="0" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="70" y="0" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="0" y="10" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="10" y="10" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="20" y="10" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="30" y="10" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="40" y="10" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="50" y="10" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="60" y="10" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="70" y="10" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="0" y="20" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="10" y="20" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="20" y="20" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="30" y="20" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="40" y="20" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="50" y="20" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="60" y="20" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="70" y="20" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="0" y="30" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="10" y="30" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="20" y="30" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="30" y="30" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="40" y="30" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="50" y="30" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="60" y="30" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="70" y="30" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="0" y="40" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="10" y="40" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="20" y="40" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="30" y="40" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="40" y="40" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="50" y="40" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="60" y="40" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="70" y="40" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="0" y="50" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="10" y="50" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="20" y="50" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="30" y="50" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="40" y="50" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="50" y="50" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="60" y="50" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="70" y="50" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="0" y="60" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="10" y="60" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="20" y="60" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="30" y="60" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="40" y="60" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="50" y="60" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="60" y="60" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="70" y="60" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="0" y="70" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="10" y="70" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="20" y="70" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="30" y="70" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="40" y="70" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="50" y="70" width="9" height="9" rx="1.5" fill="#FFC233"/><rect x="60" y="70" width="9" height="9" rx="1.5" fill="#2C2650"/><rect x="70" y="70" width="9" height="9" rx="1.5" fill="#2C2650"/></g><text x="122" y="46" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="13" fill="#FFE08A">GADGET MAKER</text><text x="122" y="66" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="13" fill="#B8A9FF">CURIOSITY LAB</text><text x="122" y="86" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="13" fill="#8FE3C9">HOMEWORK BUDDY</text></svg></span>
+     <span class="role">Solo</span>
+     <span class="name">KidsClaw</span>
+     <span class="what">An AI workbench for kids, with a parent in charge.</span>
+     <span class="foot"><span class="date">Apr 2026 · Nov 2026</span><span class="bars" style="--b1:3px;--b2:4px;--b3:7px;--b4:9px"></span></span>
+    </span>
+    <span class="face back" id="b-kids"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>KidsClaw</h2>
+     <p>Kids ask, build and learn with AI while a parent holds the keys. The homework helper gives stepping stones and hints, never the answer. A PIN-locked parent view logs every request and lets parents block topics.</p>
+     <dl><dt>First build</dt><dd>A web app: kid chat, safety filter, parent dashboard</dd><dt>Then</dt><dd>A Mac app that runs on-device models and makes pixel art for a small ESP32 screen</dd></dl>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#14A88F;--len:56px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 56" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 56 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-desk" aria-label="Turn over: DeskDeck"></button>
+     <span class="band"><span class="event">AI Tinkerers SF · Agents, Everywhere</span><span class="where">San Francisco</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#0D1F1C"/><rect x="58" y="92" width="104" height="14" rx="5" fill="#1E3B36"/><circle cx="110" cy="56" r="40" fill="#061210" stroke="#2C5A52" stroke-width="5"/><circle cx="110" cy="56" r="30" fill="none" stroke="#14A88F" stroke-width="5" stroke-dasharray="150 40" stroke-linecap="round"/><text x="110" y="53" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="13" font-weight="600" fill="#E9FFFA" letter-spacing=".5">APPROVE</text><text x="110" y="67" text-anchor="middle" font-family="Barlow,sans-serif" font-size="9" fill="#8FD9CB">follow-up staged</text></svg></span>
+     <span class="role">Solo</span>
+     <span class="name">DeskDeck</span>
+     <span class="what">A small control with a round screen that sits beside a clinician.</span>
+     <span class="foot"><span class="date">Sep 12, 2026</span><span class="bars" style="--b1:4px;--b2:6px;--b3:7px;--b4:11px"></span></span>
+    </span>
+    <span class="face back" id="b-desk"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>DeskDeck</h2>
+     <p>One tap stages a follow-up from what’s on screen, a person approves it, and the device confirms it was saved. The tap calls no model, and nothing is saved without approval. The patients are synthetic.</p>
+     <dl><dt>Made of</dt><dd>ESP32-S3 firmware, a Python bridge, a Next.js app</dd><dt>Same day</dt><dd>A confirm pad: an agent proposes, and Accept, Edit or Kill only happen on the glass in the room</dd></dl>
+     <span class="links"><a href="https://github.com/zzfadi/deskdeck">DeskDeck code</a><a href="https://github.com/zzfadi/agents-everywhere-streamdeck">Confirm pad</a></span>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#E0457B;--len:72px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 72" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 72 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-pmm" aria-label="Turn over: Practice Muscle Memory"></button>
+     <span class="band"><span class="event">Data &amp; AI Hackathon</span><span class="where">AWS Builder Loft, San Francisco</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#1E0E16"/><g font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="12"><rect x="14" y="44" width="56" height="26" rx="13" fill="#3A1A28"/><text x="42" y="61" text-anchor="middle" fill="#FFB3CC">REMEMBER</text><rect x="82" y="44" width="56" height="26" rx="13" fill="#3A1A28"/><text x="110" y="61" text-anchor="middle" fill="#FFB3CC">QUERY</text><rect x="150" y="44" width="56" height="26" rx="13" fill="#E0457B"/><text x="178" y="61" text-anchor="middle" fill="#fff">ACT</text></g><path d="M70 57h12M138 57h12" stroke="#E0457B" stroke-width="2"/><text x="110" y="96" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="13" fill="#F7AC08">NEXT TIME: 2 MS, 0 TOKENS</text></svg></span>
+     <span class="role">Builder</span>
+     <span class="name">Practice Muscle Memory</span>
+     <span class="what">An agent that reasons through a routine once, then replays it.</span>
+     <span class="foot"><span class="date">Sep 11, 2026</span><span class="bars" style="--b1:2px;--b2:5px;--b3:6px;--b4:10px"></span></span>
+    </span>
+    <span class="face back" id="b-pmm"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>Practice Muscle Memory</h2>
+     <p>Dental front desks repeat the same recall booking all day. The agent works it out once across clinical memory, live chair availability and the booking itself, then replays the verified path: about 2 ms and zero model tokens instead of 10 seconds.</p>
+     <dl><dt>Device</dt><dd>A round ESP32-S3 screen: one tap, then Remember, Query, Act</dd><dt>Data</dt><dd>Synthetic patients, insurance and schedules</dd><dt>Theme</dt><dd>From Memory to Muscle Memory</dd></dl>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#3FB8C9;--len:80px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 80" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 80 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-clinic" aria-label="Turn over: Clinic Sim"></button>
+     <span class="band"><span class="event">Hackathon</span><span class="where">Clinic simulation</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#0C1C20"/><rect x="16" y="18" width="120" height="34" rx="10" fill="#3FB8C9"/><text x="28" y="39" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="12" fill="#06181B">DOCTOR · PROMPT A</text><rect x="64" y="62" width="142" height="34" rx="10" fill="#1F3A40"/><text x="76" y="83" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="12" fill="#BFF3FA">PATIENT · SAME EVERY RUN</text></svg></span>
+     <span class="role">Builder</span>
+     <span class="name">Clinic Sim</span>
+     <span class="what">One simulated patient, different doctor prompts. Listen, read, compare.</span>
+     <span class="foot"><span class="date">2026</span><span class="bars" style="--b1:2px;--b2:4px;--b3:6px;--b4:8px"></span></span>
+    </span>
+    <span class="face back" id="b-clinic"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>Clinic Sim</h2>
+     <p>A model plays the same patient every time while another plays the doctor under a different system prompt. You can listen to each consultation aloud, then tick two runs and compare the doctors side by side.</p>
+     <dl><dt>Made of</dt><dd>A Node server and a browser app, with voices for both sides</dd><dt>Patients</dt><dd>Simulated only</dd></dl>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#5B7CFA;--len:76px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 76" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 76 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-sandbox" aria-label="Turn over: Sandbox Inception"></button>
+     <span class="band"><span class="event">AI Tinkerers · Sandbox Symposium</span><span class="where">San Francisco</span></span>
+     <span class="pic"><img src="../home/media/sandbox-inception.webp" alt="The front page of the Sandbox Inception write-up." width="1280" height="800" loading="lazy" decoding="async" style="object-position:50% 0"></span>
+     <span class="role">Builder</span>
+     <span class="name">Sandbox Inception</span>
+     <span class="what">Agents testing the sandboxes that were made for agents.</span>
+     <span class="foot"><span class="date">Mar 7, 2026</span><span class="bars" style="--b1:2px;--b2:3px;--b3:6px;--b4:8px"></span></span>
+    </span>
+    <span class="face back" id="b-sandbox"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>Sandbox Inception</h2>
+     <p>I used agents to test three sandbox platforms that call themselves agent-native. Every one of them needed a human to sign up in a browser before an agent could start.</p>
+     <dl><dt>Platforms</dt><dd>Three</dd><dt>Finding</dt><dd>The first step still needed a person</dd></dl>
+     <span class="links"><a href="https://zzfadi.github.io/sandbox-inception/">Write-up</a><a href="https://github.com/zzfadi/sandbox-inception">Code</a></span>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#2FAE62;--len:60px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 60 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-cactus" aria-label="Turn over: Hybrid routing"></button>
+     <span class="band"><span class="event">Cactus × DeepMind</span><span class="where">Hackathon</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#0C1A12"/><rect x="22" y="30" width="40" height="66" rx="8" fill="none" stroke="#7FE0A6" stroke-width="3"/><circle cx="42" cy="88" r="3" fill="#7FE0A6"/><path d="M160 62c-14 0-16-20 0-20 4-12 26-12 30 2 14 0 14 18 0 18z" fill="none" stroke="#7FE0A6" stroke-width="3"/><circle cx="110" cy="60" r="9" fill="#2FAE62"/><path d="M62 63 H101" stroke="#7FE0A6" stroke-width="3" stroke-dasharray="5 5"/><path d="M119 56 L150 52" stroke="#F7AC08" stroke-width="3"/><path d="M119 64 L150 76" stroke="#3E6B50" stroke-width="3"/><text x="110" y="104" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="11" font-weight="600" fill="#9BE8B9" letter-spacing=".6">ON DEVICE OR CLOUD?</text></svg></span>
+     <span class="role">Builder</span>
+     <span class="name">Hybrid routing</span>
+     <span class="what">Deciding, call by call, whether a small model on the device can handle it.</span>
+     <span class="foot"><span class="date">Feb 2026</span><span class="bars" style="--b1:3px;--b2:4px;--b3:5px;--b4:9px"></span></span>
+    </span>
+    <span class="face back" id="b-cactus"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>Hybrid routing</h2>
+     <p>Routing tool calls between a small on-device model, FunctionGemma, and a cloud model, Gemini. The work was one function: the rule that picks where each call goes.</p>
+     <dl><dt>On device</dt><dd>FunctionGemma 270M</dd><dt>Cloud</dt><dd>Gemini</dd></dl>
+     <span class="links"><a href="https://github.com/zzfadi/cactus-hackathon">Code</a></span>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#1FA9E6;--len:88px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 88" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 88 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-kaggle" aria-label="Turn over: Akkadian to English"></button>
+     <span class="band"><span class="event">Kaggle · Deep Past Challenge</span><span class="where">Online competition</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#0B1824"/><g fill="#1FA9E6">
+      <rect x="18" y="83" width="16" height="17" rx="2"/><rect x="40" y="79" width="16" height="21" rx="2"/><rect x="62" y="68" width="16" height="32" rx="2"/><rect x="84" y="50" width="16" height="50" rx="2" fill="#F7AC08"/><rect x="106" y="57" width="16" height="43" rx="2"/><rect x="128" y="77" width="16" height="23" rx="2"/><rect x="150" y="72" width="16" height="28" rx="2"/><rect x="172" y="51" width="16" height="49" rx="2"/><rect x="194" y="50" width="16" height="50" rx="2"/></g>
+      <text x="18" y="26" font-family="Barlow Condensed,sans-serif" font-size="12" font-weight="600" fill="#9FD9F5" letter-spacing=".6">9.7 → 28.6, NINE TRIES</text><text x="18" y="42" font-family="Barlow,sans-serif" font-size="10" fill="#6FA3C0">𒀭 Akkadian → English</text></svg></span>
+     <span class="role">Solo</span>
+     <span class="name">Akkadian to English</span>
+     <span class="what">My first time training models: cuneiform tablets into English.</span>
+     <span class="foot"><span class="date">Jan – Mar 2026</span><span class="bars" style="--b1:2px;--b2:5px;--b3:7px;--b4:9px"></span></span>
+    </span>
+    <span class="face back" id="b-kaggle"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>Akkadian to English</h2>
+     <p>Nine scored submissions took it from 9.7 to 28.6. Some of them went backwards: the best came at the fourth try, and it took four more to get back there.</p>
+     <dl><dt>Scores</dt><dd>9.7, 12.1, 18.5, 28.6, 24.8, 13.3, 15.8, 28.2, about 28.6</dd><dt>Code</dt><dd>Private for now</dd></dl>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#9B7BFF;--len:64px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 64 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-sentinella" aria-label="Turn over: Sentinella"></button>
+     <span class="band"><span class="event">Hackathon</span><span class="where">Gemini 3</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#141026"/><rect x="40" y="22" width="140" height="74" rx="10" fill="#211A3E" stroke="#9B7BFF" stroke-width="2"/><circle cx="110" cy="59" r="22" fill="none" stroke="#9B7BFF" stroke-width="3"/><circle cx="110" cy="59" r="9" fill="#9B7BFF"/><circle cx="168" cy="32" r="4" fill="#FF5A5A"/><text x="110" y="112" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="11" fill="#CBBDFF">WATCHING FOR DANGER</text></svg></span>
+     <span class="role">Solo</span>
+     <span class="name">Sentinella</span>
+     <span class="what">A do-it-yourself baby monitor that watches for danger.</span>
+     <span class="foot"><span class="date">Dec 2025</span><span class="bars" style="--b1:3px;--b2:5px;--b3:6px;--b4:9px"></span></span>
+    </span>
+    <span class="face back" id="b-sentinella"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>Sentinella</h2>
+     <p>Motion detection runs locally, so the camera only calls the cloud when something changes. Then a fast Gemini model rates the scene safe, caution or danger, and Gemini 3 takes a closer look when it matters. Built in Google AI Studio.</p>
+     <dl><dt>Tiers</dt><dd>Local motion, then a quick check, then a closer look</dd></dl>
+     <span class="links"><a href="https://github.com/zzfadi/Sentinella">Code</a></span>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#F2902F;--on:#1B1206;--len:68px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 68" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 68 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-deeptime" aria-label="Turn over: DeepTime"></button>
+     <span class="band"><span class="event">Kiroween</span><span class="where">Kiro’s Halloween hackathon</span></span>
+     <span class="pic"><img src="../home/media/deeptime.jpg" alt="DeepTime showing the rock layers under a location." width="540" height="1118" loading="lazy" decoding="async" style="object-position:50% 30%"></span>
+     <span class="role">Solo</span>
+     <span class="name">DeepTime</span>
+     <span class="what">The geological history under your feet, wherever you’re standing.</span>
+     <span class="foot"><span class="date">Dec 2025</span><span class="bars" style="--b1:3px;--b2:6px;--b3:7px;--b4:8px"></span></span>
+    </span>
+    <span class="face back" id="b-deeptime"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>DeepTime</h2>
+     <p>A web app that reads the real geology for a location, describes each layer, and generates an image or a short video of that era when you ask.</p>
+     <dl><dt>Made of</dt><dd>A web app and Gemini</dd><dt>Try it</dt><dd>Live, for anyone with the link</dd></dl>
+     <span class="links"><a href="https://studio-5849128303-2d9db.web.app">Live app</a><a href="https://github.com/zzfadi/deeptime">Code</a></span>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+<li class="hang" style="--c:#4C8DF6;--len:74px">
+ <div class="swing">
+  <svg class="strap" viewBox="0 0 120 74" preserveAspectRatio="none" aria-hidden="true"><path d="M52 0 L60 74 L68 0" fill="none" stroke="var(--c)" stroke-width="9" stroke-linejoin="round"/></svg>
+  <span class="clip" aria-hidden="true"></span>
+  <div class="badge">
+   <span class="turn">
+    <span class="face front"><span class="slot"></span><button type="button" class="flip" aria-expanded="false" aria-controls="b-gke" aria-label="Turn over: AI load generator"></button>
+     <span class="band"><span class="event">GKE hackathon</span><span class="where">Google Kubernetes Engine</span></span>
+     <span class="pic" aria-hidden="true"><svg viewBox="0 0 220 118"><rect width="220" height="118" fill="#0D1526"/><path d="M14 92 L40 86 L62 74 L84 78 L106 54 L128 60 L150 36 L172 44 L206 22" fill="none" stroke="#4C8DF6" stroke-width="3"/><path d="M14 98 L206 98" stroke="#26344F" stroke-width="2"/><text x="14" y="28" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing=".6" font-size="12" fill="#A9C7FF">LOAD, ON PURPOSE</text></svg></span>
+     <span class="role">Builder</span>
+     <span class="name">AI load generator</span>
+     <span class="what">AI load generation on Google Kubernetes Engine.</span>
+     <span class="foot"><span class="date">Oct 2025</span><span class="bars" style="--b1:2px;--b2:5px;--b3:7px;--b4:8px"></span></span>
+    </span>
+    <span class="face back" id="b-gke"><span class="slot"></span>
+     <button type="button" class="hint">Turn back</button>
+     <h2>AI load generator</h2>
+     <p>AI load generation on Google Kubernetes Engine,, written in Python. The code is private.</p>
+     <dl><dt>Made of</dt><dd>Python, on Google Kubernetes Engine</dd></dl>
+    </span>
+   </span>
+  </div>
+ </div>
+</li>
+
+</ol>
+</main>
+
+<footer>
+  <p>Twelve builds since October 2025, newest first. Outside hackathons I lead an AI agent platform at work, and I teach engineers to build with coding agents.</p>
+  <nav><a href="../journey/">The professional journey →</a><a href="../">zuabi.dev</a><a href="https://github.com/zzfadi">GitHub</a><a href="https://x.com/fadi_zuabi">X</a></nav>
+</footer>
+
+<div id="peel" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hangs = [].slice.call(document.querySelectorAll('.hang'));
+
+  // Turn a badge over. Only the side facing you can be reached with the keyboard.
+  hangs.forEach(function (h) {
+    var b = h.querySelector('.badge'), front = h.querySelector('.front'), back = h.querySelector('.back'), flip = h.querySelector('.flip'), hint = h.querySelector('.hint');
+    function sides(open) {
+      flip.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if ('inert' in back) { back.inert = !open; front.inert = open; }
+    }
+    function turn(open, focus) {
+      h.classList.toggle('is-flipped', open); sides(open);
+      kick(h, open ? 2.4 : -2.4);
+      if (focus) setTimeout(function () { try { (open ? hint : flip).focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
+    sides(false);
+    flip.addEventListener('click', function (ev) { turn(true, ev.detail === 0); });
+    hint.addEventListener('click', function (ev) { ev.stopPropagation(); turn(false, ev.detail === 0); });
+    back.addEventListener('click', function (ev) { if (!ev.target.closest('a,button')) turn(false, false); });
+    back.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') turn(false, true); });
+  });
+
+  // Each badge hangs from its hook: a damped pendulum, nudged by the pointer brushing past and by a turn.
+  var st = hangs.map(function (h, i) { return { el: h.querySelector('.swing'), a: reduced ? 0 : (i % 2 ? -1 : 1) * (5 + i % 3 * 2), v: 0, still: false }; });
+  function kick(h, dv) { if (reduced) return; var s = st[hangs.indexOf(h)]; s.v += dv; wake(); }
+  var raf = 0, last = 0;
+  function frame(now) {
+    var dt = Math.min(0.033, (now - (last || now)) / 1000) || 0.016; last = now;
+    var moving = false;
+    st.forEach(function (s) {
+      var acc = -38 * Math.sin(s.a * Math.PI / 180) * 57.3 / 57.3 * 1 - 1.9 * s.v;
+      s.v += acc * dt * 1; s.a += s.v * dt * 10;
+      if (Math.abs(s.a) < 0.02 && Math.abs(s.v) < 0.02) { s.a = 0; s.v = 0; }
+      else moving = true;
+      s.el.style.transform = 'rotate(' + s.a.toFixed(3) + 'deg)';
+    });
+    raf = moving ? requestAnimationFrame(frame) : 0; if (!moving) last = 0;
+  }
+  function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+  if (!reduced) {
+    var px = null, pt = 0;
+    document.addEventListener('pointermove', function (ev) {
+      if (ev.pointerType === 'touch') return;
+      var now = performance.now();
+      if (px !== null && now - pt < 80) {
+        var vx = (ev.clientX - px) / Math.max(8, now - pt);   // px per ms
+        hangs.forEach(function (h, i) {
+          var r = h.querySelector('.badge').getBoundingClientRect();
+          if (ev.clientX > r.left - 8 && ev.clientX < r.right + 8 && ev.clientY > r.top - 70 && ev.clientY < r.bottom) { st[i].v += vx * 0.9; wake(); }
+        });
+      }
+      px = ev.clientX; pt = now;
+    }, { passive: true });
+    wake();
+  }
+
+  addEventListener('scroll', function () { document.documentElement.classList.toggle('deep', scrollY > 200); }, { passive: true });
+
+  // Arrived through the corner on the front page: fold that corner back into the top left.
+  var peel = document.getElementById('peel');
+  var came = false; try { came = sessionStorage.getItem('zd-peel') === 'hackathons'; sessionStorage.removeItem('zd-peel'); } catch (e) {}
+  if (came && !reduced) {
+    var big = Math.hypot(innerWidth, innerHeight) * 2.05, t0 = performance.now();
+    peel.style.setProperty('--g', big + 'px');
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 750), e = 1 - Math.pow(1 - k, 3);
+      peel.style.setProperty('--g', (big * (1 - e)).toFixed(1) + 'px');
+      if (k < 1) requestAnimationFrame(step); else peel.remove();
+    })(t0);
+  } else peel.remove();
+
+  // The corner home: go back if we came from the front page, so it opens where it was.
+  document.getElementById('home').addEventListener('click', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    try { if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname.replace(/index\.html$/, '') === new URL('../', location.href).pathname && history.length > 1) { ev.preventDefault(); history.back(); } } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
