@@ -1,6 +1,6 @@
 # Front page
 
-The front page of zuabi.dev: five portfolio pages standing on a turning wafer. Sideways turns the wafer. Scrolling down unrolls the page in front into the full page. The fold in the bottom corner flips to the archive, where every gallery page, and the CoFlow notice, is a tile on a column. The tile in front opens its page in place: the thumbnail grows to fill the window and the page loads in a frame over it. Archive, Escape or the browser's Back shrink it onto the column again, and Compare models leads to the gallery for that page. None of the pages is changed for this.
+The front page of zuabi.dev: four portfolio pages standing on a turning wafer. Sideways turns the wafer. Scrolling down unrolls the page in front into the full page. The fold in the bottom corner flips to the archive, where every gallery page, and the CoFlow notice, is a tile on a column. The tile in front opens its page in place: the thumbnail grows to fill the window and the page loads in a frame over it. Archive, Escape or the browser's Back shrink it onto the column again, and Compare models leads to the gallery for that page. None of the pages is changed for this.
 
 This folder is the source. Its name starts with an underscore so that GitHub Pages does not serve it.
 
@@ -18,7 +18,7 @@ Four corners lead off the wafer:
 ## Files
 
 - `template.html`: the stage, the wafer, the archive column and the script.
-- `pages/`: the five pages. Each file is a `<style>` block followed by the page's markup.
+- `pages/`: the four pages. Each file is a `<style>` block followed by the page's markup.
 - `build.py`: puts them together and writes `../index.html`. It reads the gallery's `../config.json` for the archive tiles and expects the pictures and fonts in `../home/`.
 
 ## Rebuild
@@ -43,5 +43,5 @@ python3 _front-page/build.py --preview /tmp/front-page    # a standalone copy wh
 
 ## Addresses
 
-- `zuabi.dev/` shows the wafer. `zuabi.dev/#objects` opens one of the five pages, and `zuabi.dev/#archive` opens the archive.
+- `zuabi.dev/` shows the wafer. `zuabi.dev/#objects` opens one of the four pages, and `zuabi.dev/#archive` opens the archive.
 - The gallery is at `zuabi.dev/gallery.html#page-id`. Older links of the form `zuabi.dev/#page-id` are sent on to it.

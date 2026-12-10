@@ -5,7 +5,7 @@
     python3 _front-page/build.py --preview DIR    also writes a standalone copy to DIR (its archive links point at the live site)
 
 Reads   template.html     the stage, the wafer, the archive column and the script
-        pages/<key>.html  the five pages: a <style> block, then the page's markup
+        pages/<key>.html  the four pages: a <style> block, then the page's markup
         ../config.json    the gallery's page list: one archive tile per page
         ../home/          pictures, archive thumbnails and fonts, used in place
 Needs only Python 3.
@@ -20,7 +20,6 @@ HOME = SITE / 'home'
 PAGES = [
  ("nine-layers",     "pg-layers",  "Nine layers",     ("#FFFFFF", "#C9D3E2", "#8793A8")),
  ("objects",         "pg-objects", "Objects",         ("#3C7565", "#1D4439", "#0B1F1A")),
- ("in-my-own-words", "pg-words",   "In my own words", ("#FFFFFF", "#DCDFE6", "#A4A9B6")),
  ("whos-asking",     "pg-asking",  "Who’s asking?",   ("#FFEA94", "#F2C21F", "#A67F00")),
  ("maker-and-user",  "pg-maker",   "Maker and user",  ("#74406F", "#451C43", "#200A1F")),
 ]
@@ -115,7 +114,7 @@ def build(out, site):
               .replace('<!--@CARDS@-->', '\n\n'.join(cards))
               .replace('<!--@TILES@-->', '\n'.join(tiles))
               .replace('<!--@SKIP@-->', '\n'.join(skip))
-              .replace('/*@TITLE@*/', 'Fadi Zuabi' if site else 'Fadi Zuabi: five ways in')
+              .replace('/*@TITLE@*/', 'Fadi Zuabi' if site else 'Fadi Zuabi: four ways in')
               .replace('/*@ICON@*/', 'favicon.svg' if site else 'data:,')
               .replace('/*@SITE@*/false', 'true' if site else 'false')
               .replace('/*@OLD_IDS@*/[]', json.dumps(ids) if site else '[]')
