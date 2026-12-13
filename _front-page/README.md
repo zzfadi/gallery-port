@@ -10,7 +10,7 @@ Four corners lead off the wafer:
 
 - Top right, **New course**: peels over the window and opens `kiro/`.
 - Top left, **Hackathons**: peels over the window and opens `hackathons/`, a wall of badges, one per build.
-- Bottom left, **Career**: peels over the window and opens `journey/`, six desks from newest to oldest, each with a task to try.
+- Bottom left, **Career**: peels over the window and opens `journey/`, the career told in four chapters in the order they happened (silicon, aerospace, data centers, AI), each ending on what it taught.
 - Bottom right, **Archive**: flips the wafer over to the archive.
 
 `hackathons/index.html` and `journey/index.html` are plain pages, edited by hand, with no build step. They use the fonts and pictures in `home/`. Each has a corner that leads back here. When the front page opened them, that corner folds back on arrival.
