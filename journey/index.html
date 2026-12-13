@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The professional journey · Fadi Zuabi</title>
-<meta name="description" content="Fadi Zuabi's professional journey, newest first: machine learning at Solidigm, SSD firmware at Solidigm and Intel, avionics at GE Aviation, and a silicon wafer at the University of Illinois. At each desk you do one task yourself.">
+<meta name="description" content="Fadi Zuabi's professional journey, in four chapters, newest first: AI at Solidigm, data center SSD firmware at Solidigm and Intel, aerospace at GE Aviation, and silicon at the University of Illinois. At each desk you do one task yourself.">
 <meta name="theme-color" content="#EEF1F6">
 <link rel="icon" href="../favicon.svg">
 <style>
@@ -76,6 +76,8 @@ section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
 .desk ul.did{margin:16px 0 0;padding:0;list-style:none;font:400 16px/1.5 'Barlow',sans-serif;max-width:52ch}
 .desk ul.did li{position:relative;padding-left:20px;margin-top:8px}
 .desk ul.did li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:2px;background:currentColor;opacity:.6}
+.desk .taught{margin-top:20px;padding-left:14px;border-left:3px solid currentColor}
+.desk .taught b{font-weight:600}
 .desk .src{margin-top:14px;font:400 14px/1.4 'Barlow',sans-serif;opacity:.75}
 
 /* the task: one instrument and one button */
@@ -236,14 +238,12 @@ section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
  <div class="wrap">
   <div class="kicker" style="color:#6A7184">Fadi Zuabi · The professional journey</div>
   <h1>Do my job for a minute.</h1>
-  <p class="lede">Six desks, newest first. At each one you get a task I actually had, cut down to one button. Scroll down and you go back in time and down the stack: from AI agents, to SSD firmware, to avionics, to a wafer I made by hand.</p>
+  <p class="lede">Silicon, aerospace, data centers, AI: four chapters, six desks. At each desk you get a task I actually had, cut down to one button. It starts today, and as you scroll you go back in time and down the stack, to a wafer I made by hand.</p>
   <ul class="desks">
-   <li><a href="#d-ml"><i>2026</i>Machine learning</a></li>
-   <li><a href="#d-teach"><i>2025</i>Teaching</a></li>
-   <li><a href="#d-ssd"><i>2021</i>SSD firmware</a></li>
-   <li><a href="#d-intel"><i>2021</i>NAND firmware</a></li>
-   <li><a href="#d-ge"><i>2019</i>Avionics</a></li>
-   <li><a href="#d-uiuc"><i>2016</i>Silicon</a></li>
+   <li><a href="#d-ml"><i>2025 – now</i>AI</a></li>
+   <li><a href="#d-ssd"><i>2021 – 26</i>Data centers</a></li>
+   <li><a href="#d-ge"><i>2019 – 21</i>Aerospace</a></li>
+   <li><a href="#d-uiuc"><i>2016 – 19</i>Silicon</a></li>
   </ul>
   <a class="clockin" href="#d-ml">Clock in <span aria-hidden="true">↓</span></a>
  </div>
@@ -256,13 +256,14 @@ section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
    <div class="when">Jun 2026 – now</div>
    <h2>Solidigm</h2>
    <div class="title">Machine Learning Engineer</div>
-   <span class="layer">Layer: agents and the people who use them</span>
+   <span class="layer">Chapter 4 · AI · agents and the people who use them</span>
    <p>I lead development of the company’s AI agent platform and its governance. A five-person team built it, largely with coding agents. 1,400+ people use it.</p>
    <ul class="did">
     <li>Governance covers agent identity, access and cost controls.</li>
     <li>Benchmarks from past firmware projects evaluate agents before release.</li>
     <li>Behind it: a skills registry, a plugin marketplace, and a tools skill that connects agents to the systems engineers already use.</li>
    </ul>
+   <p class="taught"><b>What it’s teaching me.</b> How a large engineering company adopts AI, and how to turn agents into real products.</p>
   </div>
   <div class="task" data-task="0">
    <header><h3>Your task</h3><span class="kicker" style="opacity:.5">1 of 6</span></header>
@@ -292,7 +293,7 @@ section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
    <div class="when">2025 – 2026, alongside firmware</div>
    <h2>Teaching</h2>
    <div class="title">Coding-agent workshops, Solidigm</div>
-   <span class="layer">Layer: people</span>
+   <span class="layer">Chapter 4 · AI · people</span>
    <p>I built hands-on workshops for firmware engineers learning to work with coding agents, then a program others can teach. 120+ engineers trained so far.</p>
    <ul class="did">
     <li>The first series rated it 4.8 out of 5 (27 responses).</li>
@@ -325,12 +326,13 @@ section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
    <div class="when">Dec 2021 – Jun 2026</div>
    <h2>Solidigm</h2>
    <div class="title">Software Engineer, SSD firmware</div>
-   <span class="layer">Layer: firmware</span>
+   <span class="layer">Chapter 3 · Data centers · firmware</span>
    <p>Transport-layer firmware in C++ for enterprise SSDs, debugged across multiple cores. I led delivery across development, validation and manufacturing teams.</p>
    <ul class="did">
     <li>Fixing a drive-spare bug cut one reliability run from 15 weeks to 13.</li>
     <li>I enabled open-source Clang and Xtensa compilers for one product’s firmware. Compile times dropped by more than half.</li>
    </ul>
+   <p class="taught"><b>What it taught me.</b> Complex firmware, and how large teams ship it.</p>
   </div>
   <div class="task" data-task="2">
    <header><h3>Your task</h3><span class="kicker" style="opacity:.5">3 of 6</span></header>
@@ -351,7 +353,7 @@ section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
    <div class="when">Jun – Dec 2021</div>
    <h2>Intel</h2>
    <div class="title">Software Engineer, NAND firmware · NAND Storage Group</div>
-   <span class="layer">Layer: firmware, closer to the flash</span>
+   <span class="layer">Chapter 3 · Data centers · firmware, closer to the flash</span>
    <p>NAND and media-management firmware in C for enterprise SSDs: the code that decides where data lives on the flash and keeps it readable as the flash wears.</p>
    <ul class="did">
     <li>My move from avionics to storage.</li>
@@ -381,12 +383,13 @@ section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
    <div class="when">Aug 2019 – Jun 2021</div>
    <h2>GE Aviation</h2>
    <div class="title">Embedded Software Development Engineer</div>
-   <span class="layer">Layer: embedded software, on an aircraft</span>
+   <span class="layer">Chapter 2 · Aerospace · embedded software, on an aircraft</span>
    <p>I owned cellular-module development for an aircraft health monitoring unit: C on embedded Linux, under DO-178C, the standard for software that flies.</p>
    <ul class="did">
     <li>Bombardier calls the unit Smart Link Plus. It began installing it on Challenger jets in August 2021, after I had moved to Intel. <a href="https://bombardier.com/en/support/enhance-your-aircraft/smart-link-plus">Smart Link Plus on Bombardier’s site</a></li>
     <li>With a colleague and LDRA engineers, I deployed shared static analysis in Jenkins, reducing runtime and license needs.</li>
    </ul>
+   <p class="taught"><b>What it taught me.</b> Safety-critical work, and what networking and security mean on an aircraft.</p>
   </div>
   <div class="task" data-task="4">
    <header><h3>Your task</h3><span class="kicker" style="opacity:.5">5 of 6</span></header>
@@ -406,8 +409,9 @@ section{position:relative;padding:clamp(70px,10vw,120px) clamp(18px,5vw,64px)}
    <div class="when">2016 – 2019</div>
    <h2>University of Illinois Urbana-Champaign</h2>
    <div class="title">B.S. Electrical Engineering, Aug 2019</div>
-   <span class="layer">Layer: devices, logic and boards</span>
+   <span class="layer">Chapter 1 · Silicon · devices, logic and boards</span>
    <p>I wanted to understand how technology works underneath. So I went all the way down: in the cleanroom course in fall 2018 I started from a plain silicon wafer, then fabricated and tested diodes, capacitors, transistors and ring oscillators on it.</p>
+   <p class="taught"><b>What it taught me.</b> How technology works at the bottom: materials, fabrication, circuits.</p>
   </div>
   <div class="task" data-task="5">
    <header><h3>Your task</h3><span class="kicker" style="opacity:.5">6 of 6</span></header>
