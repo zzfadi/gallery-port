@@ -46,7 +46,7 @@ This gallery explores how different AI models interpret the same design brief. E
 
 ## Front page
 
-`index.html` is the front page of zuabi.dev: five portfolio pages on a turning wafer, with this gallery behind the fold in its corner. It is generated from `_front-page/` (`python3 _front-page/build.py`, see the README there). The gallery itself lives at `gallery.html`.
+`index.html` is the front page of zuabi.dev: four portfolio pages on a turning wafer, with this gallery behind the fold in its corner. It is generated from `_front-page/` (`python3 _front-page/build.py`, see the README there). The gallery itself lives at `gallery.html`.
 
 ## Development
 
