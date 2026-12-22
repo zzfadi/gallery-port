@@ -1,0 +1,17 @@
+{
+  // The server behind the app-building lab. Secret to set once: npx wrangler secret put ANTHROPIC_API_KEY
+  "name": "course-phone-builder",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }],
+  "vars": {
+    "ORIGINS": "https://zuabi.dev https://www.zuabi.dev", // pages that may call it
+    "MODEL": "claude-opus-5-6",
+    "PRICE_IN": "4",                                      // dollars per million tokens. Change both with the model
+    "PRICE_OUT": "20",
+    "DOLLARS_PER_DAY": "5",                               // it stops here, and the lab offers practice mode
+    "CALLS_PER_VISITOR": "40"                             // a day. One app takes 3 to 8
+  }
+}

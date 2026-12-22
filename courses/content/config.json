@@ -1,0 +1,10 @@
+{
+  "media": "https://pub-b83298ede11d4e41b19bea3e1632cfe4.r2.dev/",
+  "bundled": {},
+  "youtube": true,
+  "share": "https://zuabi.dev/courses/",
+  "claude": { "endpoint": "" },
+  "courses": [
+    { "id": "kiro", "file": "feed.json" }
+  ]
+}

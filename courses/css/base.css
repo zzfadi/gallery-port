@@ -1,0 +1,73 @@
+/* The room: space, header, tools. The phone's own look lives in phone.css and up. */
+@font-face { font-family: "Bricolage Grotesque"; src: url(../fonts/bricolage-grotesque.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Figtree; src: url(../fonts/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(../fonts/barlow-condensed-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(../fonts/jetbrains-mono-latin.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --ink: #F5F3EE;
+  --dim: #B7BCCB;
+  --amber: #F7AC08;
+  --night: #0A0C14;
+  --focus: #9CC2FF;
+  --title: "Bricolage Grotesque", system-ui, sans-serif;
+  --text: Figtree, system-ui, sans-serif;
+  --tall: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--night); color: var(--ink); }
+body { font: 400 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+a { color: inherit; }
+h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, video, svg { display: block; }
+svg { flex: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#space { position: fixed; inset: 0; background: radial-gradient(120% 85% at 50% 28%, #262d42 0%, #151929 46%, #0A0C14 100%); touch-action: none; }
+#holder { position: fixed; inset: 0; pointer-events: none; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+body.no-stage #stage { display: none; }
+
+#top { position: fixed; left: max(22px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); font: 600 17px/1.2 var(--title); pointer-events: none; }
+#top p { display: flex; gap: 10px; align-items: baseline; }
+#top a { text-decoration: none; pointer-events: auto; padding: 10px 0; }
+#top a:hover { color: var(--amber); }
+#top span { color: var(--dim); font-weight: 500; }
+#top span::before { content: "/"; margin-right: 10px; opacity: .55; }
+
+/* The folded corner every page of the site has, on the way back home. */
+#home-fold { --f: 58px; position: fixed; right: 0; top: 0; width: var(--f); height: var(--f); color: var(--ink); text-decoration: none; transition: width .3s, height .3s; }
+#home-fold i { position: absolute; inset: 0; }
+#home-fold .under { background: radial-gradient(circle at 100% 0, #ffd166 0, #f7ac08 64px, #a87406 170px); clip-path: polygon(100% 0, 100% 100%, 0 0); }
+#home-fold .flap { background: linear-gradient(45deg, #8f897c 0%, #d8d2c4 36%, #f3efe5 49.5%, #fffdf6 50%); clip-path: polygon(0 0, 0 100%, 100% 100%); filter: drop-shadow(-2px 3px 5px rgba(0, 0, 0, .4)); }
+#home-fold b { position: absolute; right: calc(100% + 8px); top: 10px; padding: 6px 12px; border-radius: 99px; background: rgba(10, 12, 20, .72); font: 600 13px/1.3 var(--title); white-space: nowrap; opacity: 0; transform: translateX(8px); transition: .2s; }
+#home-fold:hover, #home-fold:focus-visible { --f: 74px; }
+#home-fold:hover b, #home-fold:focus-visible b { opacity: 1; transform: none; }
+
+#tools { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); display: flex; gap: 10px; transition: opacity .4s; }
+#tools button { position: relative; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: rgba(28, 34, 52, .72); border: 1px solid rgba(245, 243, 238, .14); transition: background .15s, color .15s, transform .15s; }
+#tools button:hover { background: rgba(58, 66, 94, .9); }
+#tools button:active { transform: scale(.94); }
+#tools button[aria-pressed=true] { background: var(--amber); color: var(--night); border-color: transparent; }
+#tools button b { position: absolute; right: 0; bottom: calc(100% + 10px); padding: 7px 12px; border-radius: 99px; background: rgba(10, 12, 20, .9); color: var(--ink); font: 600 13px/1.3 var(--title); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+#tools button b kbd { font: 600 12px/1 var(--mono); color: var(--amber); margin-left: 6px; }
+#tools button:hover b, #tools button:focus-visible b { opacity: 1; }
+
+#lead { position: fixed; left: max(22px, 7vw, env(safe-area-inset-left)); top: 50%; translate: 0 -58%; width: min(290px, 21vw); color: var(--dim); font: 500 16px/1.5 var(--text); transition: opacity .6s; pointer-events: none; text-wrap: pretty; }
+#lead b { display: block; color: var(--ink); font: 760 clamp(26px, 2.7vw, 42px)/1.02 var(--title); letter-spacing: -.022em; margin-bottom: 12px; text-wrap: balance; }
+#lead.gone, .turned #lead, .holding #lead, .hand #lead, .flipped #lead, .parked-left #lead, .parked-left #top { opacity: 0; }
+#top { transition: opacity .3s; }
+.no-js { position: fixed; inset: auto 0 40% 0; text-align: center; }
+
+/* On a real phone the page becomes the phone's screen. */
+body.inside #top, body.inside #home-fold, body.inside #tools, body.inside #lead, body.room #top, body.room #home-fold, body.room #tools, body.room #lead { display: none; }
+@media (max-width: 1000px) { #lead { display: none; } }
+@media (max-width: 860px) { #home-fold { --f: 42px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; } }

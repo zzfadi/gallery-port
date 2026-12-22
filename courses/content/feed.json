@@ -1,0 +1,1177 @@
+{
+ "version": 1,
+ "course": {
+  "id": "kiro",
+  "title": "Zero to Hero in Kiro",
+  "by": "Fadi",
+  "classic": "https://zuabi.dev/kiro/",
+  "classicDone": "kiro-course2.done",
+  "pitch": "Six topics, one skill each. You start with an empty Mac and end with your own app."
+ },
+ "creator": {
+  "name": "Fadi Zuabi",
+  "handle": "zuabi.dev",
+  "line": "From silicon to Super Intelligence.",
+  "bio": "I made transistors on a silicon wafer, put a cellular module on a jet, wrote firmware for data center SSDs, and now lead development of an AI agent platform.",
+  "links": [
+   {
+    "label": "zuabi.dev",
+    "url": "https://zuabi.dev"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/zzfadi"
+   },
+   {
+    "label": "LinkedIn",
+    "url": "https://linkedin.com/in/fadi-zuabi"
+   },
+   {
+    "label": "X",
+    "url": "https://x.com/fadi_zuabi"
+   }
+  ]
+ },
+ "topics": [
+  {
+   "id": "install-kiro-crew",
+   "n": 1,
+   "title": "Meet your agent",
+   "can": "Kiro Crew is installed, open and signed in on your Mac.",
+   "color": "violet",
+   "sticker": "bot",
+   "cards": [
+    {
+     "type": "clip",
+     "id": "m2-a1",
+     "lesson": "what-an-agent-is",
+     "title": "An agent is three things",
+     "hook": "Swap any one of the three and you get a different agent.",
+     "src": "vv/m2-a1.mp4",
+     "secs": 20.6,
+     "more": [
+      "When people say \"agent\", meaning an AI that does work for you instead of just answering, they usually mean the model, the AI brain inside it. That's only a third of it. The way I think about it: a model that does the thinking, a harness that runs the loop around the model, and tools, meaning the skills, servers and files it can reach.",
+      "This matters in Kiro more than anywhere, because Kiro lets you change each piece separately. Pick a different model in the picker, switch the harness in Kiro Crew, add a power and you've given it new tools. Same chat window, different agent.",
+      "Keep this picture in your head for the rest of the course. Almost every lesson is about one of these three pieces."
+     ],
+     "take": "Model + harness + tools. Change one, you changed the agent.",
+     "poster": "media/p/m2-a1.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a1.mp4"
+    },
+    {
+     "type": "quiz",
+     "id": "q-harness",
+     "q": "You keep the same model and switch the harness. What do you have now?",
+     "options": [
+      "The same agent",
+      "A different agent",
+      "A broken agent"
+     ],
+     "right": 1,
+     "why": "An agent is a model, a harness and tools. Change one and you changed the agent."
+    },
+    {
+     "type": "lab",
+     "id": "lab-swap",
+     "lab": "swap"
+    },
+    {
+     "type": "fun",
+     "id": "fun-sandwich",
+     "title": "Exactly what you said",
+     "hook": "An agent does what you say. What you meant is still in your head.",
+     "src": "media/fun/sandwich.mp4",
+     "secs": 21.4,
+     "tint": "#ff8a5c"
+    },
+    {
+     "type": "clip",
+     "id": "m1-t1-01",
+     "lesson": "five-faces-of-kiro",
+     "title": "The five faces of Kiro",
+     "hook": "IDE, agent view, CLI, web and Crew. Where each one fits.",
+     "src": "vv/m1-t1-01.mp4",
+     "secs": 60.1,
+     "more": [
+      "When I installed Kiro I thought it was just another AI IDE. By the end of the day I'd counted five surfaces: the Kiro IDE, its agent focus view, the Kiro CLI in the terminal, Kiro Web cloud sandboxes at app.kiro.dev, and Kiro Crew on the desktop.",
+      "They don't compete. I ran the build from Kiro Crew, opened the IDE when I wanted to really read code, and used the CLI and Web for terminal and cloud runs."
+     ],
+     "take": "Pick the surface for the job.",
+     "poster": "media/p/m1-t1-01.webp",
+     "frame": {
+      "clear": [
+       0.084,
+       0.787
+      ],
+      "back": "#0c1016"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-surface",
+     "q": "You are closing your laptop, and you still want a pull request on a GitHub repo. Which Kiro?",
+     "options": [
+      "The Kiro IDE",
+      "The Kiro CLI",
+      "Kiro Web"
+     ],
+     "right": 2,
+     "why": "Kiro Web runs in the cloud, so the work goes on without your computer."
+    },
+    {
+     "type": "embed",
+     "id": "yt-VIMqHqDeNBw",
+     "site": "youtube",
+     "video": "VIMqHqDeNBw",
+     "title": "What Kiro Crew Is and When to Use It vs IDE, CLI, and Web",
+     "by": "Kiro",
+     "secs": 460,
+     "hook": "The Kiro team on where each one fits."
+    },
+    {
+     "type": "full",
+     "id": "full-install-kiro-crew",
+     "soon": true,
+     "lesson2": "install-kiro-crew",
+     "title": "Install Kiro Crew on your Mac",
+     "hook": "Download it, move it to Applications, sign in.",
+     "src": "v/lesson-1.mp4",
+     "poster": "p/lesson-1.jpg",
+     "secs": 142,
+     "steps": [
+      {
+       "t": 23.8,
+       "title": "Pick the download",
+       "text": "Go to kiro.dev and click Download Kiro Crew. If Safari asks, click Allow."
+      },
+      {
+       "t": 51.3,
+       "title": "Move it to Applications",
+       "text": "Open the download and drag Kiro Crew onto the Applications folder."
+      },
+      {
+       "t": 68.1,
+       "title": "Open it",
+       "text": "Press Command and Space, type Kiro Crew, and press Return."
+      },
+      {
+       "t": 77.3,
+       "title": "Sign in",
+       "text": "Use Google, GitHub, an AWS Builder ID or your company sign-in."
+      },
+      {
+       "t": 84.8,
+       "title": "Pick a look and say who you are",
+       "text": "Choose a theme, tell Kiro about you, and click through the short tour."
+      },
+      {
+       "t": 118.2,
+       "title": "Find the chat and the Library",
+       "text": "The chat is where you ask. The Library is where you find apps."
+      }
+     ]
+    },
+    {
+     "type": "mission",
+     "id": "do-install-kiro-crew",
+     "title": "Your turn",
+     "text": "Open Kiro Crew, pick a theme, and find the Library.",
+     "links": [
+      {
+       "label": "kiro.dev",
+       "url": "https://kiro.dev"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first-chat",
+   "n": 2,
+   "title": "Your first chat",
+   "can": "You can start a chat and decide what Kiro may do without asking you.",
+   "color": "yellow",
+   "sticker": "gate",
+   "cards": [
+    {
+     "type": "clip",
+     "id": "m2-a4n",
+     "lesson": "permission-modes",
+     "title": "Pick your permission mode",
+     "hook": "How much do you trust it today?",
+     "src": "vv/m2-a4n.mp4",
+     "secs": 24.6,
+     "more": [
+      "A permission mode decides how much the agent may do before it asks you, and Kiro has three of them. Supervised pauses after each turn that edits files. Accept file changes lets it edit freely but still asks before running commands. Approve for me hands the safe approvals to a model.",
+      "Honestly, supervised was too much for me after the first hour. I want to review results, not click approve every thirty seconds. Accept file changes is where I lived for most of the build, because commands are where the real damage happens.",
+      "Start strict, and loosen it as you learn what the agent does in your project."
+     ],
+     "take": "Let it edit. Make it ask before it runs things.",
+     "poster": "media/p/m2-a4n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a4n.mp4"
+    },
+    {
+     "type": "lab",
+     "id": "lab-gate",
+     "lab": "gate"
+    },
+    {
+     "type": "clip",
+     "id": "m2-a4",
+     "lesson": "permission-modes",
+     "title": "Supervised was too much",
+     "hook": "What I do after the first hour.",
+     "src": "vv/m2-a4.mp4",
+     "secs": 15.6,
+     "more": [
+      "A permission mode decides how much the agent may do before it asks you, and Kiro has three of them. Supervised pauses after each turn that edits files. Accept file changes lets it edit freely but still asks before running commands. Approve for me hands the safe approvals to a model.",
+      "Honestly, supervised was too much for me after the first hour. I want to review results, not click approve every thirty seconds. Accept file changes is where I lived for most of the build, because commands are where the real damage happens.",
+      "Start strict, and loosen it as you learn what the agent does in your project."
+     ],
+     "take": "Let it edit. Make it ask before it runs things.",
+     "poster": "media/p/m2-a4.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a4.mp4"
+    },
+    {
+     "type": "fun",
+     "id": "fun-yolo",
+     "title": "Meanwhile, in YOLO mode",
+     "hook": "One small push. No questions asked.",
+     "src": "media/fun/yolo.mp4",
+     "secs": 13.4,
+     "tint": "#5b8cff"
+    },
+    {
+     "type": "clip",
+     "id": "m2-a5n",
+     "lesson": "pick-model-by-cost",
+     "title": "Pick the model by cost",
+     "hook": "Check the multiplier before the famous name.",
+     "src": "vv/m2-a5n.mp4",
+     "secs": 16.8,
+     "more": [
+      "Every model in Kiro shows its credit cost, and credits are what you spend each time the AI works. Auto is one credit. Opus 5.5 was two. Some were over four.",
+      "I used mostly Opus 5.5 for the build. I started at max effort and turned it down to high to stretch the credits for the rest of the features. It felt like they subsidize Opus a lot, and for me it was the best value, maybe with Auto for the small stuff."
+     ],
+     "take": "The multiplier is part of the model.",
+     "poster": "media/p/m2-a5n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a5n.mp4"
+    },
+    {
+     "type": "quiz",
+     "id": "q-cost",
+     "q": "Auto counts as 1x. Another model shows 2x. You run the same small task on both.",
+     "options": [
+      "The 2x run uses about twice the credits",
+      "The 2x run takes half the time",
+      "Nothing changes, 2x is a quality score"
+     ],
+     "right": 0,
+     "why": "The multiplier is part of the model. Check it before the famous name."
+    },
+    {
+     "type": "clip",
+     "id": "m2-sb2n",
+     "lesson": "side-chats",
+     "title": "Side chats keep context clean",
+     "hook": "Ask about anything without polluting the main chat.",
+     "src": "vv/m2-sb2n.mp4",
+     "secs": 15.7,
+     "more": [
+      "One thing I really like in Kiro Crew: select any text and ask about it, and it opens a side chat.",
+      "The side chat can read your conversation, but its answers stay out of the main context. So I can go down a rabbit hole on one word without derailing a long-running conductor session."
+     ],
+     "take": "Curiosity shouldn't cost you context.",
+     "poster": "media/p/m2-sb2n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-sb2n.mp4"
+    },
+    {
+     "type": "quiz",
+     "id": "q-side",
+     "q": "In the middle of a long job you meet a word you do not know. Where do you ask?",
+     "options": [
+      "In the same chat",
+      "In a side chat",
+      "In a brand new chat"
+     ],
+     "right": 1,
+     "why": "A side chat can read your conversation, but its answers stay out of it."
+    },
+    {
+     "type": "full",
+     "id": "full-first-chat",
+     "soon": true,
+     "lesson2": "first-chat",
+     "title": "Your first chat",
+     "hook": "Choose what Kiro may do, then send your first message.",
+     "src": "v/lesson-2.mp4",
+     "poster": "p/lesson-2.jpg",
+     "secs": 127,
+     "steps": [
+      {
+       "t": 12.9,
+       "title": "Pick the model",
+       "text": "Click auto under the message box. The number beside each model shows how fast it uses your credits. Keep auto for now."
+      },
+      {
+       "t": 30.2,
+       "title": "Pick the folder",
+       "text": "Click workspace to choose the folder Kiro works in, or keep the one Kiro Crew made for you."
+      },
+      {
+       "t": 47.8,
+       "title": "Pick the permission level",
+       "text": "Click Normal to see the four levels. Start with Normal: Kiro looks things up on its own and asks before anything else."
+      },
+      {
+       "t": 72.5,
+       "title": "Send a message",
+       "text": "Type or paste your message and click the arrow."
+      },
+      {
+       "t": 83.9,
+       "title": "Answer when it asks",
+       "text": "Kiro shows the command it wants to run. Choose Allow once, Trust or Reject."
+      }
+     ]
+    },
+    {
+     "type": "mission",
+     "id": "do-first-chat",
+     "title": "Your turn",
+     "text": "Start a new chat, keep auto and Normal, and ask Kiro what it can see in your folder.",
+     "links": []
+    }
+   ]
+  },
+  {
+   "id": "install-an-app",
+   "n": 3,
+   "title": "Install an app from one link",
+   "can": "You can install an app in Kiro Crew from one link and open it with practice data.",
+   "color": "forest",
+   "sticker": "plug",
+   "cards": [
+    {
+     "type": "clip",
+     "id": "m2-a2",
+     "lesson": "skill-plugin-app",
+     "title": "Skill, plugin, app",
+     "hook": "Three words that get mixed up. Here's how I drew it.",
+     "src": "vv/m2-a2.mp4",
+     "secs": 45.8,
+     "more": [
+      "Skills, plugins and apps are three ways to give an agent new abilities, and while I was planning the build I kept mixing them up, so I sketched it. A skill is know-how the agent loads only when it needs it. A plugin is a bundle: agent instructions, skills, and maybe an MCP server, in one package. Kiro calls its plugins powers.",
+      "An app goes further. In Kiro Crew an app can also bring cron jobs, UI pages and a back end. That's what Dental Crew is: not a plugin that teaches the agent, but a place where the agent actually works.",
+      "Once that clicked, the architecture of my app basically decided itself."
+     ],
+     "take": "A plugin teaches the agent. An app gives it a place to work.",
+     "poster": "media/p/m2-a2.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a2.mp4"
+    },
+    {
+     "type": "lab",
+     "id": "lab-sort",
+     "lab": "sort"
+    },
+    {
+     "type": "clip",
+     "id": "m2-k7n",
+     "lesson": "powers-are-plugins",
+     "title": "Powers are plugins",
+     "hook": "Open one up. It's a bundle of skills.",
+     "src": "vv/m2-k7n.mp4",
+     "secs": 13.5,
+     "more": [
+      "Powers sound fancy, but they're just add-ons you install to give the agent new abilities. They're Kiro's version of plugins. Import one from GitHub, from a folder, or pick from the available list, and there are a lot.",
+      "Open one up and technically it's just a bunch of skills. Which is good news: if you can write a skill, you can build a power."
+     ],
+     "take": "A power is a box of skills with a nice label.",
+     "poster": "media/p/m2-k7n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-k7n.mp4"
+    },
+    {
+     "type": "clip",
+     "id": "m1-t4-03",
+     "lesson": "blank-mac-one-link",
+     "title": "One file, all the gotchas",
+     "hook": "The page I wrote so any agent can install my app.",
+     "src": "vv/m1-t4-03.mp4",
+     "secs": 39.9,
+     "more": [
+      "For the demo I started from nothing: a brand new Mac mini with nothing set up. I gave Kiro the link to my install file and said, set up everything. That's all I was going to do.",
+      "It hit real walls. No git, no GitHub sign-in, and Kiro blocked the app at first because it's not an official app yet, so I had to trust third-party apps. Then the Dental Crew app came up with example patient data.",
+      "The real lesson was the install file. Put every gotcha in one page at the root of the repo, so any agent that reads it has everything it needs. Nothing it could look up on its own, just the things it can't."
+     ],
+     "take": "One file, all the gotchas. Fix the file, not the chat.",
+     "poster": "media/p/m1-t4-03.webp",
+     "frame": {
+      "clear": [
+       0.084,
+       0.787
+      ],
+      "back": "#0c1016"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-file",
+     "q": "The agent gets stuck halfway through your install file. What do you fix?",
+     "options": [
+      "The chat. Explain it there",
+      "The file",
+      "Nothing. Run it again"
+     ],
+     "right": 1,
+     "why": "Fix the file, not the chat. Then nobody gets stuck there again."
+    },
+    {
+     "type": "clip",
+     "id": "m2-a8",
+     "lesson": "ground-in-the-docs",
+     "title": "Make the agent read the docs first",
+     "hook": "Ground it in the real SDK.",
+     "src": "vv/m2-a8.mp4",
+     "secs": 18.6,
+     "more": [
+      "Agents love to make things up as they go. Left alone, they'll build their own version of something the platform already provides.",
+      "So I made grounding a habit: use the actual APIs and features from Kiro, not your own. Most of my reference was the SDK itself, and the docs there are really good. I even had the agent keep a list of where the docs and the gateway disagree."
+     ],
+     "take": "Before it builds, make it read.",
+     "poster": "media/p/m2-a8.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a8.mp4"
+    },
+    {
+     "type": "quiz",
+     "id": "q-docs",
+     "q": "Left alone, what do agents love to do?",
+     "options": [
+      "Read the docs twice",
+      "Build their own version of what the platform already has",
+      "Ask too many questions"
+     ],
+     "right": 1,
+     "why": "Before it builds, make it read."
+    },
+    {
+     "type": "embed",
+     "id": "yt-JjVbje4kAlY",
+     "site": "youtube",
+     "video": "JjVbje4kAlY",
+     "title": "How to Get Started with Kiro Crew",
+     "by": "Kiro",
+     "secs": 394,
+     "hook": "The official start, if you want a second pair of eyes."
+    },
+    {
+     "type": "full",
+     "id": "full-install-an-app",
+     "soon": true,
+     "lesson2": "install-an-app",
+     "title": "Install an app from one link",
+     "hook": "Paste one link in a chat and Kiro does most of the work.",
+     "src": "v/lesson-3.mp4",
+     "poster": "p/lesson-3.jpg",
+     "secs": 175,
+     "steps": [
+      {
+       "t": 14.2,
+       "title": "Copy the link to the install guide",
+       "text": "Open the app's GitHub page, open INSTALL.md, and copy its address."
+      },
+      {
+       "t": 30.7,
+       "title": "Paste it in a new chat",
+       "text": "Send the link. You do not need to type anything else."
+      },
+      {
+       "t": 47.8,
+       "title": "Run one command",
+       "text": "Kiro gives you a command. Copy it, open Terminal in Kiro Crew, paste it and press Return."
+      },
+      {
+       "t": 74.1,
+       "title": "Allow the app",
+       "text": "Kiro Crew blocks apps from outside its Library. Open Apps, Dental Crew, and click Confirm trust. In the video I allowed every outside app, which is less safe."
+      },
+      {
+       "t": 101.2,
+       "title": "Open it",
+       "text": "Click Dental in the sidebar. It starts empty."
+      },
+      {
+       "t": 121.2,
+       "title": "Load the practice data",
+       "text": "Ask Kiro where the test data folder is, paste it in About and settings, then click Load test practice."
+      }
+     ]
+    },
+    {
+     "type": "mission",
+     "id": "do-install-an-app",
+     "title": "Your turn",
+     "text": "Open Patients, pick one, and find their X-rays.",
+     "links": [
+      {
+       "label": "The install guide used in this lesson",
+       "url": "https://github.com/zzfadi/Dental-Crew/blob/main/INSTALL.md"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "xray-to-claim",
+   "n": 4,
+   "title": "The AI drafts, you decide",
+   "can": "You can run an AI read on an X-ray, accept or reject what it found, and let Kiro draft the claim.",
+   "color": "paper",
+   "sticker": "tooth",
+   "cards": [
+    {
+     "type": "clip",
+     "id": "m2-t8",
+     "lesson": "ai-drafts-person-decides",
+     "title": "AI drafts. A person decides.",
+     "hook": "Nothing is final until someone says so.",
+     "src": "vv/m2-t8.mp4",
+     "secs": 13.5,
+     "more": [
+      "In Dental Crew every AI result comes back as a draft with a confidence level, meaning how sure the AI is about it. The dentist accepts it, or rejects it, and if they reject it the app asks why.",
+      "That reason is useful later. But the bigger point is trust: in a medical app, or any app with real consequences, the human is the one who signs off. Build that into the UI from day one."
+     ],
+     "take": "Drafts with confidence, decisions by people.",
+     "poster": "media/p/m2-t8.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-t8.mp4"
+    },
+    {
+     "type": "lab",
+     "id": "lab-check",
+     "lab": "check"
+    },
+    {
+     "type": "clip",
+     "id": "m2-a17",
+     "lesson": "dont-build-intelligence-layer",
+     "title": "Don't build the intelligence layer",
+     "hook": "Let Kiro Crew run the agents. You build the app.",
+     "src": "vv/m2-a17.mp4",
+     "secs": 12.4,
+     "more": [
+      "The decision that made a one-week app possible. I wrote the pages and the back end. Kiro Crew runs the agents, through its harness and gateway.",
+      "So I'm not worried about building the intelligence layer or maintaining it. And down the line I can plug in specialized models for dental work without rewriting the app."
+     ],
+     "take": "Build the app. Rent the intelligence.",
+     "poster": "media/p/m2-a17.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a17.mp4"
+    },
+    {
+     "type": "quiz",
+     "id": "q-rent",
+     "q": "Who runs the AI inside my dental app?",
+     "options": [
+      "A model server I built",
+      "Kiro Crew",
+      "The dentist’s laptop"
+     ],
+     "right": 1,
+     "why": "Build the app. Rent the intelligence."
+    },
+    {
+     "type": "fun",
+     "id": "m2-pp",
+     "lesson": "pumpkin-parlour",
+     "title": "Pumpkin Parlour",
+     "hook": "Why a dental app has a Halloween portrait booth.",
+     "src": "vv/m2-pp.mp4",
+     "secs": 22.6,
+     "more": [
+      "Because we built Dental Crew for Kiroween, it has Pumpkin Parlour: a seasonal portrait booth with its own pumpkin-artist agent. It turns a smile photo and an X-ray into a playful keepsake.",
+      "It runs while you keep working in another tab. I tested it live on my own photo on a clean Mac."
+     ],
+     "take": "Fun features are a good test of your platform.",
+     "poster": "media/p/m2-pp.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-pp.mp4"
+    },
+    {
+     "type": "clip",
+     "id": "m2-a18",
+     "lesson": "stop-rebuilding-platform",
+     "title": "Stop rebuilding the platform",
+     "hook": "Move what you built onto what Kiro gives you.",
+     "src": "vv/m2-a18.mp4",
+     "secs": 15.5,
+     "more": [
+      "Version one was really bad. Over a few days I went back and forth with the agents, and every iteration moved things from what they'd built themselves to what Kiro Crew already gives. That's the point: let the platform carry the technical debt.",
+      "To keep it honest I had them map what comes from Kiro Crew versus what's our wrapper around it. That map is the only time I really looked at code."
+     ],
+     "take": "Every line the platform owns is a line you don't maintain.",
+     "poster": "media/p/m2-a18.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a18.mp4"
+    },
+    {
+     "type": "full",
+     "id": "full-xray-to-claim",
+     "soon": true,
+     "lesson2": "xray-to-claim",
+     "title": "From an X-ray to a drafted claim",
+     "hook": "The AI reads and drafts. You decide.",
+     "src": "v/lesson-4.mp4",
+     "poster": "p/lesson-4.jpg",
+     "secs": 198,
+     "steps": [
+      {
+       "t": 15.2,
+       "title": "Start an AI read",
+       "text": "On Today, under Needs you, click Review. Click AI read, then Send to Kiro."
+      },
+      {
+       "t": 53.4,
+       "title": "Open the patient",
+       "text": "Click Today, then the patient, then Images."
+      },
+      {
+       "t": 81.9,
+       "title": "Review what the AI found",
+       "text": "Each finding is marked on the X-ray. Click Accept or Reject."
+      },
+      {
+       "t": 125.1,
+       "title": "Check the chart",
+       "text": "Accepted findings are now notes on the tooth."
+      },
+      {
+       "t": 139.3,
+       "title": "Start a claim",
+       "text": "Click the tooth, open the plan, read the cost, and click Start a claim."
+      },
+      {
+       "t": 166.3,
+       "title": "Let Kiro draft it",
+       "text": "Click Draft packet with Kiro, then Send to Kiro. Check the draft before it goes anywhere."
+      }
+     ]
+    },
+    {
+     "type": "mission",
+     "id": "do-xray-to-claim",
+     "title": "Your turn",
+     "text": "Do the same for a second patient.",
+     "links": [
+      {
+       "label": "Dental Crew on GitHub",
+       "url": "https://github.com/zzfadi/Dental-Crew"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "describe-your-app",
+   "n": 5,
+   "title": "Describe your own app",
+   "can": "You can describe an app in your own words and have Kiro Crew build the first version.",
+   "color": "coral",
+   "sticker": "spark",
+   "cards": [
+    {
+     "type": "clip",
+     "id": "m1-t1-05",
+     "lesson": "sketch-before-spec",
+     "title": "Sketch it before you spec it",
+     "hook": "Five ugly boxes beat five hundred words.",
+     "src": "vv/m1-t1-05.mp4",
+     "secs": 31.0,
+     "more": [
+      "I used to type long paragraphs explaining how the parts of a system fit together, then spend twenty minutes untangling what the agent guessed wrong. Prose is a lossy way to describe architecture.",
+      "Kiro Crew has a sketch pad built into the chat. Thirty seconds of rough boxes and arrows, and the agent turned the drawing into an architecture I could check before any code was written."
+     ],
+     "take": "Draw the boxes. Let the agent write the words.",
+     "poster": "media/p/m1-t1-05.webp",
+     "frame": {
+      "clear": [
+       0.084,
+       0.787
+      ],
+      "back": "#0c1016"
+     }
+    },
+    {
+     "type": "clip",
+     "id": "m2-k10n",
+     "lesson": "dictate-your-prompt",
+     "title": "Dictate your prompt",
+     "hook": "Stop typing prompts. Say them.",
+     "src": "vv/m2-k10n.mp4",
+     "secs": 11.6,
+     "more": [
+      "Kiro Crew can turn your voice into a typed prompt, and this is the feature behind the last lesson. Press the mic in Kiro Crew, talk, and the words land in the message box.",
+      "I used it for almost everything, including the install on the fresh Mac. One extra thing I liked: it cleaned up what I said into a proper prompt before sending."
+     ],
+     "take": "Your voice is the fastest keyboard you have.",
+     "poster": "media/p/m2-k10n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-k10n.mp4"
+    },
+    {
+     "type": "clip",
+     "id": "m2-a3n",
+     "lesson": "pitched-out-loud",
+     "title": "I pitched the app out loud",
+     "hook": "No spec. Just the mic.",
+     "src": "vv/m2-a3n.mp4",
+     "secs": 16.8,
+     "more": [
+      "I didn't write a spec, the written plan you'd usually hand to a developer, for Dental Crew. I pressed the mic in Kiro Crew and described it: a dental office app that reads images and notes and helps with claims.",
+      "Talking is faster than typing, and it's more honest. You say the messy parts you'd never bother writing down, and those are exactly the parts the agent needs to hear.",
+      "From that pitch, conductor mode turned the idea into a board of tasks. A week later, this is what the agents built."
+     ],
+     "take": "Say it out loud. The messy parts are the useful parts.",
+     "poster": "media/p/m2-a3n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a3n.mp4"
+    },
+    {
+     "type": "quiz",
+     "id": "q-messy",
+     "q": "Why say an idea out loud before you type it?",
+     "options": [
+      "Kiro only takes voice",
+      "You say the messy parts you would never write down",
+      "It costs fewer credits"
+     ],
+     "right": 1,
+     "why": "The messy parts are exactly what the agent needs to hear."
+    },
+    {
+     "type": "lab",
+     "id": "lab-build",
+     "lab": "build"
+    },
+    {
+     "type": "full",
+     "id": "full-describe-your-app",
+     "soon": true,
+     "lesson2": "describe-your-app",
+     "title": "Describe your own app",
+     "hook": "Sketch it, say it out loud, and turn on version 1.",
+     "src": "v/lesson-5.mp4",
+     "poster": "p/lesson-5.jpg",
+     "secs": 200,
+     "steps": [
+      {
+       "t": 15.0,
+       "title": "Sketch the idea",
+       "text": "In the message box, click + and open the Sketch pad. Draw what goes in and what comes out, then click Attach to message."
+      },
+      {
+       "t": 51.2,
+       "title": "Pick how it works",
+       "text": "Choose Conductor mode, which splits a big job into smaller chats, and a strong model."
+      },
+      {
+       "t": 73.1,
+       "title": "Read the plan back",
+       "text": "Kiro shows what goes in, the parts and what comes out. It also names what you forgot."
+      },
+      {
+       "t": 86.3,
+       "title": "Say what it should do",
+       "text": "Click the microphone. Say who it is for, what it does and what to build first."
+      },
+      {
+       "t": 117.5,
+       "title": "Clean it up, then send",
+       "text": "Click Optimize prompt, the button beside the microphone. Read the list, then send it."
+      },
+      {
+       "t": 144.1,
+       "title": "Turn it on",
+       "text": "Kiro stops when it needs you. Open the Library, find your app, click Enable, and read what it may do."
+      }
+     ]
+    },
+    {
+     "type": "mission",
+     "id": "do-describe-your-app",
+     "title": "Your turn",
+     "text": "Sketch one small app you would use this week. Ask Kiro for version 1 only.",
+     "links": []
+    }
+   ]
+  },
+  {
+   "id": "longer-jobs",
+   "n": 6,
+   "title": "Longer jobs, and what they cost",
+   "can": "You can run a long job in one chat, correct it while it works, and see what it used.",
+   "color": "blue",
+   "sticker": "baton",
+   "cards": [
+    {
+     "type": "clip",
+     "id": "m2-sb1n",
+     "lesson": "conductor-mode",
+     "title": "Conductor mode",
+     "hook": "One chat. 82 tasks done.",
+     "src": "vv/m2-sb1n.mp4",
+     "secs": 16.2,
+     "more": [
+      "Conductor mode is a way of working where you give Kiro Crew one big goal and it splits the work up for you, and it's the reason this app exists. You give it a goal and it turns it into a board of milestones, then runs workers on them while you stay in one chat.",
+      "I started with a few side sessions to brainstorm, then moved to one conductor session and did almost everything there. At the end the board read 82 of 84 milestones done.",
+      "Your job changes. You stop writing code and start reviewing outcomes and steering.",
+      "This is a longer look at the board, the screen where conductor mode lists every task it's working on. Every one of those 82 tasks is its own session, and you can always click back into one to see what that worker did."
+     ],
+     "take": "Give it a goal and a finish line, then conduct.",
+     "poster": "media/p/m2-sb1n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-sb1n.mp4"
+    },
+    {
+     "type": "clip",
+     "id": "m1-t2-04",
+     "lesson": "parallel-worktrees",
+     "title": "Parallel work in separate copies",
+     "hook": "Two agents, one checkout, one mess.",
+     "src": "vv/m1-t2-04.mp4",
+     "secs": 37.0,
+     "more": [
+      "Nothing kills momentum like two agents editing the same folder at once. In Kiro Crew you can start a task in a separate copy, which is a git worktree, with one click.",
+      "Each task gets its own branch and its own files, and the copy is cleaned up once it's merged. Real parallel work, without me playing branch traffic cop."
+     ],
+     "take": "One task, one copy.",
+     "poster": "media/p/m1-t2-04.webp",
+     "frame": {
+      "clear": [
+       0.084,
+       0.787
+      ],
+      "back": "#0c1016"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-copy",
+     "q": "Two agents need the same folder at the same time. What saves you?",
+     "options": [
+      "The faster one wins",
+      "A separate copy for each",
+      "Asking them to be careful"
+     ],
+     "right": 1,
+     "why": "One task, one copy. Each gets its own branch and its own files."
+    },
+    {
+     "type": "clip",
+     "id": "m2-sb3n",
+     "lesson": "steer-with-a-comment",
+     "title": "Steer with a comment",
+     "hook": "Change direction mid-run.",
+     "src": "vv/m2-sb3n.mp4",
+     "secs": 14.5,
+     "more": [
+      "I left a comment on something the agent had made (Kiro calls these artifacts) and pressed submit. I honestly wasn't expecting much. It went straight into the chat, the agent switched to steering, and picked up my feedback while it was still running.",
+      "That's the move when you see something wrong halfway through. You don't stop the run and start over. You point at the thing and say what you want."
+     ],
+     "take": "Point at the thing. Don't restart the run.",
+     "poster": "media/p/m2-sb3n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-sb3n.mp4"
+    },
+    {
+     "type": "lab",
+     "id": "lab-conductor",
+     "lab": "conductor"
+    },
+    {
+     "type": "fun",
+     "id": "fun-waves",
+     "title": "82 workers, one beat",
+     "hook": "Nothing to learn here. Breathe.",
+     "src": "media/fun/waves.mp4",
+     "secs": 22.0,
+     "tint": "#f7ac08"
+    },
+    {
+     "type": "clip",
+     "id": "m2-a7",
+     "lesson": "conductor-mode",
+     "title": "The board, 82 tasks",
+     "hook": "Every task is its own chat.",
+     "src": "vv/m2-a7.mp4",
+     "secs": 28.3,
+     "more": [
+      "Conductor mode is a way of working where you give Kiro Crew one big goal and it splits the work up for you, and it's the reason this app exists. You give it a goal and it turns it into a board of milestones, then runs workers on them while you stay in one chat.",
+      "I started with a few side sessions to brainstorm, then moved to one conductor session and did almost everything there. At the end the board read 82 of 84 milestones done.",
+      "Your job changes. You stop writing code and start reviewing outcomes and steering.",
+      "This is a longer look at the board, the screen where conductor mode lists every task it's working on. Every one of those 82 tasks is its own session, and you can always click back into one to see what that worker did."
+     ],
+     "take": "Give it a goal and a finish line, then conduct.",
+     "poster": "media/p/m2-a7.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a7.mp4"
+    },
+    {
+     "type": "clip",
+     "id": "m2-sb4n",
+     "lesson": "agent-worlds",
+     "title": "Agent Worlds",
+     "hook": "Your running agents as pixel-art characters.",
+     "src": "vv/m2-sb4n.mp4",
+     "secs": 11.0,
+     "more": [
+      "A built-in Kiro Crew app called Agent Worlds turns your running agents into characters in an animated pixel-art scene. One glance tells you how busy they are.",
+      "Is it essential? No. Is it awesome? Yes. And it's a good reminder of what an app on Kiro Crew can be."
+     ],
+     "take": "Fun counts. It's also a Kiro Crew app, like yours could be.",
+     "poster": "media/p/m2-sb4n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-sb4n.mp4"
+    },
+    {
+     "type": "clip",
+     "id": "m2-a19n",
+     "lesson": "what-4000-credits-bought",
+     "title": "What 4,000 credits bought",
+     "hook": "855. Then 2,029. Then 3,822.",
+     "src": "vv/m2-a19n.mp4",
+     "secs": 21.1,
+     "more": [
+      "Real numbers from my account. On day two I'd used 855 credits. That night, 2,029. A day later, 3,822, out of the 4,000 the hackathon gave me.",
+      "A lot of the last 2,000 went into lining the app up with the latest APIs and SDK features. In other words, the grounding work from the last few lessons. Worth it, but plan for it."
+     ],
+     "take": "Budget for the cleanup, not just the build.",
+     "poster": "media/p/m2-a19n.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a19n.mp4"
+    },
+    {
+     "type": "quiz",
+     "id": "q-credits",
+     "q": "I used 3,822 of 4,000 credits. What ate most of the last 2,000?",
+     "options": [
+      "The first sketch",
+      "Lining the app up with the latest APIs",
+      "The logo"
+     ],
+     "right": 1,
+     "why": "Budget for the cleanup, not just the build."
+    },
+    {
+     "type": "clip",
+     "id": "m2-a9",
+     "lesson": "project-memory-page",
+     "title": "Give your project a memory page",
+     "hook": "A living HTML page that every new chat can read.",
+     "src": "vv/m2-a9.mp4",
+     "secs": 16.8,
+     "more": [
+      "One of my favorite things to do: have the agent create a simple web page (an HTML file) that tracks where we are. How the app works, the architecture, the history of every version.",
+      "It's for me, but it helps the agents even more. Any new chat can read it, so it acts like memory, kind of a readable replica of the git history."
+     ],
+     "take": "Agents forget. Pages don't.",
+     "poster": "media/p/m2-a9.webp",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     },
+     "wide": "v/m2-a9.mp4"
+    },
+    {
+     "type": "full",
+     "id": "full-longer-jobs",
+     "soon": true,
+     "lesson2": "longer-jobs",
+     "title": "Longer jobs, and what they cost",
+     "hook": "One chat holds the job. You correct it and watch the credits.",
+     "src": "v/lesson-6.mp4",
+     "poster": "p/lesson-6.jpg",
+     "secs": 114,
+     "steps": [
+      {
+       "t": 16.4,
+       "title": "Give the job to one chat",
+       "text": "One chat in Conductor mode holds the whole job and starts the smaller ones."
+      },
+      {
+       "t": 25.3,
+       "title": "Follow it on the Board",
+       "text": "Open the Board beside the chat. Every job is listed, with its own chat."
+      },
+      {
+       "t": 37.3,
+       "title": "Correct it while it works",
+       "text": "Add a comment on the part that is wrong and click Submit. Kiro changes course without stopping."
+      },
+      {
+       "t": 58.4,
+       "title": "Let it call you",
+       "text": "The bell collects what needs you, from every chat."
+      },
+      {
+       "t": 68.2,
+       "title": "See what it used",
+       "text": "Open Settings, Overview, then View details under Usage. Set Layer by to Model."
+      }
+     ]
+    },
+    {
+     "type": "mission",
+     "id": "do-longer-jobs",
+     "title": "Your turn",
+     "text": "Open Settings, Overview and find which model used the most of your credits.",
+     "links": []
+    }
+   ]
+  }
+ ]
+}

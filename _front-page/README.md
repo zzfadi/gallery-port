@@ -8,7 +8,7 @@ This folder is the source. Its name starts with an underscore so that GitHub Pag
 
 Four corners lead off the wafer:
 
-- Top right, **New course**: peels over the window and opens `kiro/`.
+- Top right, **New course**: peels over the window and opens `courses/`, the feed of courses on a phone. The Kiro course website stays at `kiro/`, linked from inside it.
 - Top left, **Hackathons**: peels over the window and opens `hackathons/`, a wall of badges, one per build.
 - Bottom left, **Career**: peels over the window and opens `journey/`, the career told in four chapters, newest first (AI, data centers, aerospace, silicon), each ending on what it taught.
 - Bottom right, **Archive**: flips the wafer over to the archive.

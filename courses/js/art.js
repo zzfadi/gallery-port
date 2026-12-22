@@ -1,0 +1,69 @@
+// Drawings: one sticker per topic. Each has a silhouette, so it can wear a white die-cut edge
+// on the phone's back, and the art itself. 120 × 120.
+
+const STICKERS = {
+  bot: {
+    edge: '<rect x="20" y="30" width="80" height="72" rx="20"/><path d="M60 32V18"/><circle cx="60" cy="16" r="8"/><rect x="11" y="54" width="12" height="24" rx="6"/><rect x="97" y="54" width="12" height="24" rx="6"/>',
+    art: `<path d="M60 32V18" stroke="#1B1140" stroke-width="5"/><circle cx="60" cy="16" r="8" fill="#FFD43B"/>
+      <rect x="11" y="54" width="12" height="24" rx="6" fill="#1B1140"/><rect x="97" y="54" width="12" height="24" rx="6" fill="#1B1140"/>
+      <clipPath id="sb"><rect x="20" y="30" width="80" height="72" rx="20"/></clipPath>
+      <g clip-path="url(#sb)"><rect x="20" y="30" width="80" height="26" fill="#FFD43B"/><rect x="20" y="54" width="80" height="24" fill="#8F7BFF"/><rect x="20" y="78" width="80" height="26" fill="#FF7A59"/>
+      <path d="M20 54h80M20 78h80" stroke="#1B1140" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/></g>
+      <rect x="32" y="42" width="56" height="27" rx="13.5" fill="#1B1140"/><circle cx="47" cy="55.5" r="6" fill="#F5F3EE"/><circle cx="73" cy="55.5" r="6" fill="#F5F3EE"/><circle cx="49" cy="55.5" r="2.6" fill="#1B1140"/><circle cx="75" cy="55.5" r="2.6" fill="#1B1140"/>
+      <path d="M46 88c8 6 20 6 28 0" stroke="#1B1140" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  },
+  gate: {
+    edge: '<rect x="15" y="50" width="26" height="54" rx="7"/><rect x="24" y="56" width="92" height="15" rx="7.5" transform="rotate(-32 28 63)"/><circle cx="28" cy="38" r="13"/><rect x="9" y="96" width="38" height="12" rx="5"/>',
+    art: `<g transform="rotate(-32 28 63)"><clipPath id="sg"><rect x="24" y="56" width="92" height="15" rx="7.5"/></clipPath><rect x="24" y="56" width="92" height="15" rx="7.5" fill="#F5F3EE"/>
+      <g clip-path="url(#sg)" fill="#E5482D"><path d="M40 54h13l-8 20H32zM66 54h13l-8 20H58zM92 54h13l-8 20H84z"/></g></g>
+      <rect x="15" y="50" width="26" height="54" rx="7" fill="#1A1C26"/><rect x="9" y="96" width="38" height="12" rx="5" fill="#0A0C14"/>
+      <circle cx="28" cy="38" r="13" fill="#0A0C14"/><circle cx="28" cy="38" r="8" fill="#3DDC84"/><path d="M24.5 38l2.7 2.7 4.6-5" stroke="#0A0C14" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="28" cy="63" r="5.5" fill="#FFD43B"/><path d="M22 80h12M22 87h12" stroke="#FFD43B" stroke-width="3" stroke-linecap="round"/>`,
+  },
+  plug: {
+    edge: '<path d="M38 44h44v20a22 22 0 0 1-44 0z"/><path d="M48 44V24M72 44V24M60 84v10c0 14 26 14 26 0"/>',
+    art: `<path d="M60 84v10c0 14 26 14 26 0v-6" stroke="#0E2A22" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M48 46V24M72 46V24" stroke="#F0B429" stroke-width="8" stroke-linecap="round"/>
+      <path d="M36 44a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v20a24 24 0 0 1-48 0z" fill="#9BE3B4"/><path d="M36 44a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v6H36z" fill="#17362E"/>
+      <path d="M62 56l-9 12h7l-2 9 10-13h-7z" fill="#17362E"/>`,
+  },
+  tooth: {
+    edge: '<path d="M34 24c10-6 17 1 26 1s16-7 26-1c13 8 12 26 7 39-4 11-4 35-15 38-9 2-7-25-18-25s-9 27-18 25C31 98 31 74 27 63c-5-13-6-31 7-39z"/>',
+    art: `<path d="M34 24c10-6 17 1 26 1s16-7 26-1c13 8 12 26 7 39-4 11-4 35-15 38-9 2-7-25-18-25s-9 27-18 25C31 98 31 74 27 63c-5-13-6-31 7-39z" fill="#FFFDF6" stroke="#171A24" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M33 34c4-6 9-6 13-4" stroke="#BFD9F5" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="77" cy="62" r="19" fill="#E2571E"/><path d="M68 62.5l6.5 6.5L86.5 56" stroke="#FFFDF6" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="44" cy="50" r="3.6" fill="#171A24"/><path d="M41 62c3 3 7 3 10 0" stroke="#171A24" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  },
+  spark: {
+    edge: '<path d="M30 20h60a16 16 0 0 1 16 16v34a16 16 0 0 1-16 16H58L38 104V86h-8a16 16 0 0 1-16-16V36a16 16 0 0 1 16-16z"/>',
+    art: `<path d="M30 20h60a16 16 0 0 1 16 16v34a16 16 0 0 1-16 16H58L38 104V86h-8a16 16 0 0 1-16-16V36a16 16 0 0 1 16-16z" fill="#3A1638"/>
+      <path d="M60 29c1.8 15 9 22.3 24 24-15 1.8-22.2 9-24 24-1.8-15-9-22.2-24-24 15-1.7 22.2-9 24-24z" fill="#FF7A59"/><path d="M86 33c.7 5.5 3.3 8.2 9 9-5.7.8-8.3 3.4-9 9-.8-5.6-3.4-8.2-9-9 5.6-.8 8.2-3.5 9-9z" fill="#FFD43B"/>
+      <circle cx="31" cy="66" r="4" fill="#EBD9E6"/><circle cx="31" cy="36" r="2.6" fill="#EBD9E6"/>`,
+  },
+  baton: {
+    edge: '<circle cx="60" cy="60" r="50"/>',
+    art: `<circle cx="60" cy="60" r="50" fill="#1D3FA8"/><path d="M28 62C28 38 56 22 82 34M93 50c6 22-8 42-34 46" stroke="#9CC2FF" stroke-width="3.5" fill="none" stroke-dasharray="1 8" stroke-linecap="round"/>
+      <circle cx="33" cy="47" r="11" fill="#FF7A59"/><circle cx="55" cy="28" r="9" fill="#FFD43B"/><circle cx="93" cy="62" r="10" fill="#3DDC84"/><circle cx="76" cy="87" r="11.5" fill="#B7A8FF"/>
+      <g fill="#0A0C14"><circle cx="30" cy="46" r="1.9"/><circle cx="36.5" cy="46" r="1.9"/><circle cx="52.5" cy="27" r="1.6"/><circle cx="57.5" cy="27" r="1.6"/><circle cx="90" cy="61" r="1.8"/><circle cx="96" cy="61" r="1.8"/><circle cx="73" cy="86" r="2"/><circle cx="79.5" cy="86" r="2"/></g>
+      <path d="M36 88L86 37" stroke="#0A0C14" stroke-width="8" stroke-linecap="round"/><path d="M38 86L85 38" stroke="#F5F3EE" stroke-width="3.6" stroke-linecap="round"/><circle cx="33" cy="91" r="10.5" fill="#0A0C14"/><circle cx="30" cy="88" r="3" fill="#4B5270"/>`,
+  },
+};
+
+/** A sticker as an SVG string. `edge` adds the white cut-out border. `n` keeps clip ids unique on one page. */
+let count = 0;
+export function sticker(name, { edge = true, size = 120 } = {}) {
+  const s = STICKERS[name];
+  if (!s) return '';
+  const n = ++count;
+  const art = s.art.replace(/id="(s[bg])"/g, `id="$1${n}"`).replace(/url\(#(s[bg])\)/g, `url(#$1${n})`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">${
+    edge ? `<g fill="#fff" stroke="#fff" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">${s.edge}</g>` : ''}${art}</svg>`;
+}
+
+/** The wafer mark: a gold disc of dies. Avatar and app icon. */
+const DIES = Array.from({ length: 7 }, (_, i) => 5 + i * 5).map(n => `M${n} 1v38M1 ${n}h38`).join('');
+export const waferMark = (size = 40) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">
+  <defs><linearGradient id="wm" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ffe3a6"/><stop offset=".32" stop-color="#d1931f"/><stop offset=".5" stop-color="#ffcf6b"/><stop offset=".68" stop-color="#a86e12"/><stop offset="1" stop-color="#3f2a07"/></linearGradient><clipPath id="wc"><circle cx="20" cy="20" r="17.2"/></clipPath></defs>
+  <circle cx="20" cy="20" r="19.5" fill="#141826"/><circle cx="20" cy="20" r="17.2" fill="url(#wm)"/>
+  <g clip-path="url(#wc)"><path d="${DIES}" stroke="#2b1c05" stroke-opacity=".5" stroke-width=".7" fill="none"/><path d="M15.4 20.4h4.2v4.2h-4.2zM20.4 15.4h4.2v4.2h-4.2z" fill="#fff6d8"/></g>
+  <circle cx="20" cy="20" r="17.2" fill="none" stroke="#ffe7b0" stroke-width="1.1"/></svg>`;
