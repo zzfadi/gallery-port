@@ -5,7 +5,7 @@ import { icon } from '../icons.js';
 import { sticker, waferMark } from '../art.js';
 import { Clip } from './video.js';
 import { embedBox } from './embed.js';
-import { LABS } from '../labs/index.js';
+import { LABS, lies } from '../labs/index.js';
 
 const btn = (spec, name, label, onclick, extra = {}) =>
   h(`button.${spec}`, { type: 'button', 'aria-label': label, onclick, ...extra }, svg(icon[name]));
@@ -271,13 +271,11 @@ function lab(card, app) {
     el,
     enter() {
       show();
-      // Sliding into a sideways lab turns the phone, once you have really stopped here.
-      if (meta.wide && app.view.canTurn()) timer = setTimeout(() => app.turn('land', { auto: true }), 620);
+      // Sliding into a lab that is played sideways turns the phone, once you have really stopped here.
+      const lie = () => { app.feed.busy ? timer = setTimeout(lie, 150) : app.turn('land', { auto: true }); };
+      if (app.view.canTurn() && lies(meta, app.view)) timer = setTimeout(lie, 620);
     },
-    leave() {
-      clearTimeout(timer);
-      if (meta.wide) app.unturn();
-    },
+    leave() { clearTimeout(timer); },
     key(e) {
       if (e.key !== 'Enter') return false;
       app.playLab(card.lab, { from: view });
@@ -362,7 +360,7 @@ function full(card, app) {
       if (player.failed) { el.classList.add('no-video'); setTimeout(() => app.feed.current === view && app.feed.complete(view), 8000); return; }
       if (el.classList.contains('started')) { player.paused = true; el.classList.add('is-paused'); }
     },
-    leave() { player.leave(); app.unturn(); },
+    leave() { player.leave(); },
     setLand(on) { player.setLand(on); },
     key(e) { if (e.key === ' ') { el.classList.contains('started') ? player.toggle() : play.click(); return true; } return false; },
   };

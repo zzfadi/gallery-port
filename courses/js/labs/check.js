@@ -59,8 +59,13 @@ export default function (ctx) {
   // everything on the film is placed in its own 364 × 330 pixels, then scaled to the room there is
   let k = 1;
   const fit = () => {
-    const free = root.clientHeight - (root.closest('.land') ? 60 : 392);
-    k = clamp(Math.min((root.closest('.land') ? root.clientWidth * .48 : root.clientWidth - 26) / 364, free / 330), .5, 1.6);
+    const box = root.firstElementChild;
+    const { paddingLeft, paddingRight } = getComputedStyle(box);
+    // lying down, the film takes the whole height and leaves a column for the words
+    const [wide, high] = root.closest('.land')
+      ? [box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - 300, box.clientHeight]
+      : [root.clientWidth - 26, root.clientHeight - 392];
+    k = clamp(Math.min(wide / 364, high / 330), .5, 1.6);
     view.style.setProperty('--k', k);
     view.style.width = 364 * k + 'px';
     view.style.height = 330 * k + 'px';

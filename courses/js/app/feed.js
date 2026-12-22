@@ -12,6 +12,9 @@ export class Feed {
     this.index = -1;
     this.topic = null;
     this.asleep = true;
+    this.spot = 0;       // where the feed is, counted in cards: it stays true when the screen changes its size
+    this.held = false;   // by a finger or the mouse
+    this.rolling = false; // still coming to rest
     this.list = h('div.feed', { 'data-scroll': 'feed', tabindex: -1 });
     this.segs = h('div.segs', { 'aria-hidden': 'true' });
     this.pos = h('p.sr', { 'aria-live': 'polite' });
@@ -24,6 +27,7 @@ export class Feed {
 
   get current() { return this.views[this.index]; }
   get height() { return this.list.clientHeight || 1; }
+  get busy() { return this.moving || this.held || this.rolling; }
 
   /** Show a topic. `cardId` picks the card to start on. */
   open(topicId, cardId, { quiet = false } = {}) {
@@ -40,7 +44,9 @@ export class Feed {
     this.paintSegs();
     const at = Math.max(0, this.views.findIndex(v => v.card.id === cardId || v.card.of === cardId));
     this.index = -1;
-    this.list.scrollTop = at * this.height;
+    this.stop?.();
+    this.moving = false;
+    this.put(at);
     this.settle(at, quiet);
   }
 
@@ -87,10 +93,28 @@ export class Feed {
     this.mark();
   }
 
+  put(spot) {
+    this.spot = spot;
+    this.list.scrollTop = spot * this.height;
+  }
+
   onScroll() {
     if (this.asleep || this.resizing) return;
-    const i = clamp(Math.round(this.list.scrollTop / this.height), 0, this.views.length - 1);
+    if (!this.moving) this.spot = this.list.scrollTop / this.height;
+    const i = clamp(Math.round(this.spot), 0, this.views.length - 1);
     if (i !== this.index) this.settle(i);
+    else this.still();
+  }
+
+  /** Tell the app once nothing moves any more. The phone must not turn under a finger: that changes the size of every card. */
+  still() {
+    this.rolling = true;
+    clearTimeout(this.calm);
+    this.calm = setTimeout(() => {
+      if (this.moving || this.held) { this.still(); return; }
+      this.rolling = false;
+      if (!this.asleep && this.current) this.app.rest(this.current);
+    }, 160);
   }
 
   settle(i, quiet) {
@@ -109,6 +133,7 @@ export class Feed {
     app.store.state.at = { topic: this.topic.id, card: v.card.of || v.card.id };
     app.store.touch('at');
     app.onCard(v);
+    if (this.moving) app.rest(v); else this.still();
     this.pos.textContent = `Card ${i + 1} of ${this.views.length}: ${v.card.title || v.card.q || v.card.topic.title}`;
   }
 
@@ -130,15 +155,14 @@ export class Feed {
     if (to === this.index && !this.moving) { this.bounce(i - this.index); return; }
     this.stop?.();
     this.target = to;
-    const top = to * this.height;
-    if (instant || this.app.env.reduced) { this.list.scrollTop = top; this.onScroll(); return; }
-    const start = this.list.scrollTop;
+    if (instant || this.app.env.reduced) { this.moving = false; this.put(to); this.onScroll(); return; }
+    const from = this.list.scrollTop / this.height;
     this.moving = true;
     this.list.classList.add('free');
-    this.stop = tween(430, t => { this.list.scrollTop = start + (top - start) * t; }, () => {
+    this.stop = tween(430, t => { this.put(from + (to - from) * t); this.onScroll(); }, () => {
       this.moving = false;
       this.list.classList.remove('free');
-      this.list.scrollTop = top;
+      this.put(to);
       this.onScroll();
     }, ease.inOut);
   }
@@ -156,22 +180,25 @@ export class Feed {
     else {
       this.resized();
       this.current?.enter();
+      this.still();
     }
   }
   hold(on) { this.current?.clip?.hold(on); }
 
-  setLand(on) {
-    this.views.forEach(v => v.setLand(on));
+  /** `one`: the phone lies down for the current card alone. The clips around it stay loaded the way they will be seen. */
+  setLand(on, one) {
+    this.views.forEach(v => v.setLand(on && (!one || v === this.current)));
     this.resized();
   }
-  /** The screen changed size: stay on the same card. */
+  /** The screen changed size: stay on the same card, or on the way to the next one. */
   resized() {
     if (this.index < 0) return;
     this.resizing = true;
-    this.list.scrollTop = this.index * this.height;
+    const stay = () => this.put(this.moving ? this.spot : this.index);
+    stay();
     this.views.forEach(v => v.clip?.fit());
     requestAnimationFrame(() => {
-      this.list.scrollTop = this.index * this.height;
+      stay();
       this.resizing = false;
     });
   }
@@ -185,32 +212,35 @@ export class Feed {
     return false;
   }
 
-  /** A mouse can pull the feed like a finger does. Touch screens scroll natively and never come here. */
+  /** A mouse can pull the feed like a finger does. Touch screens scroll natively, so there we only note the finger. */
   drag() {
     const { list, app } = this;
     let start = null;
+    for (const type of ['touchstart', 'touchend', 'touchcancel']) list.addEventListener(type, e => { this.held = e.touches.length > 0; this.still(); }, { passive: true });
     list.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input,textarea,iframe,.scrub,a')) return;
       if (e.target.closest('[data-scroll]') !== list) return;
       const [, y] = app.view.toLocal(e.clientX, e.clientY);
-      start = { y, top: list.scrollTop, t: performance.now(), moved: false };
+      start = { y, spot: list.scrollTop / this.height, t: performance.now(), moved: false };
+      this.held = true;
       const move = ev => {
         const [, ny] = app.view.toLocal(ev.clientX, ev.clientY);
         const d = start.y - ny;
         if (!start.moved && Math.abs(d) < 7) return;
         if (!start.moved) { start.moved = true; this.stop?.(); this.moving = false; list.classList.add('free', 'dragging'); }
-        list.scrollTop = start.top + d;
+        this.put(start.spot + d / this.height);
       };
       const up = ev => {
         removeEventListener('pointermove', move);
         removeEventListener('pointerup', up);
         removeEventListener('pointercancel', up);
         list.classList.remove('dragging');
+        this.held = false;
         if (!start.moved) return;
         const [, ny] = app.view.toLocal(ev.clientX, ev.clientY);
         const d = start.y - ny;
         const fast = Math.abs(d) / Math.max(1, performance.now() - start.t) > .35;
-        const from = Math.round(start.top / this.height);
+        const from = Math.round(start.spot);
         const to = clamp(from + (fast || Math.abs(d) > this.height * .22 ? Math.sign(d) : 0), 0, this.views.length - 1);
         this.moving = true;
         this.to(to);

@@ -4,7 +4,7 @@ import { icon } from '../icons.js';
 import { Feed } from './feed.js';
 import { stars } from './cards.js';
 import { PAGES } from './pages.js';
-import { LABS } from '../labs/index.js';
+import { LABS, lies } from '../labs/index.js';
 
 const TABS = [['feed', 'Feed', 'feed'], ['topics', 'Topics', 'topics'], ['labs', 'Labs', 'labs'], ['you', 'You', 'you']];
 const LIGHT = new Set(['yellow', 'paper', 'coral']); // topic colours that carry dark text
@@ -61,7 +61,7 @@ export function createApp({ root, content, store, sound, env, view }) {
     app.feed.sleep(id !== 'feed');
     feedPane.inert = id !== 'feed';
     if (id !== 'feed') {
-      if (view.orient === 'land' && !view.real) app.turn('port');
+      getUp();
       page = PAGES[id](app, arg);
       page.classList.add('pane', `pane-${id}`);
       page.dataset.scroll = '';
@@ -174,25 +174,26 @@ export function createApp({ root, content, store, sound, env, view }) {
   env.onClipFail = card => { paintSound(); paintFrame(); bus.emit('clipfail', card); };
 
   /* ---------- turning ---------- */
-  let auto = false;
-  app.turn = async (to, opts = {}) => {
-    const next = to || (view.orient === 'land' ? 'port' : 'land');
-    auto = next === 'land' && (!!opts.auto || (!to && now === 'feed' && app.feed.current?.card.type === 'full'));
-    if (next === view.orient) return;
-    sound.turn();
-    await view.turn(next, opts);
+  let lyingFor = ''; // the card the phone lies down for. On another card it gets up again
+  app.turn = (to, { auto } = {}) => {
+    const next = to || (view.facing === 'land' ? 'port' : 'land');
+    if (next !== view.facing) {
+      const card = now === 'feed' && app.feed.current?.card;
+      lyingFor = next === 'land' && card && (auto || (!to && card.type === 'full')) ? card.id : '';
+      sound.turn();
+    }
+    return view.turn(next);
   };
-  app.unturn = () => {
-    if (!auto || app.lab) return;
-    auto = false;
-    if (view.orient === 'land') app.turn('port');
-  };
+  /** Up again, unless somebody holds a real phone that way. */
+  const getUp = () => (view.facing === 'land' && (view.sideways || !view.real) ? app.turn('port') : null);
+  /** The feed calls this when it stands still on a card. */
+  app.rest = v => { if (lyingFor && lyingFor !== v.card.id && !app.lab) getUp(); };
   const layout = () => {
     const land = view.orient === 'land';
     root.classList.toggle('land', land);
     root.classList.toggle('port', !land);
     root.classList.toggle('short', view.H < (land ? 350 : 690));
-    app.feed.setLand(land);
+    app.feed.setLand(land, !!lyingFor);
     app.lab?.resize?.();
     bus.emit('layout', land);
   };
@@ -244,7 +245,6 @@ export function createApp({ root, content, store, sound, env, view }) {
     const meta = LABS[id];
     if (now !== 'feed' && now !== 'labs') app.show('labs');
     app.feed.sleep(true);
-    const wasLand = view.orient === 'land';
     const session = {};
     app.lab = session;
     root.classList.add('in-lab');
@@ -254,8 +254,7 @@ export function createApp({ root, content, store, sound, env, view }) {
     tabs.inert = panes.inert = true;
     status.classList.add('away');
 
-    if (meta.wide && !wasLand) await app.turn('land', { auto: true });
-    if (!meta.wide && wasLand) await app.turn('port');
+    await app.turn(lies(meta, view) ? 'land' : 'port', { auto: true });
     if (app.lab !== session) return;
 
     let stop = null;
@@ -308,8 +307,9 @@ export function createApp({ root, content, store, sound, env, view }) {
       labHost.replaceChildren();
       tabs.inert = panes.inert = false;
       status.classList.remove('away');
-      if (quiet) { if (view.orient === 'land' && !view.real) app.turn('port'); return; }
-      if (now !== 'feed') { if (view.orient === 'land') await app.turn('port'); app.repaint(); return; }
+      if (quiet) { getUp(); return; }
+      if (now !== 'feed') { await getUp(); app.repaint(); return; }
+      if (view.sideways) getUp(); // a real phone: the feed is upright
       app.feed.sleep(false);
       if (next) { app.feed.go(1); await wait(120); }
     };

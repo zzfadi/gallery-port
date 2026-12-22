@@ -133,9 +133,10 @@
 /* videos by others */
 .embed-body { position: absolute; inset: calc(var(--top) + 66px) 0 20px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
 .embed-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; color: #fff; flex: none; }
-.embed-box.tall { width: auto; height: 62%; aspect-ratio: 9 / 16; align-self: center; flex: 0 1 auto; border-radius: 14px; overflow: hidden; }
+.embed-box.tall { width: auto; height: 62%; aspect-ratio: 9 / 16; align-self: center; flex: 0 1 auto; }
 .embed-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .embed-face { position: absolute; inset: 0; width: 100%; overflow: hidden; display: grid; place-items: center; background: radial-gradient(120% 120% at 20% 0, #2d3450, #0b0e18 70%); }
+.tall .embed-face, .land .embed-face { border-radius: 14px; } /* our own picture. The player itself keeps its corners, as YouTube asks */
 .embed-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .embed-play { position: relative; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0A0C14; transition: transform .15s; }
 .embed-play svg { width: 34px; height: 34px; }
@@ -233,7 +234,7 @@
 .land .lab-text { left: calc(28px + var(--side)); right: 54%; bottom: auto; top: 50%; transform: translateY(-46%); }
 .land .lab-text h3 { font-size: 46px; }
 .land .embed-body { inset: calc(var(--top) + 56px) 20px 18px calc(24px + var(--side)); flex-direction: row; align-items: center; }
-.land .embed-box:not(.tall) { width: auto; height: 100%; max-width: 64%; border-radius: 12px; overflow: hidden; }
+.land .embed-box:not(.tall) { width: auto; height: 100%; max-width: 64%; }
 .land .embed-box.tall { height: 100%; }
 .land .embed-text { flex: 1; padding: 0; } .land .embed-text h3 { font-size: 21px; }
 .land .full-screen { inset: 0; aspect-ratio: auto; }

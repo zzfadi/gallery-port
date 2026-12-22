@@ -22,7 +22,7 @@
 .job small { display: block; font: 600 14px/1.2 var(--title); color: #5d44c9; }
 .job b { display: block; font: 700 21px/1.16 var(--title); letter-spacing: -.012em; margin-top: 4px; text-wrap: balance; }
 .job span { display: block; margin-top: 8px; }
-.bot { width: 100%; display: grid; row-gap: 0; justify-items: center; }
+.bot { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .band { position: relative; width: 100%; height: var(--bh); touch-action: none; }
 .window { width: 340px; max-width: calc(100% - 20px); height: 100%; margin: 0 auto; overflow: hidden; }
 .strip { display: flex; height: 100%; transition: transform .34s cubic-bezier(.3, 1.3, .5, 1); }
@@ -49,11 +49,12 @@
 .swap-foot .big { min-width: 230px; }
 .big:disabled { opacity: .5; cursor: default; filter: none; }
 .short .swap { --bh: 96px; } .short .job { min-height: 74px; padding: 10px 14px; } .short .job b { font-size: 18px; } .short .window { width: 246px; } .short .swap-foot { padding: 17px 16px 10px; gap: 9px; } .short .bot-says { min-height: 66px; padding: 9px 14px; font-size: 16px; }
-.land .swap { display: grid; grid-template: auto 1fr / 1fr 1fr; align-items: center; --bh: 104px; } .land .bot { grid-column: 2; grid-row: 1 / 3; }
+.land .swap { display: grid; grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 1.06fr); padding: 0 var(--side) 0 calc(56px + var(--side)); --bh: clamp(92px, calc((100cqh - 78px) / 3), 142px); }
+.land .job { grid-area: 2 / 1; margin: 0 0 0 12px; min-height: 0; } .land .swap-foot { grid-area: 3 / 1; padding: 12px 0 0 12px; } .land .bot { grid-area: 1 / 2 / 5; align-self: center; justify-self: center; max-width: 470px; }
 
 /* 3. Skill, plugin or app? */
 .lab-sort { background: var(--bg); color: var(--fg); }
-.sort { position: absolute; inset: calc(var(--top) + 4px) 0 var(--home); display: flex; flex-direction: column; padding: 0 14px 14px; }
+.sort { position: absolute; inset: calc(var(--top) + 4px) var(--side) var(--home); display: flex; flex-direction: column; padding: 0 14px 14px; }
 .sort-top { display: flex; align-items: center; gap: 14px; height: 44px; margin-left: 56px; font: 600 15px/1 var(--title); }
 .sort-bar { flex: 1; height: 8px; border-radius: 9px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .sort-bar i { display: block; height: 100%; background: #FFD43B; transform-origin: 0 50%; }
@@ -75,7 +76,9 @@
 .bin.yum { animation: yum .34s; }
 @keyframes yum { 40% { transform: scale(1.12, .9) translateY(6px); } }
 .short .thing { min-height: 140px; padding: 18px 20px; } .short .thing p { font-size: 23px; } .short .bin { min-height: 126px; padding-top: 9px; } .short .sort-says { min-height: 54px; font-size: 15.5px; padding-bottom: 8px; }
-.land .bins { width: 60%; margin: 0 auto; } .land .bin { min-height: 104px; } .land .bin small { display: none; } .land .thing { min-height: 104px; padding: 14px 20px; }
+.land .bins { width: min(780px, 60%); margin: 0 auto; } .land .bin { min-height: 104px; } .land .bin small { display: none; } .land .thing { width: min(400px, 60%); min-height: 104px; padding: 14px 22px; } .land .sort-says { min-height: 54px; }
+@container (min-width: 800px) and (min-height: 380px) { .land .bins { width: min(780px, 100%); } .land .bin { min-height: 108px; padding-top: 11px; } .land .bin small { display: block; } }
+.land.short .bin { min-height: 84px; padding-top: 7px; } .land.short .sort-says { min-height: 40px; padding-bottom: 8px; } .land.short .thing { min-height: 84px; padding: 10px 20px; }
 
 /* 4. Accept or reject */
 .lab-check { background: var(--bg); color: var(--fg); }
@@ -108,7 +111,7 @@
 .whys .option { min-height: 50px; padding: 8px 16px; font-size: 16px; }
 .drafting .viewer { opacity: .35; }
 .short .find-says b { font-size: 21px; margin: 3px 0 6px; } .short .find { padding: 11px 16px 10px; } .short .find-tip { font-size: 14px; } .short .find-go .big { min-height: 52px; } .short .whys .option { min-height: 44px; } .short .check-top { height: 40px; margin-bottom: 4px; }
-.land .check { display: grid; grid-template: 46px 1fr / auto 1fr; justify-items: start; } .land .check-top { grid-column: 1 / 3; } .land .viewer { margin-left: 16px; } .land .find { padding-top: 0; }
+.land .check { display: grid; grid-template: auto 1fr / auto minmax(0, 1fr); padding: 0 var(--side) 0 calc(64px + var(--side)); } .land .viewer { grid-area: 1 / 1 / 3; } .land .check-top { grid-area: 1 / 2; height: auto; margin: 6px 18px 0; } .land .find { grid-area: 2 / 2; align-self: stretch; justify-content: center; gap: 16px; padding-block: 0; } .land .whys .option { min-height: 44px; }
 
 /* 2. The gate */
 .lab-gate { background: var(--bg); color: var(--fg); }
@@ -123,7 +126,7 @@
 .ground::after { content: ""; position: absolute; left: 0; right: 0; top: 24px; height: 5px; background: repeating-linear-gradient(90deg, var(--fg) 0 22px, transparent 22px 40px); opacity: .22; }
 .gate-bot { position: absolute; left: 12px; bottom: 17%; width: clamp(70px, 15%, 104px); }
 .gate-bot.send { animation: hop .3s; }
-.left-n { position: absolute; left: 14px; bottom: calc(17% - 34px); font: 600 15px/1 var(--title); }
+.left-n { position: absolute; left: 0; bottom: calc(17% - 37px); z-index: 1; padding: 3px 9px 3px 14px; background: var(--bg); font: 600 15px/1 var(--title); }
 .shop { position: absolute; right: -8px; bottom: 17%; width: clamp(110px, 27%, 176px); }
 .shop svg, .gate-bot svg { width: 100%; height: auto; }
 .shop.copy .wall, .shop.copy .roof, .shop.copy .door, .shop.copy .win { fill: transparent; stroke-dasharray: 9 8; }
@@ -333,11 +336,22 @@
 .land .b-step { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 18px; padding-top: 4px; align-content: stretch; }
 .land .b-step h3 { font-size: 27px; margin-bottom: 9px; }
 .land .b-foot { align-self: end; }
-.land .b-say { grid-template-rows: auto auto 1fr; } .land .b-say h3 { grid-area: 1 / 1; } .land .b-note { grid-area: 2 / 1 / 4; } .land .b-tip { grid-area: 1 / 2; margin: 8px 0; } .land .b-ideas { grid-area: 2 / 2; } .land .b-say .b-foot { grid-area: 3 / 2; } .land .b-say .b-mode { display: none; } .land .b-ideas .idea { min-height: 40px; padding: 5px 12px; font-size: 14px; }
+.land .b-say { grid-template-rows: auto minmax(0, 1fr) auto; } .land .b-say h3 { grid-area: 1 / 1; } .land .b-note { grid-area: 2 / 1 / 4; } .land .b-tip { grid-area: 1 / 2; margin: 8px 0; } .land .b-ideas { grid-area: 2 / 2; align-content: start; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; } .land .b-say .b-foot { grid-area: 3 / 2; } .land .b-say .b-mode { display: none; } .land .b-ideas .idea { min-height: 40px; padding: 5px 10px; font-size: 14px; }
 .land .b-plan { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: auto 1fr; } .land .plan { grid-area: 1 / 1 / 3; } .land .b-plan h3 { grid-area: 1 / 2; } .land .b-plan .b-foot { grid-area: 2 / 2; flex-direction: column; align-items: stretch; } .land .b-plan .b-foot .big { flex: none; }
 .land .b-wait { grid-column: 1 / 3; } .land .b-stuck { display: flex; }
 .land .b-build { grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1.25fr); } .land .bench { grid-area: 1 / 1 / 4; margin: 8px 0; } .land .loop { grid-area: 1 / 2; max-width: 300px; margin: 0; } .land .b-log { grid-area: 2 / 2; overflow: hidden; } .land .b-build .b-foot { grid-area: 3 / 2; padding-top: 4px; }
 .land .b-build .b-says { min-height: 0; font-size: 15.5px; } .land .b-checks { gap: 0; margin-top: 4px; } .land .b-checks li { font-size: 14.5px; padding: 1px 0; } .land .b-checks small { -webkit-line-clamp: 1; font-size: 13px; }
-.land .b-change { grid-template: auto auto auto 1fr / minmax(0, 1.3fr) minmax(0, 1fr); } .land .try { grid-area: 1 / 1 / 5; } .land .b-change .b-says { margin-top: 2px; }
-.land .b-keep { grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1.2fr); justify-items: center; } .land .b-keep h3 { grid-area: 1 / 1; justify-self: start; } .land .keep-face { grid-area: 2 / 1; align-self: center; } .land .keep-face .icon-i { width: 96px; height: 96px; font-size: 50px; border-radius: 27px; margin: 0; } .land .b-keep > input { grid-area: 3 / 1; } .land .keep-icons { grid-area: 1 / 2; margin: 0; } .land .keep-colors { grid-area: 2 / 2; align-self: start; } .land .b-keep .b-foot { grid-area: 3 / 2; justify-self: stretch; padding: 0; }
+.land .b-change { grid-template: auto auto auto 1fr / minmax(0, 1.3fr) minmax(0, 1fr); } .land .try { grid-area: 1 / 1 / 5; } .land .try iframe { width: 133.4%; height: 133.4%; transform: scale(.75); transform-origin: 0 0; } .land .b-change .b-says { margin-top: 2px; }
+.land.short .loop { max-width: 266px; } .land.short .b-checks li { padding: 0; line-height: 1.18; } .land.short .b-build .big { min-height: 46px; } .land.short .try { min-height: 0; } .land.short .try iframe { width: 166.8%; height: 166.8%; transform: scale(.6); } .land.short .b-next { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; } .land.short .b-next .idea { flex: none; }
+/* the name stands on top, so that a tablet's keyboard does not cover it */
+.land .b-keep { grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1.2fr); justify-items: center; } .land .b-keep h3 { grid-area: 1 / 1; justify-self: start; } .land .b-keep > input { grid-area: 2 / 1; } .land .keep-face { grid-area: 3 / 1 / 5; align-self: center; } .land .keep-face .icon-i { width: min(150px, 32cqh); height: min(150px, 32cqh); font-size: min(78px, 16.6cqh); border-radius: 28%; margin: 0; } .land .keep-icons { grid-area: 1 / 2 / 3; margin: 0; align-self: start; } .land .keep-colors { grid-area: 3 / 2; align-self: start; } .land .b-keep .b-foot { grid-area: 4 / 2; justify-self: stretch; padding: 0; }
+@container (min-width: 800px) and (min-height: 380px) { .land .b-say .b-mode { display: block; } }
+/* on a computer the phone lies down for every lab and is larger than one in the hand */
+@container (min-width: 900px) and (min-height: 412px) {
+  .land .job { padding: 17px 20px 18px; } .land .job b { font-size: 26px; } .land .job small { font-size: 15px; } .land .bot-says { font-size: 19px; min-height: 86px; } .land .tag { font-size: 15.5px; } .land .swap-foot { gap: 15px; }
+  .land .bin { min-height: 118px; } .land .bin b { font-size: 22px; } .land .bin small { font-size: 15px; } .land .sort-says { font-size: 18px; } .land .sort-top { font-size: 16.5px; } .land .thing { min-height: 124px; } .land .thing p { font-size: 30px; }
+  .land .find-says b { font-size: 29px; } .land .find-says > span:not(.sure), .land .find-tip { font-size: 17px; } .land .find-says small, .land .check-top { font-size: 15px; } .land .sure { font-size: 16.5px; } .land .whys .option { min-height: 54px; font-size: 17px; }
+  .land .b-step h3 { font-size: 31px; } .land .b-rail li { font-size: 14px; } .land .b-tip { font-size: 16px; } .land .b-ideas .idea, .land .b-next .idea { min-height: 46px; padding: 7px 15px; font-size: 16px; }
+  .land .loop { max-width: 350px; } .land .b-build .b-says { font-size: 18px; } .land .b-checks { gap: 3px; margin-top: 9px; } .land .b-checks li { font-size: 16.5px; } .land .b-checks small { font-size: 14.5px; -webkit-line-clamp: 2; }
+}
 @container (max-height: 335px) { .gate-panel { gap: 4px; padding-top: 0; bottom: 8px; } .gate-go { gap: 6px; } .gate-go .big { min-height: 44px; font-size: 18px; } .short .knob { width: 50px; height: 50px; } }

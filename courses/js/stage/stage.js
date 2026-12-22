@@ -364,6 +364,7 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
   }, { passive: true });
 
   /* ---------- what the rest of the app may ask for ---------- */
+  let turns = 0;
   const api = {
     toLocal,
     onFlip: null, onTouch: null, onTap: null,
@@ -386,6 +387,7 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
 
     /** Turn the phone in the hand. `swap` runs halfway, when the picture should change its layout. */
     async turn(to, swap) {
+      const mine = ++turns;
       at.orient = to;
       at.flip = false;
       api.onFlip?.(false);
@@ -394,9 +396,10 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
       fitNow = next;
       aim();
       await until(() => rigid.angle() < .82, 700);
+      if (mine !== turns) return; // turned again meanwhile
       phone.classList.add('blink');
       await new Promise(r => setTimeout(r, 85));
-      swap();
+      if (mine === turns) swap();
       requestAnimationFrame(() => requestAnimationFrame(() => phone.classList.remove('blink')));
       await until(() => rigid.angle() < .04, 900);
     },

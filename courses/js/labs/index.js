@@ -1,5 +1,5 @@
 // The labs: what each one is called, how the phone is held, and where its code lives.
-// A lab's module exports one function: (ctx) => stop. See README, "Adding a lab".
+// A lab's module exports one function: (ctx) => stop. See README, "Add a lab".
 
 const wrap = (inner, box = '0 0 360 280') => `<svg viewBox="${box}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
 const face = (x, y, r, fill, look = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/><circle cx="${x - r * .32 + look}" cy="${y - r * .06}" r="${r * .15}" fill="#0A0C14"/><circle cx="${x + r * .32 + look}" cy="${y - r * .06}" r="${r * .15}" fill="#0A0C14"/>`;
@@ -82,6 +82,9 @@ export const LABS = {
       <path d="M84 258 206 160" stroke="#050A1C" stroke-width="15" stroke-linecap="round"/><path d="M88 254 204 162" stroke="#FFFDF6" stroke-width="7" stroke-linecap="round"/><circle cx="78" cy="262" r="17" fill="#FFD43B" stroke="#050A1C" stroke-width="5"/>`),
   },
 };
+
+/** Played sideways? Some labs always are. The others lie down where that makes them clearly bigger, as on most computers. */
+export const lies = (lab, view) => lab.wide || view.roomier;
 
 /** The labs in the order the course meets them, each with its topic. */
 export function labList(content) {

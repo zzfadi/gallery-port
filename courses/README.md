@@ -42,7 +42,7 @@ A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with 
 
 ## Add a lab
 
-1. Describe it in `js/labs/index.js`: `title`, `line`, `short`, `wide` (turn the phone sideways?), `art` (an SVG) and `load`.
+1. Describe it in `js/labs/index.js`: `title`, `line`, `short`, `wide`, `art` (an SVG) and `load`. A lab with `wide: true` is always played sideways. Any other lab stays upright on a phone, and lies down on a computer, where that makes it much bigger. So lay it out both ways: the phone has the class `land` when it lies on its side.
 2. Write the module it loads. It exports one function that gets `ctx` and returns a function that stops it:
 
 ```js

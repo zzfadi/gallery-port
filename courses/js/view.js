@@ -22,8 +22,12 @@ export function fit(orient, winW, winH, size = 'm') {
 
 export function createView({ phone, env, store }) {
   const bus = emitter();
+  let turns = 0; // a turn that was overtaken by another one, or by a new window size, does nothing any more
+  let turning = Promise.resolve();
   const view = {
-    W: 390, H: 844, scale: 1, orient: 'port',
+    W: 390, H: 844, scale: 1,
+    orient: 'port', // how the picture lies now
+    facing: 'port', // how it will lie once a turn that has begun is over
     mode: '', real: false, sideways: false, stage: null,
     own: null, // a real phone keeps its own proportions, also while it is shown in the room
     on: bus.on,
@@ -46,7 +50,7 @@ export function createView({ phone, env, store }) {
       document.body.classList.toggle('no-stage', mode === 'flat');
       phone.classList.toggle('flat', mode === 'flat');
       if (mode !== 'full') { view.sideways = false; phone.classList.remove('sideways'); phone.style.visibility = ''; }
-      if (was && was !== mode) view.orient = view.real && innerWidth > innerHeight ? 'land' : view.real ? 'port' : view.orient;
+      if (was && was !== mode) view.facing = view.real && innerWidth > innerHeight ? 'land' : view.real ? 'port' : view.orient;
       view.layout();
     },
 
@@ -64,7 +68,9 @@ export function createView({ phone, env, store }) {
         phone.style.transform = view.sideways ? `translateX(${w}px) rotate(90deg)` : 'none';
         phone.style.visibility = '';
       } else {
-        if (view.real) { view.own = { W: w, H: h }; view.orient = 'port'; } else view.own = null;
+        view.own = view.real ? { W: w, H: h } : null;
+        view.orient = view.real ? 'port' : view.facing;
+        turns++;
         const f = view.fitFor(view.orient);
         Object.assign(view, f);
         size(f.W, f.H);
@@ -75,35 +81,44 @@ export function createView({ phone, env, store }) {
           phone.style.transform = `translate(${x}px, ${y}px) scale(${f.scale})`;
         }
       }
+      view.facing = view.orient;
       bus.emit('layout');
     },
 
     canTurn: () => !view.real,
 
-    async turn(to, { auto } = {}) {
-      if (to === view.orient) return;
+    /** On most computers the phone grows when it lies down. Is that a clear gain in this window? */
+    get roomier() { return view.mode !== 'full' && !view.real && view.fitFor('land').scale > view.fitFor('port').scale * 1.1; },
+
+    /** Resolves when the phone lies that way, also if it was on its way already. */
+    turn(to) {
+      if (to === view.facing) return turning;
       if (view.mode === 'full') {
         // A page cannot turn a real phone. It can lay its own picture sideways, and the hand follows.
-        if (innerWidth > innerHeight) return;
+        if (innerWidth > innerHeight) return turning;
         view.sideways = to === 'land';
         view.layout();
-        return;
+        return turning;
       }
-      if (view.mode === 'stage' && view.stage) {
-        await view.stage.turn(to, () => { // called halfway, when the picture should change
-          view.orient = to;
-          const f = view.fitFor(to);
-          Object.assign(view, f);
-          size(f.W, f.H);
-          bus.emit('layout');
-        });
-        return;
+      view.facing = to;
+      const mine = ++turns;
+      const swap = () => { // the picture changes halfway
+        if (mine !== turns) return;
+        view.orient = to;
+        const f = view.fitFor(to);
+        Object.assign(view, f);
+        size(f.W, f.H);
+        bus.emit('layout');
+      };
+      turning = view.mode === 'stage' && view.stage ? view.stage.turn(to, swap) : blink();
+      return turning;
+
+      async function blink() {
+        phone.classList.add('blink');
+        await wait(env.reduced ? 0 : 90);
+        if (mine === turns) view.layout();
+        phone.classList.remove('blink');
       }
-      phone.classList.add('blink');
-      await wait(env.reduced ? 0 : 90);
-      view.orient = to;
-      view.layout();
-      phone.classList.remove('blink');
     },
 
     /** From window pixels to the phone's own pixels, whichever way it is lying. */
