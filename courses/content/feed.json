@@ -608,12 +608,14 @@
     {
      "id": "rule-width",
      "kind": "judgement",
-     "say": "“Always allow” covers everything that fits the rule, so pick the narrowest rule that ends the questions."
+     "say": "“Always allow” covers everything that fits the rule, so pick the narrowest rule that ends the questions.",
+     "take": "Allow one command, not its whole family."
     },
     {
      "id": "words-from-outside",
      "kind": "judgement",
-     "say": "What an agent reads can steer it like an order from you, so let it ask before anything leaves your computer."
+     "say": "What an agent reads can steer it like an order from you, so let it ask before anything leaves your computer.",
+     "take": "Let it read. Make it ask before it sends."
     },
     {
      "id": "pick-model-by-cost",
@@ -1337,7 +1339,22 @@
     {
      "id": "ai-drafts-person-decides",
      "kind": "judgement",
-     "say": "What the AI finds is a draft with a confidence level, until a person accepts or rejects it."
+     "say": "What the AI finds is a draft, however sure it sounds, until a person accepts it, or rejects it and says why."
+    },
+    {
+     "id": "how-it-knows",
+     "kind": "judgement",
+     "say": "How sure it sounds tells you little, so ask how it knows: did it read this, work it out, or fill it in?",
+     "take": "Ask how it knows, not how sure it is."
+    },
+    {
+     "id": "what-waits-for-you",
+     "kind": "judgement",
+     "say": "You can’t check everything, so let it wait for you when a mistake would hurt, something doesn’t match, or it was never there.",
+     "take": "Stop it where a mistake hurts. Let the rest run.",
+     "needs": [
+      "how-it-knows"
+     ]
     },
     {
      "id": "dont-build-intelligence-layer",
@@ -1402,7 +1419,9 @@
      "id": "lab-check",
      "lab": "check",
      "uses": [
-      "ai-drafts-person-decides"
+      "ai-drafts-person-decides",
+      "how-it-knows",
+      "what-waits-for-you"
      ]
     },
     {
@@ -1418,6 +1437,126 @@
      ],
      "right": 2,
      "why": "The reason shows what the AI got wrong, so somebody can fix it. Without it you only know that a person said no."
+    },
+    {
+     "type": "quiz",
+     "id": "q-reason-holds",
+     "idea": "ai-drafts-person-decides",
+     "later": true,
+     "q": "An AI plans your trips, and you reject a hotel far from the station. What should it remember?",
+     "options": [
+      "I walk from the station, ten minutes at most",
+      "This hotel is too far out, never again",
+      "Only hotels inside the station itself"
+     ],
+     "right": 0,
+     "why": "That holds for the next city too. “This hotel” helps only once, and “inside the station” throws out good ones."
+    },
+    {
+     "type": "read",
+     "id": "read-how-it-knows",
+     "idea": "how-it-knows",
+     "title": "How does it know?",
+     "rows": [
+      [
+       "It read it",
+       "so it can show you where"
+      ],
+      [
+       "It worked it out",
+       "so check the step it took"
+      ],
+      [
+       "It filled it in",
+       "so check this one first"
+      ]
+     ],
+     "text": "An AI sounds sure even when it guesses. So have it say where each line comes from, and tell it that “I don’t know” is a fine answer.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+      "licence": "Own words, facts from Anthropic’s docs"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-no-source",
+     "idea": "how-it-knows",
+     "q": "An AI fills in three phone numbers, and you can check one. Which?",
+     "options": [
+      "71% sure, from their letter",
+      "88% sure, from their website",
+      "97% sure, no source"
+     ],
+     "right": 2,
+     "why": "Without a source it may be made up, however sure it sounds. The other two you can look up."
+    },
+    {
+     "type": "quiz",
+     "id": "q-fixed-how",
+     "idea": "how-it-knows",
+     "later": true,
+     "q": "Kiro writes: “Fixed, the login works now.” What do you ask?",
+     "options": [
+      "How sure are you?",
+      "What did you run, and what came out?",
+      "Can you look at it once more?"
+     ],
+     "right": 1,
+     "why": "How sure it is tells you little. What it ran, and what came out, shows you how it knows."
+    },
+    {
+     "type": "read",
+     "id": "read-what-waits",
+     "idea": "what-waits-for-you",
+     "title": "What waits for you?",
+     "rows": [
+      [
+       "It would hurt",
+       "money, a promise, a new account"
+      ],
+      [
+       "It doesn’t match",
+       "the order, or what was said before"
+      ],
+      [
+       "It was never there",
+       "the AI filled it in"
+      ]
+     ],
+     "text": "You can’t check everything. So say beforehand what stops and waits for you, and let the rest run. “Less than 90% sure” is a weak rule, because mistakes sound sure too.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+      "licence": "Own words, facts from OWASP"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-cafe-orders",
+     "idea": "what-waits-for-you",
+     "q": "An AI orders supplies for your café, and you can check ten orders a week. Which ones wait for you?",
+     "options": [
+      "The ten it is least sure about",
+      "Orders from a shop you never used",
+      "The first ten of the week"
+     ],
+     "right": 1,
+     "why": "If that shop is a fake, the money is gone. How sure the AI sounds won’t warn you, because mistakes sound sure too."
+    },
+    {
+     "type": "quiz",
+     "id": "q-ten-changes",
+     "idea": "what-waits-for-you",
+     "later": true,
+     "q": "Your agent makes forty small changes a day, and you can read ten. Which ones?",
+     "options": [
+      "The ten it is least sure about",
+      "The ten with the most new lines",
+      "The ones that touch payments or logins"
+     ],
+     "right": 2,
+     "why": "A mistake there hurts the most. How long a change is, or how sure it sounds, tells you little about that."
     },
     {
      "type": "clip",
@@ -1602,7 +1741,7 @@
      "id": "do-make-it-a-draft",
      "where": "on your Mac",
      "title": "Your turn",
-     "text": "Pick one thing the AI does in your app, or could do. Ask Kiro to make it a draft you can accept or reject, and to ask why when you reject it.",
+     "text": "Pick one thing the AI does in your app, or could do. Ask Kiro to make it a draft with a source for each line. You accept it, or reject it and say why.",
      "links": [
       {
        "label": "Dental Crew on GitHub",
@@ -1635,7 +1774,8 @@
     {
      "id": "trust-one-app",
      "kind": "judgement",
-     "say": "When Kiro Crew blocks an app from outside, trust that one app and not all of them."
+     "say": "When Kiro Crew blocks an app from outside, trust that one app and not all of them.",
+     "take": "Trust one app, not all of them."
     },
     {
      "id": "what-4000-credits-bought",
