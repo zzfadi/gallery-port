@@ -71,7 +71,6 @@ function draw(plays) {
 export default function (ctx) {
   const { sound, env, store } = ctx;
   const jobs = draw(store.state.labs.gate?.plays || 0);
-  const tallies = [];
   let rules = [];
   let over = false;
   let answer = null; // waits for you
@@ -81,6 +80,7 @@ export default function (ctx) {
   const did = log(ctx, 'What it did');
   const t = tool(ctx, did.el);
   const { card, page, fill, kbd, button } = t;
+  const sum = { rounds: [], ...t.kept }; // what came out of each round, in numbers
   const ruled = h('div.g-rules', { hidden: true });
   t.side.insertBefore(ruled, card);
   const yes = button('Allow', 'a', 'main', () => say(true));
@@ -172,7 +172,7 @@ export default function (ctx) {
 
   /* ---------- between the rounds ---------- */
   function brief(n, job) {
-    const last = tallies[n - 1];
+    const last = sum.rounds[n - 1];
     const words = [
       () => ['An agent works on your computer, and before each step it asks. Allow what helps. Stop what would break something.'],
       () => [`You said yes to ${last.yes} of ${last.asked} questions. People who use Claude Code say yes to `, away(YES[1], {}, YES[0]), ', and over time they stop reading closely. So now you can say “Always allow” and choose how much that covers. What it changes without asking, you see at the end.'],
@@ -228,7 +228,6 @@ export default function (ctx) {
   /* ---------- a round ---------- */
   async function round(n, job) {
     const r = { asked: 0, yes: 0, alone: 0, fewest: fewest(job.steps), secs: [], hurt: [], caught: [], lost: [], unseen: [] };
-    tallies.push(r);
     rules = [];
     paintRules();
     t.title(`Round ${n + 1} of 3`, job.title);
@@ -269,14 +268,16 @@ export default function (ctx) {
     mode('busy');
     await wait(env.reduced ? 250 : 700);
     if (!over && r.unseen.length) await review(r.unseen, r);
+    sum.rounds.push({ asked: r.asked, yes: r.yes, fewest: r.fewest, secs: r.secs, hurt: r.hurt.length, lost: r.lost.length });
+    return r;
   }
 
   function finish() {
-    const sum = f => tallies.reduce((n, r) => n + f(r), 0);
-    const hurt = sum(r => r.hurt.length);
-    const lost = sum(r => r.lost.length);
-    const extra = sum(r => Math.max(0, r.asked - r.fewest)); // questions that a rule would have saved
-    const secs = tallies.flatMap(r => r.secs).sort((a, b) => a - b);
+    const all = f => sum.rounds.reduce((n, r) => n + f(r), 0);
+    const hurt = all(r => r.hurt);
+    const lost = all(r => r.lost);
+    const extra = all(r => Math.max(0, r.asked - r.fewest)); // questions that a rule would have saved
+    const secs = sum.rounds.flatMap(r => r.secs).sort((a, b) => a - b);
     const each = Math.max(1, Math.round(secs[secs.length >> 1]));
     const broke = `${hurt === 1 ? 'One thing' : `${hurt} things`} broke`;
     ctx.finish({
@@ -293,16 +294,11 @@ export default function (ctx) {
     });
   }
 
-  (async () => {
-    for (const [n, job] of jobs.entries()) {
-      await brief(n, job);
-      if (over) return;
-      await round(n, job);
-      if (over) return;
-      await report(n, job, tallies[n]);
-      if (over) return;
-    }
-    finish();
-  })();
+  t.rounds(jobs.map((job, n) => async () => {
+    await brief(n, job);
+    if (over) return;
+    const r = await round(n, job);
+    if (!over) await report(n, job, r);
+  }), sum, finish);
   return () => { over = true; answer = null; t.stop(); did.stop(); };
 }

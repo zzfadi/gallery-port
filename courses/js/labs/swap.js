@@ -28,8 +28,9 @@ export default function (ctx) {
   const t = tool(ctx, lines.el, { opens: 'The parts' });
   const { ask, choose, page } = t;
   let over = false;
-  let runs = 0; // the runs you paid for
-  let slips = 0; // the ones that didn’t help, parts that cost too much, and what still went wrong in round 3
+  // runs: the ones you paid for. slips: those that didn’t help, parts that cost too much, and what still went wrong in round 3.
+  // big: how many of the six the large model would have fixed
+  const sum = { runs: 0, slips: 0, big: 0, ...t.kept };
 
   /** From the third game on: one of each part, then three that differ, then an easy job and a hard one. */
   function mixed() {
@@ -42,7 +43,7 @@ export default function (ctx) {
   const row = l => (Array.isArray(l) ? h('li.s-did', h('code', l[0]), h('span', l[1])) : l.you ? h('li.t-you', h('p', l.you)) : h('li.s-says', l));
   /** The lines come one after the other, as they do in a real one. */
   async function happen(list, end, good) {
-    for (const l of [...list.map(row), h('li.s-end', { 'data-state': good ? 'good' : 'harm' }, end)]) {
+    for (const l of [...list.map(row), h('li.t-end', { 'data-state': good ? 'good' : 'harm' }, end)]) {
       await wait(env.reduced ? 0 : 240);
       if (over) return;
       lines.add(l);
@@ -57,6 +58,7 @@ export default function (ctx) {
     const tried = new Set();
     const has = { ...c.has, words: c.job };
     const parts = Object.keys(PARTS).filter(p => p !== 'words' || words);
+    const swaps = Object.fromEntries(parts.map(p => [p, p === 'model' ? c.swaps[p] : shuffle(c.swaps[p])]));
     lines.clear(h('li.t-you', h('p', c.job)));
     t.fill();
     t.card.dataset.mode = 'busy';
@@ -68,22 +70,21 @@ export default function (ctx) {
       ], parts.map(p => [h('span.s-part', h('small', PARTS[p]), h(p === 'words' ? 'b.one' : 'b', name(p, has[p])), p === 'model' && price(has[p])), p]));
       if (over) return 0;
       const to = await choose('swap', [h('p.t-cap', h('s', name(part, has[part]))), h('h3', part === 'words' ? 'Say it like this:' : `${PARTS[part]}: what goes in instead?`)],
-        c.swaps[part].map(o => [h('span.s-part.opt', h('b', name(part, o[0])), tried.has(o) ? h('small', 'Tried') : part === 'model' && price(o[0])), o, tried.has(o)]), true);
+        swaps[part].map(o => [h('span.s-part.opt', h('b', name(part, o[0])), tried.has(o) ? h('small', 'Tried') : part === 'model' && price(o[0])), o, tried.has(o)]), true);
       if (over) return 0;
       if (!to) continue;
       const [value, did, end, good] = to;
       tried.add(to);
-      runs++;
+      sum.runs++;
       n++;
       t.fill();
       t.card.dataset.mode = 'busy';
       t.go.replaceChildren();
-      lines.add(h('li.s-run', `Run ${n}, with “${name(part, value)}”`));
+      lines.add(h('li.t-run', `Run ${n}, with “${name(part, value)}”`));
       await happen(did, end, good);
       if (over) return 0;
       const late = !good && tried.size >= TRIES;
-      if (!good) slips++;
-      if (good === 'dear') slips++;
+      if (!good || good === 'dear') sum.slips++;
       if (!good && !late) { sound.wrong(); continue; }
       sound[good ? 'right' : 'wrong']();
       const dear = good === 'dear' && c.swaps[part].find(o => o[3] === 'good');
@@ -100,7 +101,7 @@ export default function (ctx) {
   async function round(n, cases) {
     await page('Start', [h('p.t-cap', RANK[n]), h('h2', n ? 'It looks like the model' : 'What is wrong with it?'),
       h('p', n
-        ? 'Three more, and each time you will think: this model is too dumb. Once that is even true. From now on your own words are a part that you can change.'
+        ? 'Three more, and each time you will think: this model is too dumb. Sometimes that is even true. From now on your own words are a part that you can change.'
         : 'Three agents failed at their job, each one because of a single part. Read what happened, change that part, and let it run again. Each run costs you time and credits.'),
       h('div.t-job', h('p.t-cap', 'The parts'), t.know(KNOW.slice(0, 3 + n)))]);
     const took = [];
@@ -112,6 +113,7 @@ export default function (ctx) {
     }
     if (over) return;
     const once = took.filter(x => x === 1).length;
+    sum.big += cases.filter(c => c.swaps.model.some(([id, , , good]) => id === 'large' && good)).length;
     await page('Next round', [h('p.t-cap', RANK[n]), h('h2', once === 3 ? 'All three at the first try' : once ? `${once} of 3 at the first try` : 'That took a few runs'),
       h('p.t-learned', LEARNED[n]),
       h('ul.t-sum', cases.map((c, i) => h('li', { 'data-state': took[i] === 1 ? 'good' : took[i] ? 'lost' : 'harm' }, `${c.name}: it was ${BLAME[c.part]}`,
@@ -144,7 +146,7 @@ export default function (ctx) {
         return [h('p.t-cap', `${RANK[2]}, job ${i + 1} of 2`), h('h2.s-job', job.job), set];
       });
       if (over) return;
-      runs++;
+      sum.runs++;
       const enough = Object.keys(MODELS).find(id => !job.models[id]);
       const wrong = [
         job.models[model] && [`${MODELS[model].name.split(',')[0]} model`, job.models[model]],
@@ -152,9 +154,9 @@ export default function (ctx) {
         ...job.tools.filter(x => x[1] !== tools.has(x)).map(x => [x[1] ? `Without “${x[0]}”` : x[0], x[2]]),
         !job.models[model] && model !== enough && [`${MODELS[model].name.split(',')[0]} model`, `The ${enough} one does this job just as well, for ${MODELS[enough].cost} instead of ${plural(MODELS[model].cost, 'credit')} a run.`],
       ].filter(Boolean);
-      if (wrong.length) slips++;
+      if (wrong.length) sum.slips++;
       const last = n === 1 || !wrong.length;
-      if (last) slips += wrong.length;
+      if (last) sum.slips += wrong.length;
       sound[wrong.length ? 'wrong' : 'right']();
       await page(last ? (i ? 'Finish' : 'Next job') : 'Change it', [
         h('p.t-cap', `${RANK[2]}, week ${n + 1}`),
@@ -176,8 +178,7 @@ export default function (ctx) {
   }
 
   function finish() {
-    const cases = [...game.one, ...game.two];
-    const big = cases.filter(c => c.swaps.model.some(([id, , , good]) => id === 'large' && good)).length;
+    const { runs, slips, big } = sum;
     ctx.finish({
       stars: slips < 3 ? 3 : slips < 8 ? 2 : 1,
       title: slips ? `${plural(runs, 'run')} for eight agents` : 'Eight agents, eight runs',
@@ -189,12 +190,6 @@ export default function (ctx) {
     });
   }
 
-  (async () => {
-    for (const step of [() => round(0, game.one), () => round(1, game.two), three]) {
-      await step();
-      if (over) return;
-    }
-    finish();
-  })();
+  t.rounds([() => round(0, game.one), () => round(1, game.two), three], sum, finish);
   return () => { over = true; t.stop(); lines.stop(); };
 }

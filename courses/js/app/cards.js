@@ -284,9 +284,12 @@ function lab(card, app) {
   const el = shellCard(card, 'lab');
   el.dataset.lab = card.lab;
   const best = h('p.lab-best');
+  const go = h('span');
   const show = () => {
     const r = app.store.state.labs[card.lab];
-    best.replaceChildren(...(r ? [stars(r.best), h('span', r.note || 'Played')] : []));
+    const half = app.store.state.begun[card.lab];
+    best.replaceChildren(...(r ? [stars(r.best)] : []), ...(half ? [h('span', roundsDone(half))] : r ? [h('span', r.note || 'Played')] : []));
+    go.textContent = half ? 'Go on' : 'Play';
   };
   show();
   add(el,
@@ -296,7 +299,7 @@ function lab(card, app) {
       h('h3', meta.title),
       h('p', meta.line),
       best,
-      h('button.big', { type: 'button', onclick: () => app.playLab(card.lab, { from: view }) }, svg(icon.play), 'Play')));
+      h('button.big', { type: 'button', onclick: () => app.playLab(card.lab, { from: view }) }, svg(icon.play), go)));
   let timer = 0;
   const view = {
     el,
@@ -312,10 +315,14 @@ function lab(card, app) {
       app.playLab(card.lab, { from: view });
       return true;
     },
+    paint: show,
     finished() { show(); app.feed.complete(view); app.feed.nudge(); },
   };
   return view;
 }
+
+/** A lab that somebody left in the middle. */
+export const roundsDone = ({ done, of }) => `${done} of ${of} rounds done`;
 
 export const stars = n => h('span.stars', { role: 'img', 'aria-label': `${n} of 3 stars` },
   [1, 2, 3].map(i => svg(`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.7l2.5 5.3 5.8.7-4.3 4 1.2 5.8L10 14.6l-5.2 2.9L6 11.7l-4.3-4 5.8-.7z" fill="${i <= n ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`)));

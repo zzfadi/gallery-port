@@ -87,8 +87,8 @@ const receipts = {
   job: 'Type the 12 receipts from my trip into a table.',
   has: { model: 'small', harness: GOES, tools: 'Files: read and change' },
   log: [
-    ['open receipt-01.jpg', 'Picture left out'],
-    ['open receipt-02.jpg', 'Picture left out'],
+    ['open receipt-01.jpg', 'Picture left out, this model reads text'],
+    ['open receipt-02.jpg', 'Picture left out, this model reads text'],
     ['write trip.csv', '12 rows saved'],
     'Done! 12 receipts, $418.60 in all.',
   ],
@@ -107,7 +107,7 @@ const receipts = {
       ['Files and calculator', [['add 12 amounts', '$418.60'], 'Done, and added up exactly.'], 'The sum is right now. The 12 amounts are not.'],
     ],
   },
-  why: '“Picture left out”: the small model reads only text. It never saw a receipt, so it made them up.',
+  why: '“Picture left out”: this small model reads only text. It never saw a receipt, so it made them up.',
 };
 
 const inbox = {
@@ -323,7 +323,7 @@ const invoice = {
       ['The date on our invoice page is wrong. It has to be the day of the invoice.', ['Fixed! It’s the day of the invoice now.'], 'Maybe it is. The page is blank.'],
     ],
   },
-  why: 'It had a browser, and could have looked. But nothing in the program around it makes it look before it says “fixed”.',
+  why: 'It had a browser, and could have looked. But nothing in the program around it makes it look before it says “fixed”. Telling it to look works too, as long as you say it every time.',
 };
 
 const count = {
@@ -348,7 +348,7 @@ const count = {
       [WAITS, ['187 people said yes. Shall I count again?'], 'You say yes, and it counts 205.'],
     ],
     tools: [
-      ['Files and terminal', [['grep -c yes answers.txt', '201'], '201 people said yes.'], 'That’s right. This time a program counted.', 'good'],
+      ['Files and terminal', [['grep -ciw yes answers.txt', '201'], '201 people said yes.'], 'That’s right. This time a program counted.', 'good'],
       ['Files and browser', [['search “count answers”', '12 articles'], '187 people said yes.'], 'It’s 201. Now it has read about counting.'],
     ],
     words: [
@@ -377,7 +377,7 @@ const flight = {
       ['large', [['book flight 1', 'Booked'], 'Booked. It takes 31 hours, but you asked for the cheapest.'], 'It noticed. It still did what you said.'],
     ],
     harness: [
-      ['Asks before it books', [['book flight 1, 31 hours?', 'You say no'], ['book flight 2, 29 hours?', 'You say no']], 'You can stop it now. It still doesn’t know what you want.'],
+      ['Asks before it books', [['book flight 1, 31 hours?', 'You say no'], ['book flight 2, 29 hours?', 'You say no']], 'Good to have when it pays. It still doesn’t know what you want.'],
       [CHECKS, [['check: is it the cheapest?', 'Yes']], 'It checked what you asked for. 31 hours.'],
     ],
     tools: [

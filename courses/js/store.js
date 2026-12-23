@@ -27,6 +27,7 @@ const fresh = () => ({
   liked: {},
   saved: {},
   labs: {},          // labId -> { plays, best, note, last }
+  begun: {},         // labId -> { done, of, sum }: a lab left in the middle, how many rounds are done, and what they add up to
   stickers: {},      // topicId -> time it was finished
   gold: {},          // topicId -> time all its ideas had stuck
   missions: {},      // cardId -> time
@@ -119,6 +120,13 @@ export function createStore() {
         note: result.note || old.note || '',
         last: Date.now(),
       };
+      delete state.begun[id];
+      touch('labs');
+    },
+    /** A round of a lab is done, and there are more. Null forgets it. */
+    begun(id, half) {
+      if (half) state.begun[id] = structuredClone(half);
+      else delete state.begun[id];
       touch('labs');
     },
 

@@ -4,7 +4,7 @@ import { h, add } from '../util.js';
 
 /** Put the frame into ctx.root, around `view`, the thing to look at. `opens` names the button for what you should know. */
 export function tool(ctx, view, { opens = 'What you know' } = {}) {
-  const { root, sound, env } = ctx;
+  const { root, sound, env, store, id } = ctx;
   const keys = !env.touch && !env.phone; // show which key does it
   root.classList.add('tool');
 
@@ -77,12 +77,29 @@ export function tool(ctx, view, { opens = 'What you know' } = {}) {
     return new Promise(done => {
       const leave = value => { sheet.hidden = true; sound.tick(); done(value); };
       const next = button(label, 'enter', 'main', () => leave());
-      const foot = h('div.t-foot', next);
+      const foot = h('div.t-foot', next, back && button('From round 1', '', '', () => { store.begun(id, null); ctx.again(); }));
+      back = false;
       sheet.replaceChildren(h('div.t-page', typeof content === 'function' ? content(leave, next, foot) : content, foot));
       sheet.hidden = false;
       sheet.scrollTop = 0;
       next.focus({ preventScroll: true });
     });
+  }
+
+  /**
+   * The rounds, one after the other, and then `end`. What the finished ones add up to, `sum`, is plain data and is kept: whoever
+   * leaves in the middle goes on with the next round. A lab begins with { …zeros, ...t.kept } and changes that.
+   */
+  const half = store.state.begun[id];
+  let back = !!half;
+  let gone = false;
+  async function rounds(list, sum, end) {
+    for (let n = half?.done || 0; n < list.length; n++) {
+      await list[n]();
+      if (gone) return;
+      if (n + 1 < list.length) store.begun(id, { done: n + 1, of: list.length, sum });
+    }
+    end();
   }
 
   /** Every button says which key presses it. */
@@ -96,8 +113,9 @@ export function tool(ctx, view, { opens = 'What you know' } = {}) {
   return {
     title: (small, big) => title.replaceChildren(h('small', small), h('b', big)),
     facts: list => facts.replaceChildren(h('p.t-cap', opens), know(list)),
-    know, kbd, button, fill, ask, choose, page, open, side, card, body, go, sheet,
-    stop() { sized.disconnect(); filled.disconnect(); },
+    know, kbd, button, fill, ask, choose, page, rounds, open, side, card, body, go, sheet,
+    kept: half?.sum,
+    stop() { gone = true; sized.disconnect(); filled.disconnect(); },
   };
 }
 

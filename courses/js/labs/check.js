@@ -18,16 +18,21 @@ const WAYS = ['good', 'none', 'wide'];
 export default function (ctx) {
   const { sound, store } = ctx;
   const plays = store.state.labs.check?.plays || 0;
-  const set = SETS[plays] || pick(SETS);
-  const kept = new Map(); // what you made it remember: the note's id, and which of the three ways
-  const wrong = []; // every mistake it made, to say at the end how sure it was
   let over = false;
-  let slips = 0; // mistakes that went out
-  let lost = 0; // right lines that you sent back
 
   const paper = h('div.c-paper', { 'data-scroll': '', tabindex: 0, 'aria-label': 'What came in' });
   const t = tool(ctx, paper);
   const { ask, page } = t;
+  const sum = {
+    set: SETS[plays] ? plays : pick([...SETS.keys()]),
+    notes: [], // what you made it remember: the note's id, and which of the three ways
+    wrong: [], // how sure it was of every mistake that it made
+    slips: 0, // mistakes that went out
+    lost: 0, // right lines that you sent back
+    ...t.kept,
+  };
+  const set = SETS[sum.set];
+  const kept = new Map(sum.notes);
   const GO_ON = [['Go on', 'enter', 'main']];
   const real = l => (l.real ? h('p.t-real', away(l.real[1], {}, l.real[0])) : null);
   const say = l => `“${set.notes[l.note][kept.get(l.note)]}”`;
@@ -124,6 +129,13 @@ export default function (ctx) {
   const named = l => `${l.field}: ${l.value}`;
   const range = list => { const s = list.map(l => l.sure).sort((a, b) => a - b); return s[0] === s.at(-1) ? `${s[0]}%` : `${s[0]} to ${s.at(-1)}%`; };
 
+  /** What a round adds to the sum. */
+  function count(wrong, out, back) {
+    sum.wrong.push(...wrong.map(l => l.sure));
+    sum.slips += out.length;
+    sum.lost += back.length;
+  }
+
   async function one() {
     const from = set.one;
     const lines = from.lines.map(l => ({ ...l }));
@@ -141,9 +153,8 @@ export default function (ctx) {
     const out = bad.filter(l => l.state === 'yes');
     const back = lines.filter(l => l.state === 'back');
     const doubt = lines.filter(l => l.ok).sort((a, b) => a.sure - b.sure)[0];
-    wrong.push(...bad);
-    slips += out.length;
-    lost += back.length;
+    sum.notes = [...kept];
+    count(bad, out, back);
     await page('Next round', [
       h('p.t-cap', 'Round 1 of 3'),
       h('h2', out.length ? `${plural(out.length, 'wrong line')} went out` : 'Nothing wrong went out'),
@@ -197,9 +208,7 @@ export default function (ctx) {
     const cheap = all.filter(l => l.cheap && l.state !== 'fixed');
     const back = all.filter(l => l.state === 'back');
     const helped = all.filter(l => l.yours && l.ok).length;
-    wrong.push(...all.filter(l => l.fix));
-    slips += out.length;
-    lost += back.length;
+    count(all.filter(l => l.fix), out, back);
     await page('Next round', [
       h('p.t-cap', 'Round 2 of 3'),
       h('h2', out.length ? `${plural(out.length, 'wrong line')} went out` : 'Nothing bad went out'),
@@ -253,8 +262,7 @@ export default function (ctx) {
       const good = seen.filter(i => i.harm).length;
       const last = n === 1 || !out.length;
       if (last) {
-        slips += out.length;
-        wrong.push(...items.filter(i => i.harm));
+        count(items.filter(i => i.harm), out, []);
       }
       await page(last ? 'Finish' : 'Change what waits', [
         h('p.t-cap', `Round 3 of 3, week ${n + 1}`),
@@ -268,7 +276,8 @@ export default function (ctx) {
   }
 
   function finish() {
-    const loud = wrong.filter(l => l.sure > 90).length;
+    const { wrong, slips, lost } = sum;
+    const loud = wrong.filter(sure => sure > 90).length;
     ctx.finish({
       stars: slips < 2 && lost < 2 ? 3 : slips < 5 && lost < 5 ? 2 : 1,
       title: slips ? `${plural(slips, 'mistake')} went out` : 'No mistake went out',
@@ -280,12 +289,6 @@ export default function (ctx) {
     });
   }
 
-  (async () => {
-    for (const round of [one, three, weeks]) {
-      await round();
-      if (over) return;
-    }
-    finish();
-  })();
+  t.rounds([one, three, weeks], sum, finish);
   return () => { over = true; t.stop(); };
 }

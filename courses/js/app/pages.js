@@ -4,7 +4,7 @@ import { h, svg, away, plural, mmss } from '../util.js';
 import { icon } from '../icons.js';
 import { sticker, waferMark } from '../art.js';
 import { LABS, labList } from '../labs/index.js';
-import { stars } from './cards.js';
+import { roundsDone, stars } from './cards.js';
 import { home, appIcon, draftNote } from './home.js';
 import { studio } from './studio.js';
 import { appFrame } from '../labs/sandbox.js';
@@ -54,10 +54,11 @@ function labs(app) {
       h('div.labs', all.filter(l => l.topic.course === course).map(({ id, topic }) => {
         const meta = LABS[id];
         const r = store.state.labs[id];
+        const half = store.state.begun[id];
         return h('button.lab-tile', { type: 'button', 'data-lab': id, 'data-color': topic.color, onclick: () => app.playLab(id) },
           h('span.lab-art', { html: meta.art, 'aria-hidden': 'true' }),
           h('span.lab-tile-t', h('b', meta.title), h('small', meta.short)),
-          r ? stars(r.best) : h('small.lab-new', 'Not played yet'));
+          half ? h('small.lab-new', roundsDone(half)) : r ? stars(r.best) : h('small.lab-new', 'Not played yet'));
       }))]));
 }
 

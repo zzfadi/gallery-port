@@ -384,12 +384,13 @@ export function createApp({ root, content, store, sound, env, view }) {
       const x = h('button.round.lab-x', { type: 'button', 'aria-label': 'Leave the lab', onclick: () => session.close() }, svg(icon.close));
       labHost.replaceChildren(stage, x);
       const ctx = {
-        root: stage, app, sound, store, env, view,
+        id, root: stage, app, sound, store, env, view,
         get w() { return view.W; },
         get h() { return view.H; },
         local: e => view.toLocal(e.clientX, e.clientY),
         finish: result => finish(result),
         leave: () => session.close(),
+        again: () => { stop?.(); run(); },
       };
       stop = mod.default(ctx) || (() => {});
       session.key = ctx.key;
