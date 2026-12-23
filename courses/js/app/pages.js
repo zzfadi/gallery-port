@@ -163,7 +163,7 @@ function app_(app, a) {
   const about = () => app.sheet(a.name,
     h('p', a.by === 'practice' ? 'Built in practice mode, from a ready-made part with your words in it.' : 'Claude wrote this app from your description.'),
     h('p', 'It runs in a sealed box on this phone. It cannot see the rest of the page or go online. What it remembers stays in this browser.'),
-    h('div.row', h('button.big', { type: 'button', onclick: () => { app.closeSheet(); app.playLab('build', { from: null }); } }, 'Build another'),
+    h('div.row', h('button.big', { type: 'button', onclick: () => { app.closeSheet(); app.playLab('build', { straight: true }); } }, 'Build another'),
       h('button.ghost.danger', { type: 'button', onclick: () => { app.store.removeApp(a.id); app.closeSheet(); app.show('home'); } }, svg(icon.trash), 'Delete')));
   page.arg = a;
   page.dispose = frame.dispose;

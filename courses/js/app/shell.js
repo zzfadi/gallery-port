@@ -356,7 +356,8 @@ export function createApp({ root, content, store, sound, env, view }) {
   }
 
   /* ---------- labs ---------- */
-  app.playLab = async (id, { from } = {}) => {
+  /** `from` is the card it was opened on. `straight` leads past the rounds before, if the lab has something to do without them. */
+  app.playLab = async (id, { from, straight } = {}) => {
     const meta = LABS[id];
     if (app.lab || !meta) return;
     if (!['feed', 'labs', 'home'].includes(now)) app.show('labs');
@@ -384,7 +385,7 @@ export function createApp({ root, content, store, sound, env, view }) {
       const x = h('button.round.lab-x', { type: 'button', 'aria-label': 'Leave the lab', onclick: () => session.close() }, svg(icon.close));
       labHost.replaceChildren(stage, x);
       const ctx = {
-        id, root: stage, app, sound, store, env, view,
+        id, root: stage, app, sound, store, env, view, straight,
         get w() { return view.W; },
         get h() { return view.H; },
         local: e => view.toLocal(e.clientX, e.clientY),

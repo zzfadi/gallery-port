@@ -12,19 +12,19 @@ const page = (s, css, body, script) => `<!DOCTYPE html>
 <head>
 <title>${esc(s.name)}</title>
 <style>
-:root { --c: ${s.color}; --k: ${inkOn(s.color)}; --soft: color-mix(in srgb, var(--k) 15%, transparent); }
+:root { --c: ${s.color}; --k: ${inkOn(s.color)}; --ink: #1B1D24; --soft: rgba(27, 29, 36, .08); }
 * { box-sizing: border-box; margin: 0; }
-html { font-size: ${Math.round(17 * s.scale)}px; }
+html { font-size: ${Math.round(16 * s.scale)}px; }
 body {
-  min-height: 100vh; padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-wrap: anywhere;
-  background: var(--c); color: var(--k); font: 500 1rem/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  min-height: 100vh; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--c) 9%, #FAF9F6); color: var(--ink); font: 450 1rem/1.4 system-ui, sans-serif;
 }
 button, input { font: inherit; color: inherit; border: 0; }
-button { min-height: 52px; padding: 0 20px; border-radius: 17px; background: var(--k); color: var(--c); font-weight: 750; cursor: pointer; transition: transform .1s; }
-button:active { transform: scale(.96); }
-button.soft { background: var(--soft); color: var(--k); }
-input { width: 100%; min-height: 52px; padding: 0 17px; border-radius: 17px; background: #fff; color: #14161F; font-size: max(16px, 1rem); }
-form, .row { display: flex; gap: 10px; align-items: center; }
+button { min-height: 46px; padding: 0 16px; border-radius: 12px; background: var(--c); color: var(--k); font-weight: 600; cursor: pointer; }
+button:active { opacity: .75; }
+button.soft { background: var(--soft); color: var(--ink); }
+input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgba(27, 29, 36, .16); font-size: max(16px, 1rem); }
+form, .row { display: flex; gap: 8px; align-items: center; }
 form button, .row button { flex: none; }
 ul { list-style: none; padding: 0; }
 ${css.trim()}
@@ -64,16 +64,13 @@ const KINDS = {
     }),
     broke: 'Tapping Add with an empty box put a blank option in the list. Now an empty box is ignored.',
     html: (s, bug) => page(s, `
-main { flex: 1; min-height: 170px; display: grid; place-content: center; text-align: center; border-radius: 30px; background: #fff; color: #14161F; padding: 18px; }
-main b { font-size: 2.5rem; line-height: 1.04; letter-spacing: -.03em; }
-main.won { animation: won .5s cubic-bezier(.3, 1.8, .5, 1); }
-@keyframes won { 0% { transform: scale(.9) rotate(-3deg); } 60% { transform: scale(1.04) rotate(2deg); } }
-#go { min-height: 66px; font-size: 1.3rem; }
-ul { display: flex; flex-wrap: wrap; gap: 8px; }
-li { display: flex; align-items: center; padding-left: 15px; border-radius: 99px; background: var(--soft); min-height: 44px; font-weight: 650; }
-li button { min-height: 44px; min-width: 42px; padding: 0; background: none; color: inherit; font-size: 1.2rem; }`,
+main { flex: 1; min-height: 104px; display: grid; place-content: center; text-align: center; border-radius: 16px; background: #fff; padding: 14px; }
+main b { font-size: 1.65rem; line-height: 1.15; font-weight: 650; letter-spacing: -.015em; }
+ul { display: flex; flex-wrap: wrap; gap: 6px; }
+li { display: flex; align-items: center; padding-left: 13px; border-radius: 99px; background: var(--soft); min-height: 38px; }
+li button { min-height: 38px; min-width: 38px; padding: 0; background: none; color: inherit; font-size: 1.1rem; }`,
     `
-<main id="box" aria-live="polite"><b id="win">?</b></main>
+<main aria-live="polite"><b id="win">?</b></main>
 <button id="go">Pick one</button>
 <form id="add"><input id="new" aria-label="Add an option" placeholder="Add an option" autocomplete="off"><button class="soft">Add</button></form>
 <p id="count"></p>
@@ -119,7 +116,6 @@ $('go').onclick = () => {
     rolling = false;
     last = winner;
     $('win').textContent = 'It is ' + winner;
-    $('box').classList.remove('won'); void $('box').offsetWidth; $('box').classList.add('won');
     keep();
   })();
 };`),
@@ -149,15 +145,11 @@ $('go').onclick = () => {
     }),
     broke: 'Undo could go below zero, and nobody drinks minus one. Now it stops at zero.',
     html: (s, bug) => page(s, `
-body { justify-content: flex-end; }
-#fill { position: fixed; inset: auto 0 0; z-index: -1; height: 0; background: var(--soft); border-radius: 50% 50% 0 0 / 26px 26px 0 0; transition: height .7s cubic-bezier(.3, 1.4, .5, 1); }
-main { flex: 1; display: grid; place-content: center; text-align: center; }
-#n { font-size: 8.4rem; line-height: .95; letter-spacing: -.06em; font-weight: 800; display: block; }
-#of { font-size: 1.35rem; font-weight: 650; }
-#say { min-height: 1.4em; text-align: center; font-weight: 650; }
-#plus { min-height: 74px; font-size: 1.4rem; border-radius: 24px; }
-.pop { animation: pop .3s; }
-@keyframes pop { 40% { transform: scale(1.12); } }`,
+#fill { position: fixed; inset: auto 0 0; z-index: -1; height: 0; background: color-mix(in srgb, var(--c) 20%, transparent); transition: height .4s; }
+main { flex: 1; min-height: 120px; display: grid; place-content: center; text-align: center; }
+#n { display: block; font-size: 4.4rem; line-height: 1; letter-spacing: -.04em; font-weight: 650; }
+#say { min-height: 1.4em; text-align: center; }
+#plus { min-height: 54px; }`,
     `
 <div id="fill"></div>
 <main aria-live="polite"><p><b id="n">0</b> <span id="of"></span></p></main>
@@ -180,7 +172,6 @@ function change(by) {
   n = ${bug ? 'n + by' : 'Math.max(0, n + by)'};
   phone.save({ n, day: today });
   draw();
-  $('n').classList.remove('pop'); void $('n').offsetWidth; $('n').classList.add('pop');
 }
 $('plus').onclick = () => change(1);
 $('undo').onclick = () => change(-1);`),
@@ -201,18 +192,17 @@ $('undo').onclick = () => change(-1);`),
     }),
     broke: 'With zero people it divided by zero and showed “Infinity”. Now one person is the least.',
     html: (s, bug) => page(s, `
-label { font-weight: 700; display: grid; gap: 6px; }
-#total { font-size: 1.7rem; font-weight: 750; min-height: 64px; }
-.row { justify-content: space-between; font-weight: 700; }
-.row div { display: flex; align-items: center; gap: 12px; }
-.row button { width: 52px; padding: 0; font-size: 1.5rem; }
-#people { min-width: 1.6em; text-align: center; font-size: 1.5rem; }
-.tips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+label { display: grid; gap: 5px; }
+#total { font-size: 1.3rem; }
+.row { justify-content: space-between; }
+.row div { display: flex; align-items: center; gap: 10px; }
+.row button { width: 46px; padding: 0; font-size: 1.3rem; }
+#people { min-width: 1.6em; text-align: center; font-size: 1.2rem; }
+.tips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .tips button { padding: 0; }
-.tips button:not(.on) { background: var(--soft); color: var(--k); }
-main { margin-top: auto; padding: 22px 20px 34px; text-align: center; background: #fff; color: #14161F;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 95% 100%, 90% calc(100% - 14px), 85% 100%, 80% calc(100% - 14px), 75% 100%, 70% calc(100% - 14px), 65% 100%, 60% calc(100% - 14px), 55% 100%, 50% calc(100% - 14px), 45% 100%, 40% calc(100% - 14px), 35% 100%, 30% calc(100% - 14px), 25% 100%, 20% calc(100% - 14px), 15% 100%, 10% calc(100% - 14px), 5% 100%, 0 calc(100% - 14px)); }
-#each { display: block; font-size: 3.7rem; line-height: 1.05; letter-spacing: -.04em; font-weight: 800; }`,
+.tips button:not(.on) { background: var(--soft); color: var(--ink); }
+main { margin-top: auto; padding: 14px; text-align: center; border-radius: 16px; background: #fff; }
+#each { display: block; font-size: 2.4rem; line-height: 1.15; letter-spacing: -.03em; font-weight: 650; }`,
     `
 <label>Total <input id="total" aria-label="Total" inputmode="decimal" placeholder="0.00" autocomplete="off"></label>
 <div class="row">People <div><button id="less" aria-label="Fewer people">−</button><b id="people"></b><button id="more" aria-label="More people">+</button></div></div>
@@ -251,7 +241,7 @@ draw();`),
     spec: (w, found, n) => ({ name: /focus|work|study/.test(w) ? 'Focus' : 'Timer', icon: '⏳', color: '#FF5D3A', minutes: n && n < 181 ? n : 25 }),
     plan: s => ({
       in: ['How many minutes'], parts: ['A ring that runs down', 'Start, pause and reset', 'Three quick times'], out: ['A signal when time is up'],
-      forgot: { question: 'What happens when it reaches zero?', options: ['It rings and flashes', 'It starts a 5 minute break'] },
+      forgot: { question: 'What happens when it reaches zero?', options: ['It rings and lights up', 'It starts a 5 minute break'] },
       checks: [
         { name: 'It counts down', steps: [{ tap: 'Start' }, { wait: 1300 }, { hide: `${s.minutes}:00` }] },
         { name: 'A new time starts from the top', steps: [{ tap: 'Start' }, { wait: 1200 }, { tap: '15 min' }, { wait: 500 }, { see: '15:00' }] },
@@ -261,17 +251,16 @@ draw();`),
     }),
     broke: 'Choosing a new time left the old clock running underneath. Now the old one stops first.',
     html: (s, bug) => page(s, `
-main { flex: 1; display: grid; place-items: center; min-height: 230px; }
-main svg { grid-area: 1 / 1; width: min(76vw, 46vh, 330px); min-width: 210px; transform: rotate(-90deg); }
-circle { fill: none; stroke: var(--soft); stroke-width: 16; }
-#ring { stroke: var(--k); stroke-linecap: round; stroke-dasharray: 578; transition: stroke-dashoffset .3s linear; }
-#t { grid-area: 1 / 1; font-size: 3.7rem; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+main { flex: 1; display: grid; place-items: center; min-height: 150px; }
+main svg { grid-area: 1 / 1; width: min(70vw, 42vh, 260px); min-width: 150px; transform: rotate(-90deg); }
+circle { fill: none; stroke: var(--soft); stroke-width: 10; }
+#ring { stroke: var(--c); stroke-linecap: round; stroke-dasharray: 578; transition: stroke-dashoffset .3s linear; }
+#t { grid-area: 1 / 1; font-size: 2.3rem; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .tips button { padding: 0; }
-.row > button { flex: 1; min-height: 62px; }
-#say { text-align: center; min-height: 1.4em; font-weight: 650; }
-.done { animation: flash .5s 8 alternate; }
-@keyframes flash { to { background: var(--k); color: var(--c); } }`,
+.row > button { flex: 1; }
+#say { text-align: center; min-height: 1.4em; }
+.done { background: var(--c); color: var(--k); }`,
     `
 <main><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle id="ring" cx="100" cy="100" r="92"/></svg><b id="t" role="timer"></b></main>
 <p id="say" aria-live="polite"></p>
@@ -362,14 +351,14 @@ draw();`),
     }),
     broke: 'After the last card there was nothing left to show, so it crashed. Now it has an ending.',
     html: (s, bug) => page(s, `
-#count { font-weight: 700; text-align: center; }
-#card { flex: 1; display: grid; min-height: 240px; padding: 0; background: none; perspective: 900px; color: #14161F; }
-#card > span { display: grid; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
+#count { text-align: center; }
+#card { flex: 1; display: grid; min-height: 150px; padding: 0; background: none; perspective: 900px; color: var(--ink); }
+#card > span { display: grid; transform-style: preserve-3d; transition: transform .35s; }
 #card.turned > span { transform: rotateY(180deg); }
-#card b { grid-area: 1 / 1; display: grid; place-content: center; padding: 20px; border-radius: 30px; background: #fff; font-size: 2.6rem; line-height: 1.08; letter-spacing: -.03em; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-#back { transform: rotateY(180deg); background: #14161F !important; color: #fff; }
-#card:not(.turned) #back { visibility: hidden; transition: visibility 0s .4s; }
-.row > button { flex: 1; min-height: 62px; }
+#card b { grid-area: 1 / 1; display: grid; place-content: center; padding: 16px; border-radius: 16px; background: #fff; font-size: 1.75rem; line-height: 1.15; font-weight: 650; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#back { transform: rotateY(180deg); background: var(--ink) !important; color: #fff; }
+#card:not(.turned) #back { visibility: hidden; transition: visibility 0s .3s; }
+.row > button { flex: 1; }
 .row button:disabled { opacity: .35; }`,
     `
 <p id="count" aria-live="polite"></p>
@@ -427,16 +416,15 @@ draw();`),
     }),
     broke: 'Adding a thing rebuilt the list and forgot your ticks. Now it keeps them.',
     html: (s, bug) => page(s, `
-#bar { height: 14px; border-radius: 99px; background: var(--soft); overflow: hidden; flex: none; }
-#bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--k); transition: width .4s cubic-bezier(.3, 1.4, .5, 1); }
-#count { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
-ul { display: grid; gap: 8px; }
-li button { width: 100%; min-height: 58px; padding: 8px 16px; display: flex; align-items: center; gap: 14px; text-align: left; background: #fff; color: #14161F; font-weight: 650; }
-li i { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #14161F; display: grid; place-items: center; font: 800 18px/1 system-ui; }
-[aria-checked=true] { opacity: .62; text-decoration: line-through; }
-[aria-checked=true] i { background: #14161F; color: #fff; }
-form { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 0; background: var(--c); }
-#fresh { min-height: 60px; }`,
+#bar { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; flex: none; }
+#bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--c); transition: width .3s; }
+#count { font-weight: 650; }
+ul { display: grid; gap: 6px; }
+li button { width: 100%; padding: 6px 13px; display: flex; align-items: center; gap: 11px; text-align: left; background: #fff; color: var(--ink); font-weight: 450; }
+li i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font: 700 13px/1 system-ui; }
+[aria-checked=true] { opacity: .6; text-decoration: line-through; }
+[aria-checked=true] i { background: var(--ink); color: #fff; }
+form { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 0; }`,
     `
 <p id="count" aria-live="polite"></p>
 <div id="bar"><i></i></div>
@@ -498,7 +486,20 @@ export function closest(words) {
   return best ? kind : 'list';
 }
 
+/** What people often ask for and version 1 can do without. */
+const LATER = [
+  [/\b(log ?in|accounts?|passwords?|sign ?up)\b/i, 'accounts'], [/\b(share|sharing|everybody|online|internet|website)\b/i, 'sharing it with others'],
+  [/\b(photos?|pictures?|images?)\b/i, 'photos'], [/\b(statistics?|charts?|history|reports?)\b/i, 'statistics'],
+  [/\b(reminders?|notifications?|notify)\b/i, 'reminders'], [/\bdark mode\b/i, 'dark mode'],
+];
 const NAMES = { pick: 'a picker', count: 'a counter', split: 'a bill splitter', timer: 'a timer', cards: 'flashcards', list: 'a checklist' };
+
+/** One of the six as it is, with the mistake in it or without. Round 2 of the lab gives them to people to try. */
+export function sample(words, bug) {
+  const kind = closest(words);
+  const s = { kind, scale: 1, answer: 0, ...KINDS[kind].spec(words, [], 0) };
+  return { name: s.name, html: KINDS[kind].html(s, bug), broke: KINDS[kind].broke };
+}
 
 /** The builder's four jobs, done without an AI. Same shape as the one in claude.js. */
 export function practice() {
@@ -511,7 +512,8 @@ export function practice() {
       const n = +(words.match(/\d+/) || [])[0] || 0;
       s = { kind, scale: 1, answer: 0, ...KINDS[kind].spec(words.toLowerCase(), listIn(words), n) };
       await wait(700);
-      return { name: s.name, icon: s.icon, color: s.color, note: `Practice mode has six ready-made builds. Yours is closest to ${NAMES[kind]}.`, ...KINDS[kind].plan(s) };
+      const later = LATER.filter(([asked]) => asked.test(words)).map(x => x[1]);
+      return { name: s.name, icon: s.icon, color: s.color, later, note: `Practice mode has six ready-made builds. Yours is closest to ${NAMES[kind]}.`, ...KINDS[kind].plan(s) };
     },
     async write(plan, answer, { onText } = {}) {
       s.answer = Math.max(0, plan.forgot.options.indexOf(answer));

@@ -94,7 +94,7 @@ export function home(app, arg) {
       rowsOf(content).map(r => row(r.title, r.icons.map(i => courseIcon(app, i)))),
       row('Made by you', [
         ...state.apps.map(a => appIcon(a, app, a.id === arg?.fresh)),
-        h('button.icon-b.ghosted', { type: 'button', onclick: () => app.playLab('build') }, h('span.icon-i', svg(icon.plus)), h('small', 'Build one')),
+        h('button.icon-b.ghosted', { type: 'button', onclick: () => app.playLab('build', { straight: true }) }, h('span.icon-i', svg(icon.plus)), h('small', 'Build one')),
       ]),
       row('This phone', [
         h('button.icon-b', { type: 'button', onclick: () => app.show('prefs') }, h('span.icon-i', { 'data-color': 'night' }, svg(icon.gear)), h('small', 'Settings')),

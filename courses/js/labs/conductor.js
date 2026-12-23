@@ -150,7 +150,7 @@ export default function (ctx) {
     w.el.scrollIntoView?.({ block: 'nearest' });
   }
   const line = ([did, out]) => h('li', h('code', did), h('small', out));
-  const list = w => h('ol.t-thing.k-log', { hidden: !w.log.length }, w.log.slice(-4).map(line));
+  const list = w => h('ol.t-thing.t-did', { hidden: !w.log.length }, w.log.slice(-4).map(line));
   /** What you know about a worker: what you agreed on, what it did, and what it says. */
   const about = w => [h('p.k-until', h('b', `${w.name}: `), 'done when ', h('i', w.until[0].toLowerCase() + w.until.slice(1))), list(w), w.says ? h('p.k-says', `“${w.says}”`) : null];
   /** Three things to say, or two. The card gets higher, so its worker has to come back into view. */
@@ -259,7 +259,7 @@ export default function (ctx) {
       paint(w);
       if (w !== at || t.card.dataset.mode === 'comment') return;
       if (whole) show(w);
-      else t.body.querySelector('.k-log')?.replaceWith(list(w));
+      else t.body.querySelector('.t-did')?.replaceWith(list(w));
     }
     function finish(w, harm) {
       ended.push({ name: w.name, harm });

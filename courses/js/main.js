@@ -222,7 +222,8 @@ hideLead();
 /* ---------- input that belongs to the page, not to one element ---------- */
 const typing = t => t?.closest?.('input, textarea, select, [contenteditable], iframe');
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (typing(e.target)) { if (e.key === 'Escape') e.target.blur(); return; } // the next Escape leads out
   if (e.key === 'r' && !app.lab) { app.turn(); e.preventDefault(); return; }
   if (e.key === 'm') { app.setSound(!store.pref('sound')); e.preventDefault(); return; }
   if (e.key === 'h' && stage && !app.lab) { pickUp(); return; }

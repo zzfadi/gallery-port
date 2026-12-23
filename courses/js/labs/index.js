@@ -65,18 +65,17 @@ export const LABS = {
   },
   build: {
     title: 'Build version 1',
-    line: 'Say what you want. Watch it get built, tested and fixed. Then it is an app on this phone.',
-    short: 'Describe an app, get an app',
-    mins: 5,
+    line: 'Choose what goes into version 1, and find the mistakes that the agent didn’t see. Then have an app of your own built.',
+    short: 'From a wish to a real app',
+    mins: 7,
     wide: false,
+    dense: true,
     load: () => import('./build.js'),
-    art: wrap(`<g stroke="#2A0E1E" stroke-width="5" stroke-linejoin="round"><rect x="116" y="18" width="136" height="244" rx="26" fill="#3A1638"/><rect x="128" y="32" width="112" height="216" rx="16" fill="#FFFDF6"/>
-      <rect x="140" y="50" width="88" height="24" rx="8" fill="#FFD43B"/><rect x="140" y="84" width="88" height="40" rx="8" fill="#EBD9E6"/>
-      <g transform="translate(30 126) rotate(-14)"><rect width="92" height="36" rx="9" fill="#3DDC84"/><circle cx="18" cy="18" r="7" fill="#2A0E1E" stroke="none"/><path d="M34 18h42" stroke-linecap="round"/></g>
-      <g transform="translate(236 92) rotate(11)"><rect width="96" height="46" rx="10" fill="#FFFDF6"/><path d="M14 16h50M14 30h34" stroke-linecap="round"/></g>
-      <g transform="translate(222 186) rotate(-8)"><rect width="88" height="34" rx="17" fill="#E5482D"/><path d="M26 17h36" stroke="#FFFDF6" stroke-linecap="round"/></g></g>
-      <path d="M142 176h84M142 192h60" stroke="#2A0E1E" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".5"/>
-      <path d="M64 40c2 16 9 23 25 25-16 2-23 9-25 25-2-16-9-23-25-25 16-2 23-9 25-25z" fill="#FFFDF6"/>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/><rect x="38" y="38" width="128" height="204" rx="13" fill="#E6ECFB"/>
+      <g font-family="Figtree, sans-serif" text-anchor="middle"><text x="102" y="106" font-weight="700" font-size="50" fill="#1B1D24">−1</text><text x="102" y="130" font-size="14" fill="#1B1D24">of 8 glasses</text>
+      <g font-weight="600" font-size="15"><rect x="48" y="158" width="108" height="34" rx="9" fill="#2F6BFF"/><text x="102" y="180" fill="#fff">+ 1 glass</text><rect x="48" y="198" width="108" height="34" rx="9" fill="#CBD3E8"/><text x="102" y="220" fill="#1B1D24">Undo</text>
+      <rect x="182" y="146" width="140" height="43" rx="10" fill="#F1EFE9"/><text x="252" y="173" fill="#0F1219">Accept</text><rect x="183" y="198" width="138" height="41" rx="10" fill="none" stroke="#F1EFE9" stroke-opacity=".4" stroke-width="2"/><text x="252" y="224" fill="#F1EFE9">Comment</text></g></g>
+      <g font-family="Figtree, sans-serif" font-size="16"><text x="182" y="58" font-size="14" fill="#A9AEBD">Your agent says:</text><g fill="#F1EFE9"><text x="182" y="83">“I tested it, and</text><text x="182" y="105">everything works.”</text></g></g>`),
   },
   conductor: {
     title: 'Conductor',
