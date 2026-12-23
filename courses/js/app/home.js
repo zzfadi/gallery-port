@@ -53,6 +53,20 @@ function soon(app, i) {
     links.length ? h('p.sheet-facts', `To hear when it opens, follow ${content.creator.name.split(' ')[0]} on `, links.map((l, n) => [n ? ' or ' : '', away(l.url, {}, l.label)]), '.') : null);
 }
 
+/** How high the wafer rises: its bright edge passes behind a row of icons or below all of them, and never behind a name. */
+function settle(page) {
+  const { clientWidth: wide, clientHeight: high } = page;
+  if (!wide) return;
+  const best = wide > high ? high * .72 : high - wide * .72;
+  const middle = e => { let x = e.offsetWidth / 2, y = e.offsetHeight / 2; for (; e !== page; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y }; };
+  const rows = new Map(); // where a row's icons are: how far down, and how far from the middle the outermost one is
+  for (const icon of page.querySelectorAll('.icon-i')) { const { x, y } = middle(icon); rows.set(Math.round(y), Math.max(rows.get(Math.round(y)) || 0, Math.abs(x - wide / 2))); }
+  const drop = far => far * far / (wide * 3.18); // the edge is round, so it is lower out there
+  const below = Math.max(...[...page.querySelectorAll('.icon-b')].map(b => middle(b).y + b.offsetHeight / 2)) + 16;
+  const spots = [...[...rows].map(([y, far]) => y - drop(far) * .7), Math.max(best, below)];
+  page.style.setProperty('--rim', `${Math.round(spots.sort((a, b) => Math.abs(a - best) - Math.abs(b - best))[0])}px`);
+}
+
 export function home(app, arg) {
   const { content, store } = app;
   const { state } = store;
@@ -69,7 +83,7 @@ export function home(app, arg) {
     h('b', at.title),
     h('span.widget-p', h('i', { style: { transform: `scaleX(${Math.max(.03, p.part)})` } })));
 
-  return h('div',
+  const page = h('div',
     h('div.today',
       h('div.glance',
         h('b', new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })),
@@ -86,4 +100,9 @@ export function home(app, arg) {
         h('button.icon-b', { type: 'button', onclick: () => app.show('prefs') }, h('span.icon-i', { 'data-color': 'night' }, svg(icon.gear)), h('small', 'Settings')),
         h('a.icon-b', { href: 'https://zuabi.dev/' }, h('span.icon-i.wafer', svg(waferMark(60))), h('small', 'zuabi.dev')),
       ])));
+  const watch = new ResizeObserver(() => settle(page));
+  watch.observe(page);
+  watch.observe(page.lastChild);
+  page.dispose = () => watch.disconnect();
+  return page;
 }
