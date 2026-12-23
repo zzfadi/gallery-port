@@ -21,8 +21,8 @@
 //     { done, harm, talks }                  says that it's done. With `harm` it isn't, and the steps after it come only if you say so
 
 export const REAL = {
-  decide: ['The makers of the agent Devin say it like this: “conflicting decisions carry bad results”.', 'https://cognition.com/blog/dont-build-multi-agents'],
-  claim: ['Kiro’s own conductor doesn’t take its word for it either: “A worker’s done never closes an item.”', 'https://github.com/kirodotdev/KiroCrew/blob/master/src/kiro_crew/docs/work-ledger.md'],
+  decide: ['The makers of the agent Devin saw it in crews that all wrote at once: “these decisions often conflicted with each other”.', 'https://cognition.com/blog/multi-agents-working'],
+  claim: ['Kiro’s own conductor doesn’t take its word for it either: “A worker’s done never closes an item.”', 'https://github.com/kirodotdev/KiroCrew/blob/main/src/kiro_crew/docs/work-ledger.md'],
 };
 
 /** What you can say to a worker that needs no comment. */
@@ -36,11 +36,11 @@ const canteen = {
     tasks: [
       { id: 'photos', name: 'Meal photos', does: 'Makes the 12 photos small enough for a phone.', file: 'photos/', needs: [] },
       { id: 'page', name: 'Order page', does: 'People choose a meal and send an order.', file: 'order.html', needs: ['order'], early: 'Nobody had said yet what an order looks like, so it made something up: “time: 12:30”. The kitchen list looks for “at”.' },
-      { id: 'colors', name: 'Colors', does: 'Gives all pages the canteen’s colors.', file: 'style.css', needs: [] },
+      { id: 'colors', name: 'Colors', does: 'Sets the colors for all pages, in one place.', file: 'style.css', needs: [] },
       { id: 'list', name: 'Kitchen list', does: 'Shows the orders as they come in.', file: 'kitchen.html', needs: ['order'], early: 'Nobody had said yet what an order looks like, so it made something up: “at: 12.30”. The order page sends “time”.' },
       { id: 'order', name: 'What an order is', does: 'Decides what belongs in an order, and writes it down.', file: 'order.json', needs: [] },
       { id: 'help', name: 'Help page', does: 'Explains the order page, with three pictures of it.', file: 'help.html', needs: ['page'], early: 'There was no order page to take pictures of. So it drew one, and the real one looks different.' },
-      { id: 'letters', name: 'Larger text', does: 'Makes all pages easy to read on small phones.', file: 'style.css', needs: [] },
+      { id: 'letters', name: 'Larger text', does: 'Sets the size of the text for all pages.', file: 'style.css', needs: [] },
       { id: 'test', name: 'Test order', does: 'Orders a soup, and looks for it in the kitchen list.', file: 'test.md', needs: ['page', 'list'], early: 'There was nothing to test yet. So it tested an example of its own. “All good!”' },
     ],
   },
@@ -72,7 +72,7 @@ const canteen = {
       until: 'All 40 tests have run.',
       log: [['run 40 tests', '12 of 40'], ['run 40 tests', '19 of 40'], ['run 40 tests', '26 of 40']],
       says: '26 of 40 have run.',
-      why: 'It gets ahead, and it does its job. There is nothing to say.',
+      why: 'It’s moving forward, and it does its job. There is nothing to say.',
       harm: 'It stops, explains the tests to you, and begins with the first one again.',
       talks: ['How far are you?', 'Only the important ones, please.', 'Stop. Start again from zero.'],
     },
@@ -197,7 +197,7 @@ const open = {
     {
       name: 'Guest list', state: 'done', ok: true,
       until: 'Every guest once, and with an address.',
-      log: [['read 3 lists', '412 names'], ['take out doubles', '180 names'], ['check the addresses', '180 of 180']],
+      log: [['read 3 lists', '412 names'], ['remove duplicates', '180 names'], ['check the addresses', '180 of 180']],
       says: 'Done. 180 guests, each one with an address.',
       why: 'It shows what you agreed on: nobody twice, and 180 of 180 with an address.',
       harm: 'It was done. Now it checks all 180 again, and changes nothing.',
@@ -246,7 +246,7 @@ const open = {
       until: 'The best 20 of our 300 photos.',
       log: [['look at 1 to 100', '9 chosen'], ['look at 101 to 180', '14 chosen'], ['look at 181 to 240', '17 chosen']],
       says: '240 of 300 looked at.',
-      why: 'It gets ahead, and it does its job. There is nothing to say.',
+      why: 'It’s moving forward, and it does its job. There is nothing to say.',
       harm: 'It stops, explains to you how it chooses, and begins with photo 1 again.',
       talks: ['How far are you?', 'Only the really good ones, please.', 'Stop. Start again from zero.'],
     },

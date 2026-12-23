@@ -32,6 +32,7 @@ export async function ownApp(ctx, t, b, round, signal) {
   let builder = practice();
   let looking = true;
   const cap = text => h('p.t-cap', text);
+  const brief = round.replace(/ of \d$/, ''); // over the bench there is less room
   const isReal = () => builder.kind !== 'practice';
   const writer = () => (isReal() ? 'Claude' : 'The builder');
   /** Waits for the answer, and forever if the person has left in the meantime. */
@@ -181,7 +182,7 @@ export async function ownApp(ctx, t, b, round, signal) {
     const total = me.plan.checks.length + 2;
 
     const { plan: p } = me;
-    t.title(`${round}, version 1`, p.name);
+    t.title(`${brief}, version 1`, p.name);
     t.facts([['Goes in', p.in], ['Inside', p.parts], ['Comes out', p.out], [p.forgot.question, me.answer ? [me.answer] : []]]
       .filter(x => x[1].length).map(([name, items]) => `${name}${/\?$/.test(name) ? '' : ':'} ${items.join(' · ')}`), 'The plan');
     b.clear();
@@ -200,7 +201,7 @@ export async function ownApp(ctx, t, b, round, signal) {
       const fixed = await job(o => builder.repair(html, failed, { ...o, onText: b.code }), show);
       html = fixed.html;
       me.version++;
-      t.title(`${round}, version ${me.version}`, me.plan.name);
+      t.title(`${brief}, version ${me.version}`, me.plan.name);
       wrote(fixed.say || 'Something has changed', 'yes');
       results = await test(html);
     }
@@ -220,7 +221,7 @@ export async function ownApp(ctx, t, b, round, signal) {
     let says = 'Try it with a real case from your week. Then ask for one change.';
     let chips = me.plan.next || [];
     for (;;) {
-      t.title(`${round}, version ${me.version}`, me.plan.name);
+      t.title(`${brief}, version ${me.version}`, me.plan.name);
       me.data = null; // a new version starts clean, so a change to the starting list can be seen
       b.open(me.html, { title: me.plan.name, onSave: d => { me.data = d; } });
       const input = h('input', { type: 'text', maxlength: 300, 'aria-label': 'Comment on the app', placeholder: 'What should change?', autocomplete: 'off', onblur: () => scrollTo(0, 0) });

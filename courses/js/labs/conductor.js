@@ -7,9 +7,9 @@ import { CHAT, PROJECTS, REAL } from './conductor-jobs.js';
 
 const RANK = ['Round 1 of 3', 'Round 2 of 3', 'Round 3 of 3'];
 const LEARNED = [
-  'Start at once what needs nothing from the others, each in its own copy. What several of them build on, one decides first.',
+  'Start at once what needs nothing from the others, each in its own copy. If several build on the same thing, one worker decides it first.',
   '“Done” is what a worker says. Its log shows if it’s true. So agree before it starts on how you will see that it’s done.',
-  'Who waits for you comes first, because that one stands still. Then who goes the wrong way. Who does its job, you leave alone.',
+  'A worker that asks you stands still until you answer. One that goes the wrong way won’t tell you, so look into the logs yourself. One that does its job, you leave alone.',
 ];
 const ALONE = [
   'A worker knows its own task, and not what the others are doing.',
@@ -22,8 +22,8 @@ const REPORTS = [
   'A comment goes into the running job. What it has done so far stays.',
 ];
 const SAYS = { works: 'works', asks: 'asks you', done: 'says it’s done', free: '' };
-const LINE = 6; // seconds until a worker writes its next line
-const DAY = 130; // seconds from nine to noon
+const LINE = 9; // seconds until a worker writes its next line
+const DAY = 195; // seconds from nine to noon
 const GO_ON = [['Go on', 'enter', 'main']];
 
 const time = minutes => `${9 + Math.floor(minutes / 60)}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`;
@@ -142,7 +142,7 @@ export default function (ctx) {
     name.textContent = w.name;
     state.textContent = w.mark || SAYS[w.state];
     const line = w.log.at(-1);
-    last.replaceChildren(...(w.says ? [`“${w.says}”`] : line ? [h('code', line[0]), ` ${line[1]}`] : [w.job ? 'reads its task' : '']));
+    last.replaceChildren(...(w.says ? [h('i', `“${w.says}”`)] : line ? [h('code', line[0]), h('i', line[1])] : [w.job ? 'reads its task' : '']));
   }
   function look(w) {
     at = w;
@@ -182,7 +182,7 @@ export default function (ctx) {
     await new Promise(end => {
       const next = () => {
         const w = crew.find(x => !x.mark);
-        t.title(`Round 2 of 3, ${crew.filter(x => !x.mark).length} to go`, 'Eleven o’clock');
+        t.title(`Round 2, ${crew.filter(x => !x.mark).length} to go`, 'Eleven o’clock');
         if (w) show(w); else end();
       };
       /** `good`: that was the right thing to do. `short`: that in three words. `text`: what comes of it. */
@@ -345,7 +345,7 @@ export default function (ctx) {
         }
         const minutes = Math.min(180, clock / whole * 180);
         const text = `${time(minutes)}|${ended.length}`;
-        if (text !== shown) { shown = text; t.title(`Round 3 of 3, ${ended.length} of ${tasks.length} done`, time(minutes)); }
+        if (text !== shown) { shown = text; t.title(`Round 3, ${ended.length} of ${tasks.length} done`, time(minutes)); }
         if (clock >= whole || crew.every(w => !w.job)) { clearInterval(timer); end(); }
       }, 100);
       show(crew[0]);

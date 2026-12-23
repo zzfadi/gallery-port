@@ -81,7 +81,7 @@ export const LABS = {
     title: 'Conductor',
     line: 'One goal, eight tasks, and a worker for each. Decide who can start, who is really done, and who has lost the way.',
     short: 'Many agents at once',
-    mins: 6,
+    mins: 8,
     wide: false,
     dense: true,
     load: () => import('./conductor.js'),

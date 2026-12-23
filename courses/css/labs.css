@@ -237,14 +237,16 @@
 
 /* 6. Conductor */
 .k-own { margin-top: 2px; }
-.k-task { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 10px; }
-.k-task b { font-weight: 600; } .k-task code { font-size: 13px; color: var(--gd); } .k-task small { grid-column: 1 / -1; margin: 0; white-space: normal; }
+.k-task { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; }
+.k-task b { font-weight: 600; } .k-task code { font-size: 13px; color: var(--gd); } .k-task small { flex-basis: 100%; margin: 0; white-space: normal; }
 .k-board { flex: 1; min-height: 0; margin: 6px 10px 9px; display: flex; flex-direction: column; justify-content: safe flex-end; gap: 6px; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; border-radius: 12px; }
 .k-row { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 1px 12px; padding: 7px 13px 8px; border-radius: 12px; border: 1.5px solid transparent; background: var(--g1); text-align: left; line-height: 1.3; }
 .k-row:not(:disabled):hover { background: var(--g2); }
 .k-row[aria-pressed=true] { border-color: var(--gd); background: var(--g2); }
 .k-row b { font-weight: 600; } .k-row small { font-size: 13.5px; color: var(--gd); }
-.k-row span { grid-column: 1 / -1; height: 20px; line-height: 20px; font-size: 14.5px; color: var(--gd); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .k-row code { font-size: 13px; color: var(--gi); }
+.k-row span { grid-column: 1 / -1; display: flex; gap: 8px; height: 20px; line-height: 20px; font-size: 14.5px; color: var(--gd); white-space: nowrap; }
+/* what came of it always fits, and what the worker did gives way */
+.k-row :is(i, code) { overflow: hidden; text-overflow: ellipsis; font-style: normal; } .k-row i { flex: none; max-width: 100%; } .k-row code { min-width: 0; line-height: inherit; font-size: 13px; white-space: inherit; color: var(--gi); }
 .k-row[data-state=done] small, .k-row[data-state=asks] small { padding: 0 7px; border-radius: 6px; background: var(--gi); color: var(--g0); font-weight: 550; } .k-row[data-state=asks] small { background: #FFE07F; }
 .k-row:disabled { cursor: default; } .k-row:disabled b { color: var(--gd); }
 .k-row[data-state=fine] small { color: var(--good); } .k-row[data-state=bad] small { color: var(--bad); }
