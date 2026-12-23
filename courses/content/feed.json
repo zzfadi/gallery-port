@@ -569,7 +569,7 @@
      "type": "mission",
      "id": "do-first-chat",
      "title": "Your turn",
-     "text": "Get Kiro Crew from kiro.dev and sign in. Start a chat, keep auto and Normal, and ask what is in your folder. Then read its steps: what did it really open?",
+     "text": "Get Kiro Crew from kiro.dev and sign in. Start a chat, leave its settings as they are, and ask what is in your folder. Then read its steps: what did it really open?",
      "links": [
       {
        "label": "kiro.dev",
@@ -1047,10 +1047,9 @@
      "wide": "v/m2-a4n.mp4",
      "more": [
       "A permission mode decides how much the agent may do before it asks you. Kiro’s editor has three of them. Supervised pauses after each turn that edits files. Accept file changes lets it edit freely but still asks before running commands. Approve for me hands the safe approvals to a model.",
-      "Honestly, supervised was too much for me after the first hour. I want to review results, not click approve every thirty seconds. Accept file changes is where I lived for most of the build, because commands are where the real damage happens.",
       "Start strict, and loosen it as you learn what the agent does in your project."
      ],
-     "take": "Let it edit. Make it ask before it runs things.",
+     "take": "Start strict, and loosen it as you learn.",
      "voice": "clone",
      "frame": {
       "clear": [
@@ -1086,9 +1085,7 @@
      "poster": "media/p/m2-a4.webp",
      "wide": "v/m2-a4.mp4",
      "more": [
-      "A permission mode decides how much the agent may do before it asks you. Kiro’s editor has three of them. Supervised pauses after each turn that edits files. Accept file changes lets it edit freely but still asks before running commands. Approve for me hands the safe approvals to a model.",
-      "Honestly, supervised was too much for me after the first hour. I want to review results, not click approve every thirty seconds. Accept file changes is where I lived for most of the build, because commands are where the real damage happens.",
-      "Start strict, and loosen it as you learn what the agent does in your project."
+      "Honestly, supervised was too much for me after the first hour. I want to review results, not click approve every thirty seconds. Accept file changes is where I lived for most of the build, because commands are where the real damage happens."
      ],
      "take": "Let it edit. Make it ask before it runs things.",
      "frame": {
@@ -1404,7 +1401,7 @@
      "more": [
       "This is a longer look at the board, the screen where conductor mode lists every task it’s working on. Every one of those 82 tasks is its own session, and you can always click back into one to see what that worker did."
      ],
-     "take": "Give it a goal and a finish line, then conduct.",
+     "take": "Click into any task to see what its worker did.",
      "frame": {
       "clear": [
        0.083,
@@ -2687,7 +2684,7 @@
      "more": [
       "I asked Kiro for one file that any agent could use to install my app. The first try came out long, so I stopped it and asked for one page with only the gotchas. Nothing an agent could look up on its own, just the things it can’t.",
       "The list in the clip, in plain words: “pip install kirocrew” looks right and installs a different program. Kiro Crew may stop an agent from installing an app, and then a person runs the command. A token works like a password, so it never goes into a link. One uninstall option deletes the app’s data for good. And the app starts empty, which is normal.",
-      "Then I tried the page on a brand new Mac mini with nothing set up. I gave Kiro the link and said, set up everything. It hit real walls: no git, no GitHub sign-in, and Kiro blocked the app at first because it’s not an official app yet. You only need to trust that one app, and the next card shows how. Then Dental Crew came up with example patient data."
+      "Then I tried the page on a brand new Mac mini with nothing set up. I gave Kiro the link and said, set up everything. It hit real walls: no git, no GitHub sign-in, and Kiro blocked the app at first because it’s not an official app yet. You only need to trust that one app, and one of the next cards shows how. Then Dental Crew came up with example patient data."
      ],
      "take": "One page, only the gotchas. Fix the page, not the chat.",
      "voice": "clone",
