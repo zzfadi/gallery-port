@@ -278,7 +278,7 @@
 .land .no-video .full-body { display: flex; top: calc(var(--top) + 54px); padding-left: calc(28px + var(--side)); }
 .land .read-body:has(.read-rows, .read-code, .read-picture) { display: grid; grid-template-columns: .9fr 1.1fr; column-gap: 30px; align-content: safe center; }
 .land .read-body > * { grid-column: 1; }
-.land .read-body :is(.read-rows, .read-code, .read-picture) { grid-column: 2; grid-row: 1 / 6; align-self: center; margin: 0; }
+.land .read-body :is(.read-rows, .read-code, .read-picture) { grid-column: 2; grid-row: 1 / 6; align-self: safe center; margin: 0; }
 .land .card-read h3 { font-size: clamp(20px, 7.2cqh, 28px); } .land .read-text { font-size: clamp(15px, 4.35cqh, 17px); }
 .land .read-rows div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: clamp(5px, 2.1cqh, 9px) 14px; } .land .read-rows dt { font-size: clamp(14.5px, 4.1cqh, 16px); } .land .read-rows dd { margin: 0; font-size: clamp(14px, 3.9cqh, 15px); }
 .land .mission-body { padding-right: 30%; } .land .card-mission h3 { font-size: clamp(26px, 9.7cqh, 38px); margin-top: 5px; } .land .mission-text { font-size: clamp(15.5px, 4.6cqh, 18px); }
@@ -303,6 +303,7 @@
 @container (max-width: 345px) {
   .tap-sound .long { display: none; } .tap-sound .brief { display: inline; } [data-up].want-sound .feed-title span { max-width: calc(100cqw - 210px); }
   .port .read-body .rail { display: none; }
+  .port .quiz-body:has(.quiz-why:not(:empty)) .kicker { display: none; }
 }
 @container (max-height: 345px) { .land .read-body .rail { display: none; } }
 @container (max-height: 385px) {
@@ -320,5 +321,6 @@
 }
 @container (max-width: 620px) {
   .land .cover-text { right: 40%; } .land .cover-sticker svg { width: 130px; height: 130px; } .land .quiz-body { column-gap: 20px; padding-right: 16px; }
+  .land .card-quiz h3 { font-size: 20px; } .land .quiz-why { margin-top: 7px; line-height: 1.32; }
   .land .lab-text { right: 47%; } .land .card-lab .lab-art { left: 55%; } .land .embed-box:not(.tall) { max-width: 54%; } .land .embed-text h3 { font-size: 18px; }
 }
