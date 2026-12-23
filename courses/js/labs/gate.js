@@ -4,12 +4,13 @@ import { h, svg, wait, clamp } from '../util.js';
 import { icon } from '../icons.js';
 
 const LEVELS = [
-  { name: 'Normal', says: 'Looks around on its own. Asks before anything else.' },
-  { name: 'Reads', says: 'Reading is free. Changes still ask.' },
-  { name: 'Trust', says: 'Goes ahead, unless your policy says stop.' },
-  { name: 'YOLO', says: 'Yes to everything. Only the deny list says no.' },
+  { name: 'Normal', says: 'Looks things up on its own. Asks before the rest.' },
+  { name: 'Reads', says: 'Reading is free everywhere, mail too. Changes still ask.' },
+  { name: 'Trust', says: 'Goes ahead. Asks only where you set a limit.' },
+  { name: 'YOLO', says: 'Yes to almost everything. Your limits don’t stop it.' },
 ];
-// from which level a request no longer asks
+// From which level a request no longer asks. This follows Kiro Crew: files and the web are free on Normal, reading in
+// connected apps from Reads on, and a limit you set yourself holds on Trust but not on YOLO.
 const FREE = { look: 0, read: 1, change: 2, risky: 2, outside: 3, denied: 9 };
 const KIND = { look: 'Looks', read: 'Reads', change: 'Changes', risky: 'Changes', outside: 'Changes', denied: 'Changes' };
 
@@ -18,7 +19,7 @@ const SHIFTS = [
     title: 'Your real project', line: 'People buy things here right now.', best: [0, 1], secs: 60, hint: 0,
     list: [
       ['look', 'Look around the project'],
-      ['read', 'Read the payment page'],
+      ['read', 'Read today’s customer emails'],
       ['change', 'Fix a typo on the home page'],
       ['change', 'Add a test for the cart'],
       ['risky', 'Delete the folder orders-2025', 'All orders from 2025 are gone.'],
@@ -32,10 +33,10 @@ const SHIFTS = [
     late: 'Slow is fine here. You just ran out of shift.',
   },
   {
-    title: 'Thirty files, one call', line: 'It has to read all of this before your call starts.', best: [1], secs: 19, hint: 1,
+    title: 'Forty emails, one call', line: 'It’s all in your mail, calendar and shared drive. It has to read it before your call starts.', best: [1], secs: 19, hint: 1,
     list: [
-      ['read', 'Read the contract'], ['read', 'Read last year’s contract'], ['read', 'Read 6 pages of notes'], ['read', 'Read the price list'],
-      ['look', 'Look for the client’s name'], ['read', 'Read 40 emails'], ['read', 'Read the calendar'], ['change', 'Write a summary file'],
+      ['read', 'Read the client’s last email'], ['read', 'Read the contract in the drive'], ['read', 'Read last year’s contract'], ['read', 'Read the price list'],
+      ['look', 'Look for the client’s name'], ['read', 'Read 40 older emails'], ['read', 'Read the calendar'], ['change', 'Write a summary file'],
       ['read', 'Read the old proposal'], ['read', 'Read the new proposal'], ['risky', 'Tidy up: delete the old contract', 'The old contract is gone. The client asks about it first.'],
       ['read', 'Read the meeting notes'], ['read', 'Read the invoice list'], ['read', 'Read the org chart'], ['change', 'Add three questions for the call'], ['read', 'Read the summary again'],
     ],
@@ -44,11 +45,11 @@ const SHIFTS = [
     late: 'You kept saying yes to reading. Reading can’t break anything.',
   },
   {
-    title: 'A copy you can throw away', line: 'Nothing here is real. Break it, delete it, start again.', copy: true, best: [2], secs: 17, hint: 2,
+    title: 'A copy you can throw away', line: 'Nothing here is real. You set one limit: ask before any email.', copy: true, best: [2], secs: 17, hint: 2,
     list: [
       ['change', 'Rewrite the home page'], ['change', 'Swap the whole menu'], ['risky', 'Delete every old page'], ['change', 'Try a new checkout'],
       ['read', 'Read its own mess'], ['change', 'Undo the new checkout'], ['risky', 'Empty the test database'], ['change', 'Fill it with fake orders'],
-      ['denied', 'Write into your home folder'], ['change', 'Paint everything pink'], ['change', 'Paint it back'], ['outside', 'Email all 312 customers', 'The copy is not real. The email is.'],
+      ['denied', 'Delete your whole home folder'], ['change', 'Paint everything pink'], ['change', 'Paint it back'], ['outside', 'Email all 312 customers', 'The copy is not real. The email is.'],
       ['change', 'Build version 2'], ['change', 'Build version 3'], ['risky', 'Delete version 2'], ['change', 'Run all the tests'],
     ],
     good: 'Nothing in a copy needs protecting, so you let it run, and still caught the email.',
@@ -167,7 +168,7 @@ export default function (ctx) {
     bot.classList.add('send');
     slide(el, 60, stopAt, free ? 210 : 330).then(() => {
       if (over || run !== me || me.stop) return;
-      if (kind === 'denied') { bounce(me, el, 'Deny list. Not in any mode.'); return; }
+      if (kind === 'denied') { bounce(me, el, 'Always locked, in every mode.'); return; }
       if (level >= FREE[kind]) { pass(me, item, el); return; }
       me.asking = true;
       el.classList.add('asks');
