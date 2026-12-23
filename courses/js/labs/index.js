@@ -1,87 +1,100 @@
 // The labs: what each one is called, how the phone is held, and where its code lives.
-// A lab's module exports one function: (ctx) => stop. See README, "Adding a lab".
+// `mins`: how long it takes. `wide`: always played sideways. `dense`: on a computer its text is as small as in the tool it shows.
+// A lab's module exports one function: (ctx) => stop. See README, "Add a lab".
 
 const wrap = (inner, box = '0 0 360 280') => `<svg viewBox="${box}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
-const face = (x, y, r, fill, look = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/><circle cx="${x - r * .32 + look}" cy="${y - r * .06}" r="${r * .15}" fill="#0A0C14"/><circle cx="${x + r * .32 + look}" cy="${y - r * .06}" r="${r * .15}" fill="#0A0C14"/>`;
-const slip = (x, y, w, rot, mark, color) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect width="${w}" height="${w * .62}" rx="7" fill="#FFFDF6" stroke="#0A0C14" stroke-width="4"/><rect x="10" y="11" width="15" height="15" rx="4" fill="${color}"/><path d="M33 15h${w - 48}M33 23h${w - 62}M11 37h${w - 24}" stroke="#0A0C14" stroke-width="4" stroke-linecap="round" opacity=".8"/>${mark}</g>`;
 
 export const LABS = {
   swap: {
     title: 'One swap',
-    line: 'Three robots, three jobs, and every robot fails. Change one part. Only one.',
+    line: 'These agents fail at their job, each one because of a single part. Read what they did, and change that part.',
     short: 'Find the part that is wrong',
+    mins: 7,
     wide: false,
+    dense: true,
     load: () => import('./swap.js'),
-    art: wrap(`<g stroke="#140C33" stroke-width="5" stroke-linejoin="round">
-      <path d="M180 34V14" stroke-linecap="round"/><circle cx="180" cy="12" r="9" fill="#FFD43B"/>
-      <path d="M112 96V62a30 30 0 0 1 30-30h76a30 30 0 0 1 30 30v34z" fill="#FFD43B"/><rect x="132" y="50" width="96" height="34" rx="17" fill="#140C33"/>
-      <g transform="translate(34 0)"><path d="M104 102h152v76H104z" fill="#FF7A59"/><path d="M128 124h52v32h-52z" fill="#FFFDF6"/><circle cx="222" cy="140" r="13" fill="#FFD43B"/></g>
-      <g transform="translate(-22 0)"><path d="M112 184h136v40a30 30 0 0 1-30 30h-76a30 30 0 0 1-30-30z" fill="#3DDC84"/><path d="M112 200H84a14 14 0 0 0-14 14v14M248 200h28a14 14 0 0 1 14 14v14" fill="none" stroke-width="13"/><path d="M112 200H84a14 14 0 0 0-14 14v14M248 200h28a14 14 0 0 1 14 14v14" fill="none" stroke="#3DDC84" stroke-width="5"/></g></g>
-      <circle cx="158" cy="67" r="8" fill="#FFFDF6"/><circle cx="202" cy="67" r="8" fill="#FFFDF6"/>
-      <path d="M88 140H62m0 0 10-10m-10 10 10 10M306 140h20m0 0-10-10m10 10-10 10" stroke="#FFFDF6" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/>
+      <g fill="#F1EFE9"><rect x="44" y="46" width="150" height="8" rx="4" opacity=".55"/><rect x="44" y="65" width="96" height="8" rx="4" opacity=".28"/></g><rect x="44" y="86" width="206" height="8" rx="4" fill="#F39A84"/>
+      <g fill="#1B202D"><rect x="38" y="112" width="284" height="38" rx="10"/><rect x="38" y="157" width="284" height="38" rx="10" fill="#FFE07F"/><rect x="38" y="202" width="284" height="38" rx="10"/></g>
+      <g font-family="Figtree, sans-serif" font-size="15"><g fill="#A9AEBD"><text x="52" y="136">Model</text><text x="52" y="226">Tools</text></g><text x="52" y="181" fill="#5E4E12">Harness</text>
+      <g font-weight="600" fill="#F1EFE9"><text x="122" y="136">Small, quick</text><text x="122" y="226">Browser</text><text x="122" y="181" fill="#0F1219">Waits for you</text></g></g>
+      <path d="M288 170h16l-5-5M306 182h-16l5 5" fill="none" stroke="#0F1219" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`),
   },
   gate: {
     title: 'The gate',
-    line: 'An agent works on your computer and keeps asking. You decide what gets through, and how much it has to ask.',
-    short: 'You decide what gets through',
-    wide: true,
+    line: 'An agent works for you and asks before each step. Allow what helps. Stop what would break something.',
+    short: 'What may an agent do?',
+    mins: 6,
+    wide: false,
+    dense: true,
     load: () => import('./gate.js'),
-    art: wrap(`<path d="M0 226h360" stroke="#0A0C14" stroke-width="6"/><path d="M0 246h360" stroke="#0A0C14" stroke-width="6" stroke-dasharray="16 14" opacity=".35"/>
-      ${slip(14, 160, 92, -4, '', '#5B8CFF')}${slip(92, 120, 96, 7, '', '#E5482D')}
-      <g stroke="#0A0C14" stroke-width="5"><rect x="226" y="120" width="44" height="106" rx="8" fill="#0A0C14"/><g transform="rotate(-38 248 128)"><rect x="92" y="117" width="160" height="22" rx="11" fill="#FFFDF6"/><path d="M116 118h20l-10 20h-20zM156 118h20l-10 20h-20zM196 118h20l-10 20h-20z" fill="#E5482D" stroke="none"/></g><circle cx="248" cy="96" r="24" fill="#3DDC84"/></g>
-      <path d="m238 96 7 8 14-16" stroke="#0A0C14" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="318" cy="170" r="30" fill="#0A0C14"/><path d="M296 188a30 30 0 0 1 12-46" stroke="#3DDC84" stroke-width="6" fill="none"/><path d="M318 170l14-18" stroke="#FFD43B" stroke-width="6" stroke-linecap="round"/>`),
+    art: wrap(`<rect x="22" y="26" width="316" height="226" rx="20" fill="#0F1219"/>
+      <g fill="#F1EFE9"><rect x="44" y="50" width="96" height="8" rx="4" opacity=".55"/><rect x="44" y="70" width="168" height="8" rx="4" opacity=".28"/><rect x="44" y="90" width="132" height="8" rx="4" opacity=".28"/></g>
+      <rect x="38" y="116" width="284" height="120" rx="14" fill="#1B202D" stroke="#F1EFE9" stroke-opacity=".16" stroke-width="2"/>
+      <rect x="52" y="130" width="256" height="42" rx="9" fill="#0F1219"/><text x="66" y="157" font-family="JetBrains Mono, monospace" font-size="16" fill="#F1EFE9">mv Contracts /tmp/</text>
+      <g font-family="Figtree, sans-serif" font-weight="600" font-size="15" text-anchor="middle"><rect x="52" y="184" width="76" height="38" rx="9" fill="#F1EFE9"/><text x="90" y="208" fill="#0F1219">Allow</text>
+      <g fill="none" stroke="#F1EFE9" stroke-opacity=".4" stroke-width="2"><rect x="137" y="185" width="98" height="36" rx="9"/><rect x="245" y="185" width="62" height="36" rx="9"/></g><text x="186" y="208" fill="#F1EFE9">Always</text><text x="276" y="208" fill="#F1EFE9">Deny</text></g>`),
   },
   sort: {
     title: 'Skill, plugin or app?',
-    line: 'Throw each thing where it belongs. It gets faster.',
-    short: 'Throw it where it belongs',
+    line: 'People ask you for things, and often for the wrong one. Decide what they need, make it work, and pack it for others.',
+    short: 'What do they really need?',
+    mins: 6,
     wide: false,
+    dense: true,
     load: () => import('./sort.js'),
-    art: wrap(`${slip(132, 18, 104, -9, '', '#F0B429')}
-      <path d="M92 110c-14 22-24 34-30 56M184 104v58M266 108c16 20 26 34 32 58" stroke="#9BE3B4" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" fill="none"/>
-      <g stroke="#06140F" stroke-width="5" stroke-linejoin="round"><path d="M18 182h88l-9 82H27z" fill="#FFD43B"/><path d="M136 182h88l-9 82h-70z" fill="#9BE3B4"/><path d="M254 182h88l-9 82h-70z" fill="#FF7A59"/></g>
-      <g stroke="#06140F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 208h24M50 222h24M50 236h14"/><path d="M168 212h24v24h-24zM174 206v-6M186 206v-6"/><rect x="286" y="204" width="24" height="38" rx="5"/><path d="M294 234h8"/></g>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/>
+      <g font-family="Figtree, sans-serif" font-size="16" fill="#F1EFE9"><text x="44" y="58">“I need a skill that tells the</text><text x="44" y="80">five of us who hasn’t paid yet.”</text></g>
+      <g fill="#1B202D"><rect x="38" y="104" width="284" height="38" rx="10"/><rect x="38" y="149" width="284" height="38" rx="10" fill="#FFE07F"/><rect x="38" y="194" width="284" height="38" rx="10"/></g>
+      <g font-family="Figtree, sans-serif" font-size="15"><g font-weight="600" fill="#F1EFE9"><text x="52" y="128">A skill</text><text x="52" y="173" fill="#0F1219">A plugin</text><text x="52" y="218">An app</text></g>
+      <g fill="#A9AEBD"><text x="116" y="128">a page of know-how</text><text x="124" y="173" fill="#5E4E12">a box with tools</text><text x="112" y="218">a place with a screen</text></g></g>`),
   },
   check: {
     title: 'Accept or reject',
-    line: 'The AI read a picture and marked five things. It sounds sure about all of them. It should not be.',
-    short: 'The AI sounds sure. Is it right?',
+    line: 'An AI reads invoices and calls for you, and it always sounds sure. Decide what goes out, and what it should remember.',
+    short: 'It sounds sure. Is it right?',
+    mins: 6,
     wide: false,
+    dense: true,
     load: () => import('./check.js'),
-    art: wrap(`<rect x="22" y="26" width="316" height="210" rx="22" fill="#0B1220" stroke="#171A24" stroke-width="6"/>
-      <g fill="#CFE3F7" opacity=".92"><path d="M54 60c10-6 18 0 26 0s16-6 26 0c11 7 9 22 5 34-4 10-3 34-13 36-7 1-8-20-18-20s-11 21-18 20c-10-2-9-26-13-36-4-12-6-27 5-34z"/><path d="M144 56c10-6 18 0 26 0s16-6 26 0c11 7 9 22 5 34-4 10-3 40-13 42-7 1-8-24-18-24s-11 25-18 24c-10-2-9-32-13-42-4-12-6-27 5-34z"/><path d="M234 60c10-6 18 0 26 0s16-6 26 0c11 7 9 22 5 34-4 10-3 34-13 36-7 1-8-20-18-20s-11 21-18 20c-10-2-9-26-13-36-4-12-6-27 5-34z"/></g>
-      <g fill="#CFE3F7" opacity=".7"><path d="M60 224c-8-6-8-24-2-34 8-12 32-12 40 0 6 10 6 28-2 34zM150 224c-8-6-8-24-2-34 8-12 32-12 40 0 6 10 6 28-2 34zM240 224c-8-6-8-24-2-34 8-12 32-12 40 0 6 10 6 28-2 34z"/></g>
-      <circle cx="80" cy="82" r="22" fill="none" stroke="#3DDC84" stroke-width="5"/><circle cx="178" cy="78" r="22" fill="none" stroke="#FF5D3A" stroke-width="5"/><circle cx="258" cy="200" r="20" fill="none" stroke="#FFD43B" stroke-width="5"/>
-      <g transform="translate(212 176) rotate(-10)"><rect width="118" height="74" rx="12" fill="#FFFDF6" stroke="#171A24" stroke-width="5"/><path d="M16 22h64M16 38h40" stroke="#171A24" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="50" r="15" fill="#E2571E"/><path d="m85 50 5 6 9-11" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/><rect x="38" y="38" width="284" height="94" rx="11" fill="#F6F2E8"/><rect x="46" y="72" width="268" height="26" rx="6" fill="#FFE07F"/>
+      <g font-family="Figtree, sans-serif" font-size="15" fill="#1B2030"><text x="56" y="62">VAT 20%</text><text x="304" y="62" text-anchor="end">£440.00</text><g font-weight="600"><text x="56" y="90">Total</text><text x="304" y="90" text-anchor="end">£2,640.00</text></g><text x="56" y="119">Still to pay</text><text x="304" y="119" text-anchor="end">£1,840.00</text></g>
+      <rect x="38" y="142" width="284" height="102" rx="14" fill="#1B202D" stroke="#F1EFE9" stroke-opacity=".16" stroke-width="2"/>
+      <text x="54" y="175" font-family="Bricolage Grotesque, sans-serif" font-weight="650" font-size="20" fill="#F1EFE9">£2,640.00</text><text x="306" y="174" font-family="Figtree, sans-serif" font-size="15" text-anchor="end" fill="#A9AEBD">98% sure</text>
+      <g font-family="Figtree, sans-serif" font-weight="600" font-size="15" text-anchor="middle"><rect x="52" y="192" width="124" height="38" rx="9" fill="#F1EFE9"/><text x="114" y="216" fill="#0F1219">Accept</text><rect x="185" y="193" width="122" height="36" rx="9" fill="none" stroke="#F1EFE9" stroke-opacity=".4" stroke-width="2"/><text x="246" y="216" fill="#F1EFE9">Reject</text></g>`),
   },
   build: {
     title: 'Build version 1',
-    line: 'Say what you want. Watch it get built, tested and fixed. Then it is an app on this phone.',
-    short: 'Describe an app, get an app',
+    line: 'Choose what goes into version 1, and find the mistakes that the agent didn’t see. Then have an app of your own built.',
+    short: 'From a wish to a real app',
+    mins: 7,
     wide: false,
+    dense: true,
     load: () => import('./build.js'),
-    art: wrap(`<g stroke="#2A0E1E" stroke-width="5" stroke-linejoin="round"><rect x="116" y="18" width="136" height="244" rx="26" fill="#3A1638"/><rect x="128" y="32" width="112" height="216" rx="16" fill="#FFFDF6"/>
-      <rect x="140" y="50" width="88" height="24" rx="8" fill="#FFD43B"/><rect x="140" y="84" width="88" height="40" rx="8" fill="#EBD9E6"/>
-      <g transform="translate(30 126) rotate(-14)"><rect width="92" height="36" rx="9" fill="#3DDC84"/><circle cx="18" cy="18" r="7" fill="#2A0E1E" stroke="none"/><path d="M34 18h42" stroke-linecap="round"/></g>
-      <g transform="translate(236 92) rotate(11)"><rect width="96" height="46" rx="10" fill="#FFFDF6"/><path d="M14 16h50M14 30h34" stroke-linecap="round"/></g>
-      <g transform="translate(222 186) rotate(-8)"><rect width="88" height="34" rx="17" fill="#E5482D"/><path d="M26 17h36" stroke="#FFFDF6" stroke-linecap="round"/></g></g>
-      <path d="M142 176h84M142 192h60" stroke="#2A0E1E" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".5"/>
-      <path d="M64 40c2 16 9 23 25 25-16 2-23 9-25 25-2-16-9-23-25-25 16-2 23-9 25-25z" fill="#FFFDF6"/>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/><rect x="38" y="38" width="128" height="204" rx="13" fill="#E6ECFB"/>
+      <g font-family="Figtree, sans-serif" text-anchor="middle"><text x="102" y="106" font-weight="700" font-size="50" fill="#1B1D24">−1</text><text x="102" y="130" font-size="14" fill="#1B1D24">of 8 glasses</text>
+      <g font-weight="600" font-size="15"><rect x="48" y="158" width="108" height="34" rx="9" fill="#2F6BFF"/><text x="102" y="180" fill="#fff">+ 1 glass</text><rect x="48" y="198" width="108" height="34" rx="9" fill="#CBD3E8"/><text x="102" y="220" fill="#1B1D24">Undo</text>
+      <rect x="182" y="146" width="140" height="43" rx="10" fill="#F1EFE9"/><text x="252" y="173" fill="#0F1219">Accept</text><rect x="183" y="198" width="138" height="41" rx="10" fill="none" stroke="#F1EFE9" stroke-opacity=".4" stroke-width="2"/><text x="252" y="224" fill="#F1EFE9">Comment</text></g></g>
+      <g font-family="Figtree, sans-serif" font-size="16"><text x="182" y="58" font-size="14" fill="#A9AEBD">Your agent says:</text><g fill="#F1EFE9"><text x="182" y="83">“I tested it, and</text><text x="182" y="105">everything works.”</text></g></g>`),
   },
   conductor: {
     title: 'Conductor',
-    line: 'One goal, twelve tasks, a few workers. Keep them busy, keep them apart, and answer the bell.',
-    short: 'Run a crew without the mess',
-    wide: true,
+    line: 'One goal, eight tasks, and a worker for each. Decide who can start, who is really done, and who has lost the way.',
+    short: 'Many agents at once',
+    mins: 8,
+    wide: false,
+    dense: true,
     load: () => import('./conductor.js'),
-    art: wrap(`<g stroke="#050A1C" stroke-width="5" stroke-linejoin="round"><rect x="28" y="24" width="304" height="190" rx="18" fill="#0B1A45"/>
-      <rect x="46" y="44" width="78" height="40" rx="9" fill="#3DDC84"/><rect x="46" y="96" width="78" height="40" rx="9" fill="#3DDC84"/><rect x="142" y="44" width="78" height="40" rx="9" fill="#FFD43B"/><rect x="142" y="96" width="78" height="40" rx="9" fill="#FF7A59"/><rect x="238" y="44" width="78" height="40" rx="9" fill="#FFFDF6"/><rect x="238" y="96" width="78" height="40" rx="9" fill="#2A3F86"/><rect x="142" y="148" width="78" height="40" rx="9" fill="#2A3F86"/></g>
-      <path d="M124 64h18M124 116h18M220 64h18M220 116h18" stroke="#9CC2FF" stroke-width="5"/>
-      <g stroke="#050A1C" stroke-width="5">${face(182, 60, 15, '#FFFDF6').replace('stroke-width="5"', '')}</g>${face(181, 116, 15, '#FFFDF6', 2)}${face(277, 64, 15, '#B7A8FF', -2)}
-      <path d="M84 258 206 160" stroke="#050A1C" stroke-width="15" stroke-linecap="round"/><path d="M88 254 204 162" stroke="#FFFDF6" stroke-width="7" stroke-linecap="round"/><circle cx="78" cy="262" r="17" fill="#FFD43B" stroke="#050A1C" stroke-width="5"/>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/>
+      <g fill="#1B202D"><rect x="38" y="40" width="284" height="60" rx="11"/><rect x="38" y="109" width="284" height="60" rx="11" fill="#252C3B" stroke="#A9AEBD" stroke-width="2"/><rect x="38" y="178" width="284" height="60" rx="11"/></g>
+      <g font-family="Figtree, sans-serif" font-size="15"><g font-weight="600" fill="#F1EFE9"><text x="52" y="64">Help page</text><text x="52" y="133">Kitchen list</text><text x="52" y="202">Mail</text></g>
+      <g fill="#A9AEBD"><text x="308" y="64" text-anchor="end">works</text><text x="52" y="86">write history.html, chapter 1 of 8</text><text x="52" y="155">“Done! The list shows all orders.”</text><text x="52" y="224">“Where do I find the key?”</text></g>
+      <g font-weight="600" fill="#0F1219" text-anchor="middle"><rect x="212" y="118" width="98" height="22" rx="6" fill="#F1EFE9"/><text x="261" y="134">says it’s done</text><rect x="244" y="187" width="66" height="22" rx="6" fill="#FFE07F"/><text x="277" y="203">asks you</text></g></g>`),
   },
 };
+
+/** Played sideways? Some labs always are. The others lie down where that makes them clearly bigger, as on most computers. */
+export const lies = (lab, view) => lab.wide || view.roomier;
 
 /** The labs in the order the course meets them, each with its topic. */
 export function labList(content) {

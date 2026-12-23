@@ -68,7 +68,7 @@ function readPlan(text) {
     name: short(p.name, 24) || 'My App',
     icon: [...new Intl.Segmenter().segment(short(p.icon, 12) || '✨')][0].segment,
     color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#FF7A59',
-    in: few(p.in, 3, 60), parts: few(p.parts, 4, 60), out: few(p.out, 3, 60),
+    in: few(p.in, 3, 60), parts: few(p.parts, 4, 60), out: few(p.out, 3, 60), later: few(p.later, 4, 60),
     forgot: { question: short(p.forgot?.question, 120), options: few(p.forgot?.options, 3, 60) },
     checks: (Array.isArray(p.checks) ? p.checks : []).slice(0, 3).map(c => ({ name: short(c?.name, 70), steps: (Array.isArray(c?.steps) ? c.steps : []).map(step).filter(Boolean).slice(0, 10) })).filter(c => c.name && c.steps.length),
     next: few(p.next, 3, 44),

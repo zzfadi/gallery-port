@@ -82,10 +82,10 @@ export class Clip {
     this.failed = !content.media(card.src);
     this.handlers = {
       timeupdate: () => this.live && this.report(),
-      playing: () => { clearTimeout(this.slow); this.box.classList.add('has-picture'); this.onState?.(); },
+      playing: () => { if (this.reader) return; clearTimeout(this.slow); this.box.classList.add('has-picture'); this.onState?.(); },
       waiting: () => this.onState?.(),
       pause: () => this.onState?.(),
-      loadeddata: () => { clearTimeout(this.slow); this.box.classList.add('has-picture'); this.fit(); },
+      loadeddata: () => { clearTimeout(this.slow); if (this.reader && !this.late()) return; this.box.classList.add('has-picture'); this.fit(); },
       ended: () => this.finish(),
       error: () => this.fail(),
     };
@@ -172,7 +172,7 @@ export class Clip {
     if (!this.video) return;
     if (this.video.currentTime > 0 && this.video.dataset.src) this.video.currentTime = 0;
     this.start();
-    if (this.video.readyState < 2) this.slow = setTimeout(() => this.live && this.video?.readyState < 2 && this.fail(), SLOW);
+    if (this.video.readyState < 2) this.slow = setTimeout(() => this.live && this.video?.readyState < 2 && this.words(), SLOW);
   }
   start() {
     const v = this.video;
@@ -192,6 +192,7 @@ export class Clip {
     clearTimeout(this.slow);
     if (this.video) { delete this.video.dataset.live; this.video.pause(); }
     this.reader?.stop();
+    if (this.reader && this.video && !this.video.error) this.unread(); // it was only slow, so it gets a new chance next time
   }
 
   toggle() {
@@ -238,9 +239,14 @@ export class Clip {
       if (this.live) this.start();
       return;
     }
+    this.words();
+  }
+  /** No picture, or not in time: the clip's own words take its place. */
+  words() {
     clearTimeout(this.slow);
     this.failed = true;
-    this.env.onClipFail?.(this.card);
+    if (this.video) this.video.muted = true; // a slow clip may still come, but never under its own words
+    this.env.onWords?.();
     if (this.live) this.read();
   }
   read() {
@@ -250,6 +256,31 @@ export class Clip {
       this.box.classList.add('reading');
     }
     if (this.live && !this.paused) this.reader.restart();
+    this.onState?.();
+  }
+
+  /**
+   * The picture has come while the words were on. In their first third the clip takes over, from its start. After
+   * that the words go on, and the clip is there when you come back to the card.
+   */
+  late() {
+    const { reader, video } = this;
+    video.pause();
+    if (video.dataset.src !== this.source()) { this.load(); return false; } // the phone was turned meanwhile: the other cut
+    if (this.live && reader.at > reader.total / 3) return false;
+    const going = this.live && reader.timer;
+    this.unread();
+    if (video.currentTime) video.currentTime = 0;
+    if (going) this.start();
+    return true;
+  }
+  unread() {
+    this.reader.stop();
+    this.reader.el.remove();
+    this.reader = null;
+    this.failed = false;
+    this.box.classList.remove('reading');
+    this.env.onWords?.();
     this.onState?.();
   }
 

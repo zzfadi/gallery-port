@@ -2,7 +2,7 @@
 // claude.ai and a small server of your own send exactly the same thing.
 
 const RULES = `How it runs: in a sealed frame on a phone, 320 to 430 pixels wide and 400 to 750 tall. No network, no libraries, no outside fonts or pictures, no localStorage, no alert, confirm or prompt. To remember something between visits, phone.save(data) takes plain JSON data, and await phone.load() returns what was saved last, or null the first time. Both already exist.
-How it looks: it fills the screen in one strong background colour. One thing is clearly the main thing. Big type, generous space, a rounded system font (ui-rounded, system-ui). Buttons at least 48 pixels tall, text at least 16 pixels, readable contrast. Emoji or inline SVG for pictures. One small happy animation when the main thing happens, off under prefers-reduced-motion. No header with the app's name, because the phone already shows it.
+How it looks: a small, calm tool. A light background with a hint of the accent colour, white cards with round corners, dark text of 16 to 18 pixels in the system font, generous space, readable contrast. One thing is clearly the main thing, and only that is larger. One main button in the accent colour, the others quiet, all of them at least 46 pixels tall. Inline SVG or an emoji only where a picture says more than a word. Nothing moves unless it explains something, and nothing at all under prefers-reduced-motion. No header with the app's name, because the phone already shows it.
 How it behaves: it handles what careless people do, such as an empty box, a zero, a very long word, or a double tap.`;
 
 const EDITS = `Reply in exactly this form, with as many edits as you need and nothing else:
@@ -16,7 +16,7 @@ const cut = (s, n) => String(s ?? '').slice(0, n);
 
 export const PROMPTS = {
   /** The learner's words become a small plan, with the one question they forgot and checks a robot can run. */
-  plan: ({ words }) => `A beginner described a small phone app they want. Plan version 1: useful on its own, and small enough for about 150 lines of HTML.
+  plan: ({ words }) => `A beginner described a small phone app they want. Plan version 1: it does one job from start to end, is useful on its own, and small enough for about 150 lines of HTML. Everything else they said waits for version 2.
 
 <what_they_said>
 ${cut(words, 1500)}
@@ -28,15 +28,16 @@ Reply with only this JSON:
 {
   "name": "1 to 3 words",
   "icon": "one emoji",
-  "color": "#rrggbb, one strong colour that suits the app",
+  "color": "#rrggbb, the accent colour, one that suits the app",
   "in": ["1 to 3 things the person puts in"],
   "parts": ["2 to 4 things inside the app"],
   "out": ["1 to 3 things the person gets"],
+  "later": ["0 to 4 things they asked for that wait for version 2"],
   "forgot": { "question": "the one thing they did not say that changes how the app works, at most 12 words", "options": ["2 or 3 answers, at most 6 words each"] },
   "checks": [{ "name": "what must be true, at most 8 words", "steps": [] }],
   "next": ["3 small changes they might ask for after trying it, at most 5 words each"]
 }
-Every item in "in", "parts" and "out" has at most 6 plain words.
+Every item in "in", "parts", "out" and "later" has at most 6 plain words.
 
 Write 2 or 3 checks. A small robot opens the finished app fresh for each check and does the steps in order. Each step is one object:
 {"type": "text", "into": "label of the box"}
@@ -53,7 +54,7 @@ Make one check do something careless, such as an empty box, a zero, or the same 
 ${cut(words, 1500)}
 </what_they_said>
 <plan>
-${cut(JSON.stringify({ name: plan.name, icon: plan.icon, color: plan.color, in: plan.in, parts: plan.parts, out: plan.out }, null, 1), 3000)}
+${cut(JSON.stringify({ name: plan.name, icon: plan.icon, color: plan.color, in: plan.in, parts: plan.parts, out: plan.out, 'not in version 1': plan.later }, null, 1), 3000)}
 </plan>
 <decision>
 ${cut(plan.forgot?.question, 200)} ${cut(answer, 120)}
@@ -64,7 +65,7 @@ ${cut(JSON.stringify(plan.checks, null, 1), 5000)}
 
 ${RULES}
 
-A robot runs the checks with exactly these labels. Give every button its visible text or an aria-label, and every box an aria-label. The background colour is ${cut(plan.color, 9)}.
+A robot runs the checks with exactly these labels. Give every button its visible text or an aria-label, and every box an aria-label. The accent colour is ${cut(plan.color, 9)}.
 
 Keep it under 200 lines. Reply with only the HTML, starting with <!DOCTYPE html>.`,
 

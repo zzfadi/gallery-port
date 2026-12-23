@@ -5,6 +5,27 @@
   "share": "https://zuabi.dev/courses/",
   "claude": { "endpoint": "" },
   "courses": [
-    { "id": "kiro", "file": "feed.json" }
+    { "id": "kiro", "file": "feed.json", "draft": "The videos, the questions and the labs will get better." }
+  ],
+  "follow": ["LinkedIn", "X"],
+  "home": [
+    { "title": "Tools", "icons": [
+      { "name": "Kiro", "icon": "media/apps/kiro.webp", "color": "#723ACC", "by": "Amazon", "opens": "kiro",
+        "line": "Describe an app, let Kiro build it, and stay in charge." },
+      { "name": "Claude", "icon": "media/apps/claude.webp", "color": "#D97757", "by": "Anthropic",
+        "line": "Your first real job with Claude, from the question to the finished work." },
+      { "name": "Codex", "icon": "media/apps/codex.webp", "color": "#FFFFFF", "by": "OpenAI",
+        "line": "Your first real job with Codex, from the question to the finished work." },
+      { "name": "Antigravity", "icon": "media/apps/antigravity.webp", "color": "#FFFFFF", "by": "Google",
+        "line": "Your first real job with Antigravity, from the question to the finished work." }
+    ] },
+    { "title": "Projects", "icons": [
+      { "name": "ESP32", "icon": "media/apps/espressif.webp", "color": "#FFFFFF", "by": "Espressif",
+        "line": "Put your own app on a small board with a screen." }
+    ] },
+    { "title": "Ways of working", "icons": [
+      { "name": "Patterns", "icon": "crew", "color": "yellow",
+        "line": "Run several agents at once and stay in charge of all of them." }
+    ] }
   ]
 }

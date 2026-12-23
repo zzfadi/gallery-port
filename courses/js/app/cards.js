@@ -1,11 +1,11 @@
 // Every kind of card in the feed. A card is an object the feed can drive:
 // { card, el, clip?, enter(), leave(), setLand(bool), key(event) }
-import { h, add, svg, away, mmss, plural, copyText, clamp } from '../util.js';
+import { h, add, svg, away, mmss, plural, copyText, clamp, shuffle } from '../util.js';
 import { icon } from '../icons.js';
 import { sticker, waferMark } from '../art.js';
 import { Clip } from './video.js';
 import { embedBox } from './embed.js';
-import { LABS } from '../labs/index.js';
+import { LABS, lies } from '../labs/index.js';
 
 const btn = (spec, name, label, onclick, extra = {}) =>
   h(`button.${spec}`, { type: 'button', 'aria-label': label, onclick, ...extra }, svg(icon[name]));
@@ -20,31 +20,33 @@ const shellCard = (card, kind) => h(`section.card.card-${kind}`, {
 const PLAIN = { enter() {}, leave() {}, setLand() {}, key() { return false; } };
 
 export function makeCard(card, app) {
-  const make = { cover, clip, fun: clip, quiz, lab, embed, full, mission, end }[card.type] || clip;
+  const make = { cover, clip, fun: clip, read, quiz, lab, embed, full, mission, end }[card.type] || clip;
   const view = make(card, app);
   for (const name of Object.keys(PLAIN)) view[name] ??= PLAIN[name];
   return Object.assign(view, { card, done: false });
 }
 
-/* ---------- the start of a topic ---------- */
+/* ---------- the start of a lesson ---------- */
 
 function cover(card, app) {
   const { topic } = card;
   const { content, store } = app;
-  const count = kind => topic.cards.filter(c => c.type === kind).length;
+  const count = type => topic.cards.filter(c => c.type === type && !c.later && !c.extra).length;
   const labs = count('lab');
-  const list = [count('clip') && plural(count('clip'), 'clip'), count('quiz') && plural(count('quiz'), 'question'), labs && (labs > 1 ? `${labs} labs you play` : 'a lab you play')].filter(Boolean);
+  const list = [count('clip') && plural(count('clip'), 'clip'), count('read') && plural(count('read'), 'short text'), count('quiz') && plural(count('quiz'), 'question'), labs && (labs > 1 ? `${labs} labs you play` : 'a lab you play')].filter(Boolean);
   const facts = list.length ? (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}.` : `${list[0]}.`).replace(/^a/, 'A') : '';
   const first = !store.state.started;
   const el = shellCard(card, 'cover');
   add(el,
-    h('div.cover-n', { 'aria-hidden': 'true' }, topic.n),
-    h('div.cover-sticker', { html: sticker(topic.sticker, { size: 150 }) }),
+    h('div.cover-n', { 'aria-hidden': 'true' }, topic.round ? '?' : topic.n),
+    topic.round ? null : h('div.cover-sticker', { html: sticker(topic.sticker, { size: 150 }) }),
     h('div.cover-text',
-      h('p.cover-course', topic.course.title),
-      h('h2', topic.title),
-      h('p.cover-can', 'At the end, ', topic.can.replace(/^You /, 'you ')),
-      h('p.cover-facts', `About ${plural(content.minutes(topic), 'minute')}. ${facts}`)),
+      topic.round
+        ? [h('h2', 'Do you still know it?'), h('p.cover-can', 'A few questions from lessons you did before. Answering them again, days later, is what makes them stick.')]
+        : [h('p.cover-course', topic.course.title),
+          h('h2', topic.title),
+          h('p.cover-can', 'At the end, ', topic.can.replace(/^You /, 'you ')),
+          h('p.cover-facts', `About ${plural(content.minutes(topic), 'minute')}. ${facts}`)]),
     h('button.cover-go', { type: 'button', onclick: () => app.feed.go(1) },
       h('span.finger', { 'aria-hidden': 'true' }, svg(icon.up)),
       first ? 'Swipe up to start' : 'Swipe up'));
@@ -52,6 +54,9 @@ function cover(card, app) {
 }
 
 /* ---------- clips: the course's own, and the fun ones ---------- */
+
+/** Shown on every clip with a cloned voice, unless its own picture says so. */
+export const cloned = course => `AI copy of ${course.by}’s voice`;
 
 export function rail(card, app) {
   const { store, sound } = app;
@@ -160,7 +165,8 @@ function clip(card, app) {
       h('b', who),
       card.type === 'fun' ? h('span.chip', 'Just for fun') : when),
     h('h3', card.title),
-    card.hook ? h('p', card.hook) : null);
+    card.hook ? h('p', card.hook) : null,
+    card.voice === 'clone' && !card.frame?.voiced ? h('p.clip-voice', cloned(card.topic.course)) : null);
   if (card.frame) {
     el.classList.add('framed');
     el.classList.toggle('titled', !!card.frame.titled);
@@ -193,44 +199,69 @@ function heart(el, e, app) {
   pop.addEventListener('animationend', () => pop.remove());
 }
 
+/* ---------- a picture, a piece of code or a small table, with a few words ---------- */
+
+function read(card, app) {
+  const el = shellCard(card, 'read');
+  const { by, source, licence } = card.credit || {};
+  const from = source && (by === app.content.course.credit?.by ? `Source: ${new URL(source).hostname.replace(/^www\./, '')}` : `${by}, ${licence}`);
+  add(el, h('div.read-body', { 'data-scroll': '' },
+    h('p.kicker', 'Quick read'),
+    h('h3', card.title),
+    card.rows ? h('dl.read-rows', card.rows.map(([what, text]) => h('div', h('dt', what), h('dd', text)))) : null,
+    card.code ? h('pre.read-code', h('code', card.code)) : null,
+    card.picture ? h('img.read-picture', { src: app.content.media(card.picture), alt: card.alt || '' }) : null,
+    h('p.read-text', card.text),
+    h('div.read-foot',
+      source ? h('p.read-from', away(source, {}, from, svg(icon.out))) : null,
+      rail(card, app))));
+  let timer = 0;
+  const view = {
+    el,
+    enter() { timer = setTimeout(() => app.feed.complete(view), 2500); },
+    leave() { clearTimeout(timer); },
+  };
+  return view;
+}
+
 /* ---------- questions ---------- */
 
 function quiz(card, app) {
   const { store, sound } = app;
-  const id = card.of || card.id;
   const el = shellCard(card, 'quiz');
   const why = h('div.quiz-why', { 'aria-live': 'polite' });
   const list = h('div.quiz-options');
+  const order = shuffle(card.options.map((_, i) => i)); // so nobody learns the place instead of the answer
   let answered = false;
 
-  const choose = (i, b) => {
+  const choose = i => {
     if (answered) return;
     answered = true;
     const right = i === card.right;
-    store.answer(id, right);
+    store.answer(card, right);
     el.classList.add('answered', right ? 'was-right' : 'was-wrong');
     list.querySelectorAll('button').forEach((o, n) => {
-      o.classList.toggle('right', n === card.right);
-      o.classList.toggle('wrong', n === i && !right);
+      o.classList.toggle('right', order[n] === card.right);
+      o.classList.toggle('wrong', order[n] === i && !right);
       o.setAttribute('aria-disabled', 'true');
     });
     right ? sound.right() : sound.wrong();
     why.replaceChildren(
       h('b', right ? 'Yes.' : 'Not this time.'), ' ', card.why,
-      right ? '' : h('span.quiz-later', ' This one comes back later.'));
+      right ? '' : h('span.quiz-later', card.retry ? ' It comes back another day.' : ' It comes back before the end.'));
     if (right) app.view.pulse?.();
+    body.scrollTop = body.scrollHeight; // on a very small phone the answer is further down
     app.feed.complete(view);
     if (!right && !card.retry) app.feed.askAgain(card);
     app.feed.nudge();
   };
 
-  card.options.forEach((text, i) => {
-    const b = h('button.option', { type: 'button', onclick: () => choose(i, b) }, h('span.key', { 'aria-hidden': 'true' }, 'ABCD'[i]), h('span', text));
-    list.append(b);
-  });
+  order.forEach((i, n) => list.append(
+    h('button.option', { type: 'button', onclick: () => choose(i) }, h('span.key', { 'aria-hidden': 'true' }, 'ABCD'[n]), h('span', card.options[i]))));
+  const body = h('div.quiz-body', { 'data-scroll': '' });
   add(el,
-    h('div.quiz-body',
-      h('p.kicker', card.back ? `From “${card.back}”` : card.retry ? 'Once more' : 'Quick question'),
+    add(body,
+      h('p.kicker', card.retry ? 'Once more' : card.back ? `From “${card.back}”` : 'Quick question'),
       h('h3', card.q), list, why));
   const view = {
     el,
@@ -253,40 +284,45 @@ function lab(card, app) {
   const el = shellCard(card, 'lab');
   el.dataset.lab = card.lab;
   const best = h('p.lab-best');
+  const go = h('span');
   const show = () => {
     const r = app.store.state.labs[card.lab];
-    best.replaceChildren(...(r ? [stars(r.best), h('span', r.note || 'Played')] : []));
+    const half = app.store.state.begun[card.lab];
+    best.replaceChildren(...(r ? [stars(r.best)] : []), ...(half ? [h('span', roundsDone(half))] : r ? [h('span', r.note || 'Played')] : []));
+    go.textContent = half ? 'Go on' : 'Play';
   };
   show();
   add(el,
     h('div.lab-art', { html: meta.art, 'aria-hidden': 'true' }),
     h('div.lab-text',
-      h('p.kicker', meta.wide ? 'Lab, played sideways' : 'Lab'),
+      h('p.kicker', meta.wide ? 'Lab, played sideways' : 'Lab', card.topic.course.draft ? h('span.badge', 'Draft') : null),
       h('h3', meta.title),
       h('p', meta.line),
       best,
-      h('button.big', { type: 'button', onclick: () => app.playLab(card.lab, { from: view }) }, svg(icon.play), 'Play')));
+      h('button.big', { type: 'button', onclick: () => app.playLab(card.lab, { from: view }) }, svg(icon.play), go)));
   let timer = 0;
   const view = {
     el,
     enter() {
       show();
-      // Sliding into a sideways lab turns the phone, once you have really stopped here.
-      if (meta.wide && app.view.canTurn()) timer = setTimeout(() => app.turn('land', { auto: true }), 620);
+      // Sliding into a lab that is played sideways turns the phone, once you have really stopped here.
+      const lie = () => { app.feed.busy ? timer = setTimeout(lie, 150) : app.turn('land', { auto: true }); };
+      if (app.view.canTurn() && lies(meta, app.view)) timer = setTimeout(lie, 620);
     },
-    leave() {
-      clearTimeout(timer);
-      if (meta.wide) app.unturn();
-    },
+    leave() { clearTimeout(timer); },
     key(e) {
       if (e.key !== 'Enter') return false;
       app.playLab(card.lab, { from: view });
       return true;
     },
+    paint: show,
     finished() { show(); app.feed.complete(view); app.feed.nudge(); },
   };
   return view;
 }
+
+/** A lab that somebody left in the middle. */
+export const roundsDone = ({ done, of }) => `${done} of ${of} rounds done`;
 
 export const stars = n => h('span.stars', { role: 'img', 'aria-label': `${n} of 3 stars` },
   [1, 2, 3].map(i => svg(`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.7l2.5 5.3 5.8.7-4.3 4 1.2 5.8L10 14.6l-5.2 2.9L6 11.7l-4.3-4 5.8-.7z" fill="${i <= n ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`)));
@@ -300,7 +336,7 @@ function embed(card, app) {
     h('div.embed-body',
       box.el,
       h('div.embed-text',
-        h('p.kicker', card.mine ? 'Added by you' : `Recommended, by ${card.by}`),
+        h('p.kicker', card.mine ? 'Added by you' : card.extra ? `If you want more: ${plural(Math.round(card.secs / 60), 'minute')} by ${card.by}` : `Recommended, by ${card.by}`),
         h('h3', card.title),
         card.hook ? h('p', card.hook) : null,
         h('p.embed-links',
@@ -362,7 +398,7 @@ function full(card, app) {
       if (player.failed) { el.classList.add('no-video'); setTimeout(() => app.feed.current === view && app.feed.complete(view), 8000); return; }
       if (el.classList.contains('started')) { player.paused = true; el.classList.add('is-paused'); }
     },
-    leave() { player.leave(); app.unturn(); },
+    leave() { player.leave(); },
     setLand(on) { player.setLand(on); },
     key(e) { if (e.key === ' ') { el.classList.contains('started') ? player.toggle() : play.click(); return true; } return false; },
   };
@@ -387,8 +423,8 @@ function mission(card, app) {
     if (now) { app.sound.right(); app.view.pulse?.(); app.feed.nudge(); }
   });
   show();
-  add(el, h('div.mission-body',
-    h('p.kicker', 'Off the phone, on your Mac'),
+  add(el, h('div.mission-body', { 'data-scroll': '' },
+    h('p.kicker', card.where ? `Off the phone, ${card.where}` : 'Off the phone'),
     h('h3', card.title),
     h('p.mission-text', card.text),
     card.links?.length ? h('ul.mission-links', card.links.map(l => h('li', away(l.url, {}, l.label, svg(icon.out))))) : null,
@@ -396,48 +432,77 @@ function mission(card, app) {
   return { el, enter: () => app.feed.complete(app.feed.current) };
 }
 
-/* ---------- the end of a topic ---------- */
-
-const ENOUGH = .7; // the sticker is for people who did the topic, not for people who flicked through it
+/* ---------- the end of a lesson ---------- */
 
 function end(card, app) {
   const { topic } = card;
   const { store, content, sound } = app;
+  if (topic.round) return stop(card, app);
   const el = shellCard(card, 'end');
   const paint = () => {
     const { state } = store;
-    const takes = [...new Set(topic.cards.filter(c => c.type === 'clip' && c.take).map(c => c.take))].slice(0, 3);
-    const qs = topic.cards.filter(c => c.type === 'quiz');
-    const right = qs.filter(q => state.quiz[q.id]?.right).length;
-    const p = content.progress(topic, state);
-    const got = p.part >= ENOUGH || !!state.stickers[topic.id];
+    const steps = content.steps(topic, state);
+    const open = steps.filter(s => !s.done);
+    const got = !open.length || !!state.stickers[topic.id];
     const next = content.nextTopic(topic.id);
-    const missed = topic.cards.find(c => !state.seen[c.id] && (state.prefs.fun || c.type !== 'fun'));
-    const onward = next
-      ? h('button', { type: 'button', class: got ? 'big' : 'ghost', onclick: () => app.openTopic(next.id) }, `Next: ${next.title}`)
-      : h('button', { type: 'button', class: got ? 'big' : 'ghost', onclick: () => app.show('you') }, 'See everything you did');
+    const asked = idea => topic.cards.find(c => c.type === 'quiz' && c.idea === idea.id) || idea.questions[0];
+    const back = ({ idea, lab }) => app.openCard((lab || asked(idea)).id);
+    const kept = steps.filter(s => s.kept).length;
     el.classList.toggle('not-yet', !got);
     el.replaceChildren(h('div.end-body', { 'data-scroll': '' },
-      h('div.end-sticker', { html: sticker(topic.sticker, { size: 132 }) }),
-      h('h3', got ? 'Topic done' : 'The end, almost'),
-      h('p.end-line', got
-        ? app.view.canFlip?.() ? 'The sticker is on the back of your phone.' : 'The sticker is yours.'
-        : `You skipped ${plural(p.total - p.done, 'card')}. Do a few more and the sticker is yours.`),
-      h('ul.end-takes', takes.map(t => h('li', t))),
-      h('p.end-score', `Questions right: ${right} of ${qs.length}`),
+      h('div.end-head',
+        h('div.end-sticker', { html: sticker(topic.sticker + (state.gold[topic.id] ? ':gold' : ''), { size: 132 }) }),
+        h('div',
+          h('h3', got ? 'Lesson done' : open.length < steps.length ? 'Almost' : 'Still open'),
+          h('p.end-line', got
+            ? app.view.canFlip?.() ? 'The sticker is on the back of your phone.' : 'The sticker is yours.'
+            : 'The sticker needs a right answer about every idea, and the lab.'),
+          kept ? h('p.end-score', `${plural(kept, 'idea has', 'ideas have')} stuck for good.`) : null)),
+      fades(h('ul.end-steps', { 'data-scroll': '' }, steps.map(s => h('li', { class: s.done ? 'done' : '' },
+        svg(s.done ? icon.check : icon.next),
+        s.done ? h('span', named(s)) : h('button', { type: 'button', onclick: () => back(s) }, named(s)))))),
       h('div.end-go',
-        got ? null : h('button.big', { type: 'button', onclick: () => app.openCard(missed.id) }, 'Back to what I skipped'),
-        onward,
+        got ? null : h('button.big', { type: 'button', onclick: () => back(open[0]) }, 'Back to what is open'),
+        next
+          ? h('button', { type: 'button', class: got ? 'big' : 'ghost', onclick: () => app.feed.go(1) }, `Next: ${next.title}`)
+          : h('button', { type: 'button', class: got ? 'big' : 'ghost', onclick: () => app.show('you') }, 'See everything you did'),
+        content.courses.length > 1 ? h('button.ghost', { type: 'button', onclick: () => app.show('topics') }, 'Another course') : null,
         got ? h('button.ghost', { type: 'button', onclick: () => app.show('home') }, 'Stop here for today') : null)));
     return got;
   };
+  /** One line for each idea: what to remember, in the words of its first clip. */
+  const named = ({ idea, lab }) => (lab ? `Lab: ${LABS[lab.lab].title}` : idea.take || idea.teach.find(c => c.take)?.take || idea.say);
   paint();
   return {
     el,
+    paint,
     enter() {
       if (!paint()) return;
       const before = app.stickers();
       if (store.finishTopic(topic.id, topic.course.classicDone)) { sound.win(); app.view.celebrate(before, app.stickers()); el.classList.add('first'); }
     },
   };
+}
+
+/** A list that is cut off fades out at its lower edge, so everybody sees that there is more. */
+function fades(list) {
+  const look = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 2);
+  list.addEventListener('scroll', look, { passive: true });
+  new ResizeObserver(look).observe(list);
+  return list;
+}
+
+/** The end of a round of old questions. A real stop: nothing new waits below. */
+function stop(card, app) {
+  const el = shellCard(card, 'end');
+  const paint = () => el.replaceChildren(h('div.end-body', { 'data-scroll': '' },
+    h('div.end-head', h('div',
+      h('h3', 'That is it for today'),
+      h('p.end-line', 'What you knew can rest for longer now. What you missed comes back tomorrow.'))),
+    h('div.end-go',
+      h('button.big', { type: 'button', onclick: () => app.show('home') }, 'Stop here for today'),
+      app.content.due(app.store).length ? h('button.ghost', { type: 'button', onclick: () => app.openTopic(card.topic.id) }, 'A few more') : null,
+      h('button.ghost', { type: 'button', onclick: () => app.show('you') }, 'See everything you did'))));
+  paint();
+  return { el, paint };
 }

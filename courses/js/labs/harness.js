@@ -41,13 +41,34 @@ export async function testApp(html, checks, { place, on = {}, pace = 1, stopped 
   };
   const crash = () => (frame.errors.length ? `The app crashed: ${frame.errors[0]}` : '');
 
+  /** Looks until what it wants is there. A slow computer needs longer for everything, so it gives up only when nothing on the
+      screen has changed for a while. */
+  const watch = async want => {
+    let seen = await frame.ask('look');
+    const began = performance.now();
+    let changed = began;
+    while (!seen.late && !want(seen) && !crash() && !stopped()) {
+      const now = performance.now();
+      if (now - changed > 1800 || now - began > 4500) break;
+      await wait(120);
+      const next = await frame.ask('look');
+      if (next.text !== seen.text) changed = performance.now();
+      seen = next;
+    }
+    return seen;
+  };
+
   const step = async s => {
     if (s.wait) { await wait(Math.min(2500, +s.wait || 0)); return ''; }
-    const { parts = [], text = '', late } = await frame.ask('look');
+    const typing = s.type !== undefined;
+    const name = typing ? s.into : s.tap;
+    const says = (text, texts) => list(texts).find(t => plain(text).includes(plain(t)));
+    const { parts = [], text = '', late } = await watch(now => {
+      if (name !== undefined) return find(now.parts || [], name, typing);
+      return s.see !== undefined ? says(now.text, s.see) !== undefined : says(now.text, s.hide) === undefined;
+    });
     if (late) return 'The app stopped answering.';
-    if (s.tap !== undefined || s.type !== undefined) {
-      const typing = s.type !== undefined;
-      const name = typing ? s.into : s.tap;
+    if (name !== undefined) {
       const part = find(parts, name, typing);
       if (!part) return `There is no ${typing ? 'box' : 'button'} called ${quote(name)}. I can see: ${parts.filter(p => field(p) === typing).map(p => quote(p.label)).slice(0, 8).join(', ') || 'none'}.`;
       const at = await frame.ask('where', { i: part.i });
@@ -58,16 +79,11 @@ export async function testApp(html, checks, { place, on = {}, pace = 1, stopped 
       await wait(110 * pace);
       return '';
     }
-    const now = plain(text);
     if (s.see !== undefined) {
-      if (list(s.see).some(t => now.includes(plain(t)))) return '';
-      return `The screen should say ${list(s.see).slice(0, 3).map(quote).join(' or ')}. It says: ${quote(text.slice(0, 60))}`;
+      return says(text, s.see) !== undefined ? '' : `The screen should say ${list(s.see).slice(0, 3).map(quote).join(' or ')}. It says: ${quote(text.slice(0, 60))}`;
     }
-    if (s.hide !== undefined) {
-      const bad = list(s.hide).find(t => now.includes(plain(t)));
-      return bad ? `The screen says ${quote(bad)}.` : '';
-    }
-    return '';
+    const bad = says(text, s.hide);
+    return bad === undefined ? '' : `The screen says ${quote(bad)}.`;
   };
 
   on.start?.(OPENS);

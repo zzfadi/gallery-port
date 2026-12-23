@@ -7,7 +7,7 @@ const SITES = {
   youtube: {
     name: 'YouTube',
     url: id => `https://www.youtube.com/watch?v=${id}`,
-    src: id => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`,
+    src: (id, { start, end }) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0${start ? `&start=${start}` : ''}${end ? `&end=${end}` : ''}`,
     thumb: id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
     test: /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/,
   },
@@ -36,10 +36,14 @@ export function readLink(text) {
   return null;
 }
 
+const plain = video => String(video).replace(/[^\w-]/g, '');
+/** The page a video has on its own site. */
+export const watchPage = card => (SITES[card.site] || SITES.youtube).url(plain(card.video));
+
 export function embedBox(card, app, onPlay) {
   const s = SITES[card.site] || SITES.youtube;
-  const id = String(card.video).replace(/[^\w-]/g, '');
-  const url = s.url(id);
+  const id = plain(card.video);
+  const url = watchPage(card);
   const allowed = app.content.config.youtube !== false;
   const el = h('div.embed-box', { class: card.tall || s.tall ? 'embed-box tall' : 'embed-box' });
   let frame = null;
@@ -56,7 +60,7 @@ export function embedBox(card, app, onPlay) {
   const start = () => {
     onPlay?.();
     frame = h('iframe', {
-      src: s.src(id),
+      src: s.src(id, card),
       title: card.title,
       allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
       allowfullscreen: true,

@@ -1,167 +1,167 @@
-// Lab 3, "Skill, plugin or app?". Things arrive, you throw them into the right bin before the time runs out.
-import { h, svg, wait, shuffle, clamp } from '../util.js';
-import { icon } from '../icons.js';
+// Lab 6, "Skill, plugin or app?". Round 1: six people ask for something, and what they call it is often not what they need.
+// Round 2: describe a skill so that the agent fetches it at the right moment. You can test it once, then it goes to work.
+// Round 3: pack the box for others. All of it stands in sort-jobs.js.
+import { h, pick, plural, shuffle, away } from '../util.js';
+import { tool, log } from './tool.js';
+import { ASKS, WAKES, BOXES } from './sort-jobs.js';
 
-const BINS = [
-  { id: 'skill', name: 'Skill', is: 'one thing it knows how to do', color: '#FFD43B', key: 'text', why: 'One piece of know-how. That is a skill.' },
-  { id: 'plugin', name: 'Plugin', is: 'a box of skills and tools', color: '#9BE3B4', key: 'grid', why: 'Several parts in one package. That is a plugin. Kiro calls it a power.' },
-  { id: 'app', name: 'App', is: 'has its own screen', color: '#FF7A59', key: 'phone', why: 'It has pages of its own, or runs by itself. That is an app.' },
+const THINGS = { ask: ['Nothing new', 'just ask the agent'], skill: ['A skill', 'a page of know-how'], plugin: ['A plugin', 'a box with skills and tools'], app: ['An app', 'a place with a screen'] };
+const FITS = { ask: 'just ask', skill: 'a skill', plugin: 'a plugin', app: 'an app' };
+const KNOW = [
+  'A skill is a page of text with know-how. The agent fetches it when it needs it.',
+  'A plugin is a box with skills and tools in it. Whoever installs it has all of them.',
+  'An app is a place where people look, tap and decide. The agent works behind it.',
 ];
-const THINGS = [
-  ['One page on how we name our invoices', 'skill'],
-  ['A calendar screen where the agent books patients', 'app'],
-  ['Six skills and a server that reads Jira, in one package', 'plugin'],
-  ['The steps to cut a long video into a vertical one', 'skill'],
-  ['A Kiro power you import from GitHub', 'plugin'],
-  ['A dashboard that refreshes itself every morning', 'app'],
-  ['How to read our error codes', 'skill'],
-  ['Agent instructions, four skills and an MCP server', 'plugin'],
-  ['Three pages, a back end and a job that runs at night', 'app'],
-  ['When to use a table, and when not to', 'skill'],
+const LEARNED = [
+  'It happens once: just ask. You explain it each time: a skill. The agent lacks a tool, and others want the same: a plugin. People look and decide on a screen: an app.',
+  'The agent decides by the name and the description alone. Say which tasks it’s for, and which not. Too wide, and it comes all the time. A word out of one message, and it fits only that one.',
+  'Into the box goes what others need and can’t guess. What stays out: keys, folders that only you have, and other people’s data.',
 ];
+const RANK = ['Round 1 of 3', 'Round 2 of 3', 'Round 3 of 3'];
+const GO_ON = [['Go on', 'enter', 'main']];
 
 export default function (ctx) {
-  const { root, sound, env } = ctx;
-  root.dataset.color = 'forest';
-  const list = [THINGS[0], ...shuffle(THINGS.slice(1))];
-  let i = -1;
-  let score = 0;
-  let card = null;
-  let open = false;
+  const { sound, store } = ctx;
+  const plays = store.state.labs.sort?.plays || 0;
+  const list = log(ctx, 'What happened');
+  const t = tool(ctx, list.el);
+  const { ask, choose, page } = t;
   let over = false;
-  let timer = 0;
+  const sum = { slips: 0, ...t.kept };
+  const li = (state, name, ...text) => h('li', { 'data-state': state }, name, h('small', text));
 
-  const count = h('span.sort-n');
-  const say = h('p.sort-says', { 'aria-live': 'polite' }, 'Throw the card, tap a bin, or press 1, 2, 3.');
-  const place = h('div.sort-place');
-  const bins = BINS.map((b, n) => h('button.bin', { type: 'button', style: { '--c': b.color }, onclick: () => send(n) },
-    h('span.bin-ic', svg(icon[b.key])), h('b', b.name), h('small', b.is)));
-  const bar = h('i');
-  root.append(h('div.sort', h('div.sort-top', count, h('div.sort-bar', bar)), place, say, h('div.bins', bins)));
-
-  function deal() {
-    i++;
-    if (i >= list.length) return done();
-    count.textContent = `${i + 1} of ${list.length}`;
-    const secs = Math.max(4.2, 9.5 - i * .55);
-    card = h('div.thing', h('p', list[i][0]));
-    place.replaceChildren(card);
-    open = true;
-    bar.style.transition = 'none';
-    bar.style.transform = 'scaleX(1)';
-    void bar.offsetWidth;
-    if (!env.reduced) { bar.style.transition = `transform ${secs}s linear`; bar.style.transform = 'scaleX(0)'; }
-    clearTimeout(timer);
-    // with reduced motion there is no clock: thinking is allowed
-    if (!env.reduced) timer = setTimeout(() => open && miss('Too slow. '), secs * 1000);
-    grab(card);
+  /* ---------- round 1: what do they need? ---------- */
+  /** Six people: everything is needed at least once. */
+  function people() {
+    if (plays < 2) return ASKS.slice(plays * 6, plays * 6 + 6);
+    const some = shuffle(ASKS);
+    const each = Object.keys(THINGS).map(k => some.find(a => a.fits === k));
+    return shuffle([...each, ...some.filter(a => !each.includes(a)).slice(0, 2)]);
   }
-
-  const right = () => BINS.findIndex(b => b.id === list[i][1]);
-
-  function fly(node, n, spin = 0) {
-    const a = place.getBoundingClientRect();
-    const b = bins[n].getBoundingClientRect();
-    const [ax, ay] = ctx.view.toLocal(a.left + a.width / 2, a.top + a.height / 2);
-    const [bx, by] = ctx.view.toLocal(b.left + b.width / 2, b.top + b.height * .3);
-    node.style.transition = 'transform .38s cubic-bezier(.4, 0, .8, .6), opacity .12s .3s';
-    node.style.transform = `translate(${bx - ax}px, ${by - ay}px) rotate(${spin}deg) scale(.18)`;
-    node.style.opacity = 0;
-  }
-
-  async function send(n) {
-    if (!open) return;
-    if (n !== right()) return miss('', n);
-    open = false;
-    clearTimeout(timer);
-    score++;
-    fly(card, n, (n - 1) * 90);
-    await wait(env.reduced ? 0 : 330);
+  async function one() {
+    const six = people();
+    await page('Start', [h('p.t-cap', RANK[0]), h('h2', 'What do they need?'),
+      h('p', 'Six people want something from you, and some of them think they know what it’s called. Decide what you build, or if you build anything at all. The smallest thing that does it is the right one.'),
+      h('div.t-job', h('p.t-cap', 'What you know'), t.know(KNOW))]);
+    const wrong = [];
+    for (const [i, a] of six.entries()) {
+      if (over) return;
+      t.title(`Round 1, ${i + 1} of 6`, a.who);
+      t.facts(KNOW);
+      list.clear(h('li.o-ask', h('p', a.says)));
+      const it = await choose('part', h('h3', 'What do you build?'), Object.entries(THINGS).map(([id, [name, what]]) => [h('span.o-thing', h('b', name), h('small', what)), id]));
+      if (over) return;
+      const good = it === a.fits;
+      list.add(h('li.t-run', `${THINGS[it][0]}. Some time later:`));
+      list.add(h('li.t-end', { 'data-state': good ? 'good' : 'harm' }, good ? 'That’s what they needed.' : a[it]));
+      sound[good ? 'right' : 'wrong']();
+      if (!good) { wrong.push([a, it]); sum.slips++; }
+      await ask('told', [h('p.t-cap', good ? 'That fits' : 'What fits'), h('h3', a.fits === 'ask' ? 'Nothing new, just ask' : THINGS[a.fits][0]), h('p', a.why)], GO_ON);
+    }
     if (over) return;
-    sound.right();
-    bins[n].classList.remove('yum');
-    void bins[n].offsetWidth;
-    bins[n].classList.add('yum');
-    say.textContent = BINS[n].why;
-    await wait(env.reduced ? 900 : 620);
-    if (!over) deal();
+    await page('Next round', [h('p.t-cap', RANK[0]), h('h2', ['All six', 0, 0, 0, 0, 0, 'None of the six'][wrong.length] ? `${wrong.length ? 'None of the six' : 'All six'} got what they need` : `${6 - wrong.length} of 6 got what they need`),
+      h('p.t-learned', LEARNED[0]),
+      h('ul.t-sum.two', six.map(a => {
+        const bad = wrong.find(w => w[0] === a);
+        return li(bad ? 'harm' : 'good', `${a.who}: ${FITS[a.fits]}`, bad ? a[bad[1]] : a.why);
+      }))]);
   }
 
-  async function miss(lead, n) {
-    open = false;
-    clearTimeout(timer);
-    sound.wrong();
-    const r = right();
-    if (n != null) { bins[n].classList.add('nope'); setTimeout(() => bins[n].classList.remove('nope'), 500); }
-    card.style.transition = '';
-    card.style.transform = '';
-    card.classList.add('wrong');
-    say.textContent = lead + BINS[r].why;
-    bins[r].classList.add('here');
-    await wait(1900);
-    if (over) return;
-    fly(card, r);
-    await wait(380);
-    bins[r].classList.remove('here');
-    if (!over) deal();
-  }
+  /* ---------- round 2: when does it wake up? ---------- */
+  async function two() {
+    const w = WAKES[plays] || pick(WAKES);
+    const on = new Set();
+    const has = (m, tag) => m[2].split(' ').includes(tag);
+    const why = m => [...on].find(p => !p[2] && has(m, p[1]))?.[0] || (has(m, 'name') && 'name');
+    const came = m => !!why(m) && ![...on].some(p => p[2] && has(m, p[1]));
+    const missed = m => m[1] !== came(m);
+    const text = () => w.parts.filter(p => on.has(p)).map(p => p[0]).join(' ');
+    const says = m => (came(m)
+      ? (m[1] ? 'It came.' : why(m) === 'name' ? 'It came, because of its name.' : `It came, because of: ${why(m)}`)
+      : m[1] ? 'It stayed away. Nothing in the description fits.' : 'It stayed away.');
+    const results = (all, two) => h(two ? 'ul.t-sum.two' : 'ul.t-sum', [...all.filter(missed), ...all.filter(m => !missed(m))].map(m => li(missed(m) ? 'harm' : 'good', `“${m[0]}”`, says(m))));
 
-  /** Pick the card up and throw it. The direction it leaves in decides the bin. */
-  function grab(node) {
-    node.addEventListener('pointerdown', e => {
-      if (!open) return;
-      const [x0, y0] = ctx.local(e);
-      let p = [[x0, y0, e.timeStamp]];
-      node.style.transition = 'none';
-      node.classList.add('held');
-      const move = ev => {
-        const [x, y] = ctx.local(ev);
-        p.push([x, y, ev.timeStamp]);
-        if (p.length > 5) p.shift();
-        node.style.transform = `translate(${x - x0}px, ${y - y0}px) rotate(${clamp((x - x0) * .09, -24, 24)}deg)`;
-        aim(x - x0, y - y0);
+    /** Put the description together. After the test it also shows what went wrong there. */
+    const write = (label, cap, title, tested) => page(label, (leave, next) => {
+      const shown = h('div.t-thing.o-text', { role: 'status' });
+      const paint = () => {
+        shown.replaceChildren(h('code', `name: ${w.name}`), h('code', 'description: ', on.size ? text() : h('i', 'still empty')));
+        next.disabled = !on.size;
       };
-      const up = ev => {
-        removeEventListener('pointermove', move);
-        removeEventListener('pointerup', up);
-        removeEventListener('pointercancel', up);
-        node.classList.remove('held');
-        bins.forEach(b => b.classList.remove('aim'));
-        if (!open) return;
-        const [x, y] = ctx.local(ev);
-        const [px, py, pt] = p[0];
-        const dt = Math.max(12, ev.timeStamp - pt);
-        const n = target((x - x0) + (x - px) / dt * 130, (y - y0) + (y - py) / dt * 130);
-        if (n == null) { node.style.transition = ''; node.style.transform = ''; } else send(n);
-      };
-      addEventListener('pointermove', move);
-      addEventListener('pointerup', up);
-      addEventListener('pointercancel', up);
+      const rows = w.parts.map((p, n) => {
+        const b = h('button.t-set', { type: 'button', role: 'switch', 'data-key': String(n + 1), 'aria-checked': String(on.has(p)), onclick: () => {
+          if (!on.delete(p)) on.add(p);
+          b.setAttribute('aria-checked', String(on.has(p)));
+          sound.tick();
+          paint();
+        } }, h('i'), h('span', p[0]));
+        return b;
+      });
+      paint();
+      return h('div.t-desk', h('div.t-desk-a', h('p.t-cap', cap), h('h2', title), shown), h('div.t-sets.o-parts', rows),
+        tested?.length ? h('div.t-desk-b', h('p.t-cap', 'What went wrong in the test'), results(tested)) : null);
     });
-  }
-  function target(dx, dy) {
-    if (Math.hypot(dx, dy) < 74) return null;
-    if (dy < -Math.abs(dx) * .4) return null;
-    return dx < -Math.max(42, dy * .42) ? 0 : dx > Math.max(42, dy * .42) ? 2 : 1;
-  }
-  const aim = (dx, dy) => { const n = target(dx, dy); bins.forEach((b, k) => b.classList.toggle('aim', k === n)); };
 
-  function done() {
-    place.replaceChildren();
+    await page('Start', [h('p.t-cap', RANK[1]), h('h2', 'When does it wake up?'), h('p', w.brief),
+      h('p', 'Put the description together, and test it with eight messages. After that you can change it once, and then it goes to work.')]);
+    if (over) return;
+    await write('Test it', RANK[1], 'What do you write there?');
+    if (over) return;
+    const bad = w.test.filter(missed);
+    await page('Go on', [h('p.t-cap', `${RANK[1]}, the test`), h('h2', `${8 - bad.length} of 8 went right`), results(w.test, true)]);
+    if (over) return;
+    await write('Put it to work', `${RANK[1]}, after the test`, 'Do you change anything?', bad);
+    if (over) return;
+    const slip = w.week.filter(missed);
+    sum.slips += slip.length;
+    sound[slip.length ? 'wrong' : 'right']();
+    await page('Next round', [h('p.t-cap', `${RANK[1]}, a week with other messages`), h('h2', `${8 - slip.length} of 8 went right`), h('p.t-learned', LEARNED[1]), results(w.week, true)]);
+  }
+
+  /* ---------- round 3: what goes into the box? ---------- */
+  const PUT = { in: 'in the box', fix: 'fixed, in the box', out: 'left out' };
+  async function three() {
+    const box = BOXES[plays] || pick(BOXES);
+    const files = plays ? shuffle(box.files) : box.files;
+    await page('Start', [h('p.t-cap', RANK[2]), h('h2', 'Pack the box'), h('p', box.brief)]);
+    list.clear();
+    t.facts(['In: it goes in as it is.', 'Fix it: it goes in, but you change something first.', 'Out: it stays with you.']);
+    const did = new Map();
+    for (const [i, f] of files.entries()) {
+      if (over) return;
+      t.title(`Round 3, file ${i + 1} of ${files.length}`, box.name);
+      const it = await ask('file', [h('p.t-cap', 'Does this go in?'), h('div.t-thing', h('code', f.file), h('pre', f.shows.map(l => h('span', l))))],
+        [['In', 'i', '', 'in'], ['Fix it, then in', 'f', 'ever', 'fix'], ['Out', 'o', '', 'out']]);
+      if (over) return;
+      did.set(f, it);
+      sound.tick();
+      list.add(h('li.g-did', h('code', f.file), h('small', PUT[it])));
+    }
+    const right = f => did.get(f) === f.do || did.get(f) === f.also;
+    const harm = files.filter(f => !right(f) && f.bad[did.get(f)]);
+    sum.slips += harm.length;
+    sound[harm.length ? 'wrong' : 'right']();
+    const real = f => (f.real ? away(f.real[1], {}, f.real[0]) : null);
+    await page('Finish', [h('p.t-cap', `${RANK[2]}, a week later`), h('h2', harm.length ? `${box.done}, and ${plural(harm.length, 'thing')} went wrong` : `${box.done}, and it works`),
+      h('p.t-learned', LEARNED[2]),
+      h('ul.t-sum',
+        harm.map(f => li('harm', h('code', f.file), `${f.bad[did.get(f)]} `, real(f))),
+        files.filter(f => right(f) && f.do !== 'in').map(f => li('good', h('code', f.file), `${f.why} `, real(f))),
+        files.filter(f => !right(f) && !harm.includes(f)).map(f => li('lost', h('code', f.file), 'There was nothing to fix.')))]);
+  }
+
+  t.rounds([one, two, three], sum, () => {
+    const { slips } = sum;
+    const title = slips ? `${plural(slips, 'mistake')} in three rounds` : 'Everything in its place';
     ctx.finish({
-      stars: score >= 9 ? 3 : score >= 7 ? 2 : 1,
-      title: score === list.length ? 'All in the right place' : `${score} of ${list.length}`,
-      lines: ['A skill is one thing the agent knows. A plugin is a box of those. An app gives the agent a place to work.'],
-      note: `${score} of ${list.length} right`,
+      stars: slips < 3 ? 3 : slips < 8 ? 2 : 1,
+      title,
+      lines: [
+        'Build the smallest thing that does it. First just ask, then a skill, then a plugin, then an app.',
+        'The agent finds a skill only by its description, and others get only what is in the box.',
+      ],
+      note: title,
     });
-  }
-
-  ctx.key = e => {
-    const n = { 1: 0, 2: 1, 3: 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
-    if (n == null) return false;
-    send(n);
-    return true;
-  };
-  deal();
-  return () => { over = true; clearTimeout(timer); };
+  });
+  return () => { over = true; t.stop(); list.stop(); };
 }

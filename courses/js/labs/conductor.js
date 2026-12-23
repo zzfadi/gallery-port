@@ -1,265 +1,384 @@
-// Lab 6, "Conductor". One goal, twelve tasks, up to four workers at once.
-// You learn the four habits from the lesson by needing them: separate copies, the bell, steering by comment, and cost.
-import { h, svg, wait, clamp, pick } from '../util.js';
-import { icon } from '../icons.js';
+// Lab 5, "Conductor". One goal, split into tasks, and each task has a worker of its own.
+// Round 1: who can start now, and who has to wait for somebody? Round 2: they report. Is it done, is it on its way, or lost?
+// Round 3: three workers, eight tasks, from nine to noon. They go on while you read. All of it stands in conductor-jobs.js.
+import { h, pick, plural, shuffle, away } from '../util.js';
+import { tool } from './tool.js';
+import { CHAT, PROJECTS, REAL } from './conductor-jobs.js';
 
-// area = the folder a task works in. needs = tasks that must be done first. hard = slow for the cheap model.
-const TASKS = [
-  { id: 'plan', col: 0, row: 1, name: 'Write the plan', area: 'docs', size: 3 },
-  { id: 'menu', col: 1, row: 0, name: 'Menu page', area: 'pages', size: 7, needs: ['plan'] },
-  { id: 'cart', col: 1, row: 1, name: 'Order button', area: 'pages', size: 6, needs: ['plan'] },
-  { id: 'data', col: 1, row: 2, name: 'Order database', area: 'server', size: 8, hard: true, needs: ['plan'] },
-  { id: 'photos', col: 2, row: 0, name: 'Food photos', area: 'pages', size: 6, needs: ['menu'] },
-  { id: 'pay', col: 2, row: 1, name: 'Payment', area: 'server', size: 9, hard: true, needs: ['cart', 'data'] },
-  { id: 'mail', col: 2, row: 2, name: 'Receipt by email', area: 'server', size: 6, needs: ['data'] },
-  { id: 'look', col: 3, row: 0, name: 'Phone layout', area: 'pages', size: 6, needs: ['photos'] },
-  { id: 'test', col: 3, row: 1, name: 'Test an order', area: 'tests', size: 7, needs: ['pay'] },
-  { id: 'help', col: 3, row: 2, name: 'Help page', area: 'docs', size: 5, needs: ['mail'] },
-  { id: 'fix', col: 4, row: 0, name: 'Fix what broke', area: 'tests', size: 6, needs: ['test', 'look'] },
-  { id: 'ship', col: 4, row: 1, name: 'Turn it on', area: 'server', size: 4, needs: ['fix', 'help'] },
+const RANK = ['Round 1 of 3', 'Round 2 of 3', 'Round 3 of 3'];
+const LEARNED = [
+  'Start at once what needs nothing from the others, each in its own copy. If several build on the same thing, one worker decides it first.',
+  '“Done” is what a worker says. Its log shows if it’s true. So agree before it starts on how you will see that it’s done.',
+  'A worker that asks you stands still until you answer. One that goes the wrong way won’t tell you, so look into the logs yourself. One that does its job, you leave alone.',
 ];
-const COST = .8; // credits a second for one worker on Auto
-const FACES = ['#FFD43B', '#FF7A59', '#B7A8FF', '#9BE3B4'];
-const DRIFT = {
-  menu: ['Adding a page about the history of soup', 'No history page. Just today’s menu.'],
-  mail: ['Writing the receipt as a poem', 'Plain receipt, please. No poem.'],
-  look: ['Making every button spin', 'Buttons stay still.'],
-};
-const ASKS = {
-  cart: { q: 'Can people order for tomorrow?', a: ['Yes, up to a week', 'Just decide for me'], good: 0 },
-  pay: { q: 'Which cards should I accept?', a: ['All of them, plus crypto', 'The two in the plan'], good: 1 },
-  test: { q: 'The test order is still open. Delete it?', a: ['Yes, it is only a test', 'Delete all orders'], good: 0 },
-};
+const ALONE = [
+  'A worker knows its own task, and not what the others are doing.',
+  'If something is missing, it doesn’t wait. It makes something up.',
+  'Without a copy of its own, it works in the same files as everybody else.',
+];
+const REPORTS = [
+  'Its last sentence is what a worker believes. Its log is what it did.',
+  '“Done when” is what you agreed on before it started.',
+  'A comment goes into the running job. What it has done so far stays.',
+];
+const SAYS = { works: 'works', asks: 'asks you', done: 'says it’s done', free: '' };
+const LINE = 9; // seconds until a worker writes its next line
+const DAY = 195; // seconds from nine to noon
+const GO_ON = [['Go on', 'enter', 'main']];
+
+const time = minutes => `${9 + Math.floor(minutes / 60)}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`;
 
 export default function (ctx) {
-  const { root, sound, env } = ctx;
-  root.dataset.color = 'blue';
-  const T = new Map(TASKS.map(t => [t.id, { ...t, needs: t.needs || [], state: 'wait', part: 0 }]));
-  let copies = false;
-  let strong = false;
-  let credits = 100;
-  let clock = 0;
+  const { sound, store } = ctx;
+  const plays = store.state.labs.conductor?.plays || 0;
+  const project = () => PROJECTS[plays] || pick(PROJECTS);
+  const board = h('div.k-board', { role: 'group', 'aria-label': 'Your workers', 'data-scroll': '' });
+  const t = tool(ctx, board);
+  const { ask, choose, page } = t;
+  const sum = { slips: 0, late: 0, ...t.kept }; // what went wrong, and what only took too long
   let over = false;
-  let paused = true;
-  let clashes = 0;
-  let bells = [];
-  let told = {};
+  let timer = 0;
+  const li = (state, name, ...text) => h('li', { 'data-state': state }, name, h('small', text));
+  const link = ([text, url]) => away(url, {}, text);
 
-  /* ---------- picture ---------- */
-  const goal = h('b.con-goal', 'Goal: the lunch app takes orders');
-  const money = h('i');
-  const moneyN = h('span');
-  const time = h('span.con-time', '0:00');
-  const lines = svg('<svg class="con-lines" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true"></svg>');
-  const grid = h('div.con-grid', lines);
-  const chat = h('div.con-chat', { 'aria-live': 'polite' });
-  const copyB = h('button.con-switch', { type: 'button', role: 'switch', 'aria-checked': 'false', onclick: () => { copies = !copies; paint(); sound.tap(); if (copies) tell('Each new worker gets its own copy.'); } }, h('i'), h('span', 'Separate copies'));
-  const autoB = h('button', { type: 'button', role: 'radio', onclick: () => { strong = false; paint(); sound.tap(); } }, 'Auto', h('small', '1×'));
-  const bigB = h('button', { type: 'button', role: 'radio', onclick: () => { strong = true; paint(); sound.tap(); } }, 'Strong', h('small', '2×'));
-  const bell = h('button.con-bell', { type: 'button', onclick: () => openBell() }, svg(icon.bell), h('b'));
-  const pop = h('div.con-pop', { hidden: true });
-  root.append(h('div.con',
-    h('div.con-top', goal, time, h('span.con-money', { 'aria-label': 'Credits left' }, h('span.con-bar', money), moneyN)),
-    grid,
-    h('div.con-side', h('div.con-models', { role: 'radiogroup', 'aria-label': 'Model for the next worker' }, autoB, bigB), copyB, chat, bell),
-    pop));
+  /* ---------- round 1: who can start? ---------- */
+  async function one() {
+    const { goal, best, tasks } = project().plan;
+    await page('Start', [h('p.t-cap', RANK[0]), h('h2', 'Who can start?'),
+      h('p', 'You give a goal to a crew. It’s split into eight tasks, and each one gets a worker. All of them take an hour. Decide who starts at nine, who at ten, and so on.'),
+      h('div.t-job', h('p.t-cap', 'The goal'), h('p.t-goal', goal), h('p.t-cap', 'What you know about workers'), t.know(ALONE))]);
 
-  const cells = new Map();
-  for (const t of T.values()) {
-    const b = h('button.task', { type: 'button', style: { gridColumn: t.col + 1, gridRow: t.row + 1 }, 'data-area': t.area, onclick: () => press(t) },
-      h('span.task-n', t.name), h('span.task-a', t.area, t.hard ? h('em', 'hard') : null), h('span.task-w'), h('i.task-p'));
-    cells.set(t.id, b);
-    grid.append(b);
-  }
-  const wire = () => {
-    const r = grid.getBoundingClientRect();
-    if (!r.width) return;
-    const at = (id, side) => { const c = cells.get(id); return [(c.offsetLeft + (side ? c.offsetWidth : 0)) / grid.clientWidth * 100, (c.offsetTop + c.offsetHeight / 2) / grid.clientHeight * 100]; };
-    lines.innerHTML = [...T.values()].flatMap(t => t.needs.map(n => {
-      const on = T.get(n).state === 'done' ? 'on' : '';
-      if (T.get(n).col === t.col) {
-        const a = cells.get(n);
-        const b = cells.get(t.id);
-        const x = (a.offsetLeft + a.offsetWidth / 2) / grid.clientWidth * 100;
-        return `<path class="${on}" d="M${x} ${(a.offsetTop + a.offsetHeight) / grid.clientHeight * 100}V${b.offsetTop / grid.clientHeight * 100}" vector-effect="non-scaling-stroke"/>`;
+    const done = new Set();
+    const able = new Map(); // the first hour in which a task could start
+    const began = new Map();
+    const twice = []; // what has to be done again, and why
+    let shared = null; // two that changed the same file at the same time, each in its own copy
+    let copies = false;
+    let news = null;
+    let hour = 0;
+    const by = id => tasks.find(x => x.id === id);
+    const free = x => x.needs.every(id => done.has(id));
+
+    for (; done.size < tasks.length; hour++) {
+      if (over) return;
+      for (const x of tasks) if (!able.has(x) && free(x)) able.set(x, hour);
+      const go = new Set();
+      await page('Start', (leave, next) => {
+        const flip = (b, on) => { b.setAttribute('aria-checked', String(on)); sound.tick(); paint(); };
+        const paint = () => {
+          next.disabled = !go.size;
+          next.textContent = go.size ? `Start ${plural(go.size, 'worker')}` : 'Start';
+        };
+        const own = h('button.t-set.k-own', { type: 'button', role: 'switch', 'data-key': 'c', 'aria-checked': String(copies), onclick: () => { copies = !copies; flip(own, copies); } },
+          h('i'), h('span', 'Each one in its own copy of the project'), t.kbd('c'));
+        const list = tasks.filter(x => !done.has(x.id)).map((x, n) => {
+          const b = h('button.t-set', { type: 'button', role: 'switch', 'data-key': String(n + 1), 'aria-checked': 'false', onclick: () => { if (!go.delete(x)) go.add(x); flip(b, go.has(x)); } },
+            h('i'), h('span.k-task', h('b', x.name), h('code', x.file), h('small', x.does)));
+          return b;
+        });
+        paint();
+        return h('div.t-desk',
+          h('div.t-desk-a', h('p.t-cap', `${RANK[0]}, ${time(hour * 60)}`), h('h2', 'Who starts now?'), own),
+          h('div.t-sets.k-tasks', list),
+          news ? h('div.t-desk-b', h('p.t-cap', 'In the last hour'), h('ul.t-sum', news)) : null);
+      });
+      if (over) return;
+
+      const ready = new Set(done);
+      const files = new Map();
+      const fine = new Set();
+      news = [];
+      for (const x of tasks.filter(x => go.has(x))) {
+        if (!began.has(x)) began.set(x, hour);
+        if (!x.needs.every(id => ready.has(id))) {
+          twice.push([x, x.early, !able.has(x) && x.needs.length && !hour]);
+          news.push(li('harm', x.name, x.early));
+          continue;
+        }
+        const other = files.get(x.file);
+        if (other && copies) shared = [other, x];
+        else if (other) {
+          const text = `“${x.name}” saved ${x.file} a moment later. What “${other.name}” had written in there is gone.`;
+          done.delete(other.id);
+          fine.delete(other);
+          twice.push([other, text]);
+          news.push(li('harm', other.name, text));
+        }
+        files.set(x.file, x);
+        done.add(x.id);
+        fine.add(x);
       }
-      const [x1, y1] = at(n, 1);
-      const [x2, y2] = at(t.id, 0);
-      return `<path class="${on}" d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}" vector-effect="non-scaling-stroke"/>`;
-    })).join('');
+      if (fine.size) news.unshift(li('good', [...fine].map(x => x.name).join(', '), 'Done.'));
+      sound[news.some(x => x.dataset.state === 'harm') ? 'wrong' : 'right']();
+    }
+
+    const late = tasks.filter(x => began.get(x) > able.get(x));
+    sum.slips += twice.length;
+    sum.late += Math.max(0, hour - best);
+    const early = twice.find(x => x[2]);
+    await page('Next round', [h('p.t-cap', RANK[0]), h('h2', `Ready at ${time(hour * 60)}${twice.length ? `, and ${plural(twice.length, 'task')} done twice` : ''}`),
+      h('p.t-learned', LEARNED[0]),
+      twice.length || late.length || shared ? h('ul.t-sum',
+        twice.map(([x, text]) => li('harm', x.name, text)),
+        late.slice(0, 3).map(x => li('lost', x.name, `Could have started at ${time(able.get(x) * 60)}. ${x.needs.length ? 'What it needs was there' : 'It needs nothing from the others'}.`)),
+        shared && li('good', `${shared[0].name}, ${shared[1].name}`, `Both changed ${shared[0].file}, each in its own copy. They worked in different places, so the two fit together. In the same lines they would have clashed.`)) : null,
+      early ? h('p.t-real', link(REAL.decide)) : null,
+      h('p', hour < tasks.length ? `One after the other it would have been ${time(tasks.length * 60)}.` : 'That was one after the other. A crew can do more at once.')]);
+  }
+
+  /* ---------- the board, for rounds 2 and 3 ---------- */
+  let crew = [];
+  let at = null; // the worker that the card shows
+  let show = () => {};
+  const row = w => {
+    w.el = h('button.k-row', { type: 'button', onclick: () => show(w) }, h('b'), h('small'), h('span'));
+    paint(w);
+    return w.el;
   };
-
-  const ready = t => t.state === 'wait' && t.needs.every(n => T.get(n).state === 'done');
-  const running = () => [...T.values()].filter(t => t.state === 'run');
-
-  function paint() {
-    for (const t of T.values()) {
-      const b = cells.get(t.id);
-      const mode = t.state === 'wait' ? (ready(t) ? 'ready' : 'wait') : t.state;
-      b.dataset.s = t.drift ? 'drift' : t.ask ? 'ask' : mode;
-      b.querySelector('.task-p').style.transform = `scaleX(${t.state === 'done' ? 1 : t.part})`;
-      const w = b.querySelector('.task-w');
-      const says = t.drift ? DRIFT[t.id][0] : t.ask ? 'Waiting for you' : t.clash ? 'Files overwritten!' : '';
-      if (w.dataset.k !== `${t.face}|${says}|${t.state}`) {
-        w.dataset.k = `${t.face}|${says}|${t.state}`;
-        w.replaceChildren(...(t.state === 'run' ? [face(FACES[t.face], t.drift ? 'odd' : t.ask ? 'ask' : ''), says ? h('em', says) : ''] : t.state === 'done' ? [svg(icon.check)] : mode === 'ready' ? [svg(icon.play)] : []));
-      }
-      b.setAttribute('aria-label', `${t.name}, ${mode}${says ? ', ' + says : ''}`);
-      b.toggleAttribute('aria-disabled', mode === 'wait');
-    }
-    copyB.setAttribute('aria-checked', String(copies));
-    autoB.setAttribute('aria-checked', String(!strong));
-    bigB.setAttribute('aria-checked', String(strong));
-    bell.classList.toggle('on', !!bells.length);
-    bell.querySelector('b').textContent = bells.length || '';
-    bell.setAttribute('aria-label', bells.length ? `${bells.length} waiting for you` : 'Nothing is waiting for you');
-    money.style.transform = `scaleX(${credits / 100})`;
-    moneyN.textContent = `${Math.ceil(credits)} credits`;
+  function paint(w) {
+    const [name, state, last] = w.el.children;
+    w.el.dataset.state = w.state;
+    w.el.setAttribute('aria-pressed', String(w === at));
+    name.textContent = w.name;
+    state.textContent = w.mark || SAYS[w.state];
+    const line = w.log.at(-1);
+    last.replaceChildren(...(w.says ? [h('i', `“${w.says}”`)] : line ? [h('code', line[0]), h('i', line[1])] : [w.job ? 'reads its task' : '']));
   }
-
-  function tell(text, kind = '') {
-    chat.replaceChildren(h('p', { class: kind }, text));
+  function look(w) {
+    at = w;
+    crew.forEach(paint);
+    w.el.scrollIntoView?.({ block: 'nearest' });
   }
-
-  /* ---------- what a tap on a task does ---------- */
-  function press(t) {
-    if (paused) return;
-    if (t.drift) return steer(t);
-    if (t.ask) return openBell(t);
-    if (t.state === 'done') { tell(`${t.name} is done. Its chat is still there if you want to read it.`); return; }
-    if (t.state === 'run') { tell('It is working. You can leave it alone.'); return; }
-    if (!ready(t)) { tell(`First: ${t.needs.filter(n => T.get(n).state !== 'done').map(n => T.get(n).name).join(' and ')}.`); return; }
-    const busy = running();
-    if (busy.length >= 4) { tell('Four workers is all you have. Wait for one.'); return; }
-    t.state = 'run';
-    t.face = [0, 1, 2, 3].find(i => !busy.some(b => b.face === i));
-    t.model = strong ? 2 : 1;
-    t.copy = copies;
-    t.part = t.part || 0;
-    sound.tap();
-    if (t.hard && !strong && !told.hard) { told.hard = 1; tell('That one is hard, and Auto will be slow at it. Strong costs 2×, but it finishes.'); }
-    else if (!t.hard && strong && !told.easy) { told.easy = 1; tell('That is an easy one. Auto does it for half the credits.'); }
-    // two workers in one folder
-    const other = busy.find(b => b.area === t.area && !(b.copy && t.copy));
-    if (other) clash(t, other);
-    paint();
+  const line = ([did, out]) => h('li', h('code', did), h('small', out));
+  const list = w => h('ol.t-thing.t-did', { hidden: !w.log.length }, w.log.slice(-4).map(line));
+  /** What you know about a worker: what you agreed on, what it did, and what it says. */
+  const about = w => [h('p.k-until', h('b', `${w.name}: `), 'done when ', h('i', w.until[0].toLowerCase() + w.until.slice(1))), list(w), w.says ? h('p.k-says', `“${w.says}”`) : null];
+  /** Three things to say, or two. The card gets higher, so its worker has to come back into view. */
+  function say(w, kids, talks) {
+    const answer = choose('comment', kids, talks.map(x => [x[0], x]), true);
+    w.el.scrollIntoView?.({ block: 'nearest' });
+    return answer;
   }
-
-  function clash(a, b) {
-    clashes++;
-    setTimeout(() => {
-      if (over || a.state !== 'run' || b.state !== 'run') return;
-      for (const x of [a, b]) { x.part *= .15; x.clash = true; setTimeout(() => { x.clash = false; paint(); }, 2600); }
-      sound.buzz();
-      grid.classList.remove('quake');
-      void grid.offsetWidth;
-      grid.classList.add('quake');
-      tell(`Two workers, one folder (${a.area}). They wrote over each other. Turn on separate copies.`, 'bad');
-      copyB.classList.add('look');
-      setTimeout(() => copyB.classList.remove('look'), 4000);
-      paint();
-    }, 900);
-  }
-
-  function steer(t) {
-    const [doing, right] = DRIFT[t.id];
-    ask(`${t.name}: “${doing}”`, [
-      ['Comment: ' + right, () => { t.drift = false; t.fixed = true; tell('It read your comment and changed course. Nothing was lost.'); sound.right(); }],
-      ['Stop it and start over', () => { t.drift = false; t.fixed = true; t.part = 0; tell('It starts again from zero. A comment would have kept the work.', 'bad'); sound.wrong(); }],
-    ]);
-  }
-  function openBell(t = bells[0]) {
-    if (!t || paused) { if (!paused) tell('Nothing needs you right now.'); return; }
-    const a = ASKS[t.id];
-    ask(`${t.name} asks: ${a.q}`, a.a.map((text, i) => [text, () => {
-      t.ask = false;
-      t.asked = true;
-      bells = bells.filter(b => b !== t);
-      if (i === a.good) { tell('Clear answer. It goes on.'); sound.right(); } else { t.part = Math.max(0, t.part - .35); tell('It did what you said, and had to undo it.', 'bad'); sound.wrong(); }
-    }]));
-  }
-  function ask(q, options) {
-    pop.hidden = false;
-    pop.replaceChildren(h('div.con-ask', h('b', q), options.map(([text, fn]) => h('button.option', { type: 'button', onclick: () => { pop.hidden = true; fn(); paint(); } }, text)),
-      h('button.round', { type: 'button', 'aria-label': 'Later', onclick: () => { pop.hidden = true; } }, svg(icon.close))));
-    pop.querySelector('.option').focus({ preventScroll: true });
-  }
-
-  /* ---------- time ---------- */
-  let last = performance.now();
-  let raf = 0;
-  let painted = 0;
-  function tick(now) {
-    if (over) return;
-    raf = requestAnimationFrame(tick);
-    const dt = Math.min(.1, (now - last) / 1000);
-    last = now;
-    if (paused || document.hidden) return;
-    clock += dt;
-    for (const t of running()) {
-      if (t.ask) continue; // it waits, and costs nothing, but nothing gets done either
-      credits -= dt * t.model * COST;
-      if (t.drift) continue; // busy with the wrong thing
-      const speed = (t.hard ? (t.model === 2 ? 1 : .36) : 1) * (t.clash ? .2 : 1);
-      t.part += dt * speed / t.size;
-      if (DRIFT[t.id] && !t.fixed && !t.drift && t.part > .45) { t.drift = true; sound.tick(); if (!told.drift) { told.drift = 1; tell('One of them is off track. Tap it and leave a comment.'); } }
-      if (ASKS[t.id] && !t.asked && !t.ask && t.part > .5) { t.ask = true; bells.push(t); sound.bell(); if (!told.bell) { told.bell = 1; tell('The bell: somebody needs an answer.'); } }
-      if (t.part >= 1) finishTask(t);
-    }
-    if (credits <= 0) { credits = 0; paint(); end(false); return; }
-    if (now - painted > 110) { painted = now; time.textContent = `${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`; paint(); }
-  }
-  function finishTask(t) {
-    t.state = 'done';
-    t.part = 1;
-    sound.tick();
-    wire();
-    const idle = [...T.values()].filter(ready).length;
-    if (t.id === 'plan') tell('The plan is done. Three tasks are free now. Start more than one.');
-    else if (idle > 1 && running().length < 2 && !told.idle) { told.idle = 1; tell('You have free workers. Give them something.'); }
-    if ([...T.values()].every(x => x.state === 'done')) { paint(); setTimeout(() => over || end(true), 500); }
-  }
-
-  function end(won) {
-    paused = true;
-    const used = Math.round(100 - credits);
-    const quick = clock < 80;
-    ctx.finish({
-      stars: !won ? 1 : used <= 86 && clashes < 2 && quick ? 3 : 2,
-      title: won ? 'The lunch app takes orders' : 'Out of credits',
-      lines: [won
-        ? `Twelve tasks in ${Math.round(clock)} seconds, ${used} credits${clashes ? `, ${clashes === 1 ? 'one crash' : `${clashes} crashes`} between workers` : ', and nobody stepped on anybody'}.`
-        : `${[...T.values()].filter(t => t.state === 'done').length} of 12 tasks were done. Strong on easy tasks and workers going the wrong way cost the most.`,
-      'Same job, four habits: one copy each, answer the bell, steer with a comment, and only pay 2× for what is hard.'],
-      note: won ? `${used} credits, ${Math.round(clock)} s` : 'Ran out of credits',
-    });
-  }
-
-  function brief() {
-    pop.hidden = false;
-    pop.replaceChildren(h('div.con-ask.con-brief', h('b', 'Get the lunch app live.'),
-      h('p', 'Tap a bright task to give it a worker. Up to four can run at once. You have 100 credits.'),
-      h('button.big', { type: 'button', onclick: () => { pop.hidden = true; paused = false; last = performance.now(); tell('Start with the plan.'); } }, 'Start')));
-  }
-
-  ctx.resize = wire;
+  /** Up and down go from one worker to the next. */
+  const keys = ctx.key;
   ctx.key = e => {
-    if (!pop.hidden) {
-      const n = '12'.indexOf(e.key);
-      const b = pop.querySelectorAll('.option')[n];
-      if (b && n >= 0) { b.click(); return true; }
-      return false;
-    }
-    if (e.key === 'c') { copyB.click(); return true; }
-    if (e.key === 'b') { openBell(); return true; }
-    if (e.key === 's') { (strong ? autoB : bigB).click(); return true; }
-    return false;
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step || !t.sheet.hidden) return keys(e);
+    const open = crew.filter(w => !w.el.disabled);
+    show(open[(open.indexOf(at) + step + open.length) % open.length]);
+    return true;
   };
-  paint();
-  requestAnimationFrame(wire);
-  brief();
-  raf = requestAnimationFrame(tick);
-  return () => { over = true; cancelAnimationFrame(raf); };
-}
 
-const face = (color, mood) => svg(`<svg class="face ${mood}" viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${color}" stroke="#050A1C" stroke-width="3"/><g fill="#050A1C">${mood === 'odd' ? '<circle cx="14" cy="17" r="4.5"/><circle cx="27" cy="19" r="2.5"/>' : '<circle cx="14" cy="18" r="3"/><circle cx="26" cy="18" r="3"/>'}</g>${mood === 'ask' ? '<circle cx="20" cy="28" r="3.5" fill="#050A1C"/>' : '<path d="M14 26c4 4 8 4 12 0" stroke="#050A1C" stroke-width="3" fill="none" stroke-linecap="round"/>'}</svg>`);
+  /* ---------- round 2: is it done? ---------- */
+  async function two() {
+    const { board: jobs } = project();
+    await page('Start', [h('p.t-cap', RANK[1]), h('h2', 'Is it done?'),
+      h('p', 'It’s eleven, and your six workers report. For each one, read what it did, and not only what it says. Then accept it, leave it alone, or write a comment.'),
+      h('div.t-job', h('p.t-cap', 'What you know'), t.know(REPORTS))]);
+    t.facts(REPORTS);
+    crew = (plays < 2 ? jobs : shuffle(jobs)).map(w => ({ ...w }));
+    board.replaceChildren(...crew.map(row));
+
+    await new Promise(end => {
+      const next = () => {
+        const w = crew.find(x => !x.mark);
+        t.title(`Round 2, ${crew.filter(x => !x.mark).length} to go`, 'Eleven o’clock');
+        if (w) show(w); else end();
+      };
+      /** `good`: that was the right thing to do. `short`: that in three words. `text`: what comes of it. */
+      async function told(w, mark, good, short, text, says) {
+        Object.assign(w, { mark, good, text, state: good ? 'fine' : 'bad' });
+        w.el.disabled = true;
+        paint(w);
+        if (!good) sum.slips++;
+        sound[good ? 'right' : 'wrong']();
+        await ask('told', [says ? h('p.t-cap', `“${says}”`) : null, h('h3', short), text ? h('p', text) : null, h('p', w.why)], GO_ON);
+        next();
+      }
+      async function comment(w) {
+        const list = shuffle(w.talks.map(x => (w.ok ? [x, w.harm] : x)));
+        const talk = await say(w, [h('p.t-cap', w.state === 'asks' ? 'Your answer' : 'Your comment'), h('h3', w.state === 'asks' ? w.says : `To “${w.name}”`)], list);
+        if (!talk) show(w);
+        else if (w.state === 'asks') told(w, 'answered', talk[2], talk[2] ? 'A good answer.' : 'That went wrong.', talk[1], talk[0]);
+        else told(w, 'commented', talk[2], w.ok ? 'It didn’t need that.' : talk[2] ? 'That helped.' : 'That didn’t help.', talk[1], talk[0]);
+      }
+      show = async w => {
+        look(w);
+        const what = await ask('look', about(w), {
+          done: [['Accept', 'a', 'main', 'yes'], ['Comment', 'c', '', 'talk']],
+          works: [['Leave it alone', 'l', 'main', 'yes'], ['Comment', 'c', '', 'talk']],
+          asks: [['Answer', 'a', 'main', 'talk']],
+        }[w.state]);
+        if (what === 'talk') comment(w);
+        else if (w.state === 'done') told(w, 'accepted', w.ok, w.ok ? 'That was right.' : 'It wasn’t done.', w.ok ? '' : w.harm);
+        else told(w, 'left alone', w.ok, w.ok ? 'That was right.' : 'It had lost its way.', w.ok ? '' : w.harm);
+      };
+      next();
+    });
+    if (over) return;
+
+    const bad = crew.filter(w => !w.good);
+    await page('Next round', [h('p.t-cap', RANK[1]), h('h2', bad.length ? `${crew.length - bad.length} of ${crew.length} went well` : 'You read all six right'),
+      h('p.t-learned', LEARNED[1]),
+      h('ul.t-sum.two', [...bad, ...crew.filter(w => w.good)].map(w => li(w.good ? 'good' : 'harm', w.name, w.good ? w.why : w.text))),
+      h('p.t-real', link(REAL.claim))]);
+  }
+
+  /* ---------- round 3: from nine to noon ---------- */
+  async function three() {
+    const { name, tasks } = project().day;
+    const slow = await page('Start', (leave, next, foot) => {
+      foot.append(t.button('Half as fast', 'h', '', () => leave(2)));
+      return [h('p.t-cap', RANK[2]), h('h2', 'They go on while you read'),
+        h('p', `${name}: eight tasks for three workers, from nine to noon. Who is done gets the next task when you have accepted. Who asks you stands still. And who goes the wrong way doesn’t ask.`),
+        h('div.t-job', h('p.t-cap', 'What you know'), t.know(REPORTS))];
+    }) || 1;
+    if (over) return;
+    t.facts(REPORTS);
+    const queue = plays < 2 ? tasks.slice() : shuffle(tasks);
+    const ended = []; // { name, harm }
+    const pause = LINE * slow;
+    const whole = DAY * slow;
+    let clock = 0;
+    let waited = 0; // seconds that workers stood still because of you
+    let bothered = 0;
+
+    crew = [0, 1, 2].map(n => ({ next: n * pause / 3 }));
+    crew.forEach(take);
+    board.replaceChildren(...crew.map(row));
+
+    /** The next task, if there is one. */
+    function take(w) {
+      const job = queue.shift();
+      Object.assign(w, { job, name: job?.name || 'Nothing left to do', until: job?.until || '', step: 0, off: 0, log: [], says: '', state: job ? 'works' : 'free', harm: '' });
+      if (w.el) w.el.disabled = !job;
+    }
+    const step = w => w.job.steps[w.step];
+    /** The card follows the worker that it shows, but not while you write. */
+    function changed(w, whole) {
+      paint(w);
+      if (w !== at || t.card.dataset.mode === 'comment') return;
+      if (whole) show(w);
+      else t.body.querySelector('.t-did')?.replaceWith(list(w));
+    }
+    function finish(w, harm) {
+      ended.push({ name: w.name, harm });
+      if (harm) { sum.slips++; sound.wrong(); }
+      take(w);
+      w.next = clock + pause / 2;
+      if (t.card.dataset.mode === 'comment' && w === at) show(w);
+      else changed(w, true);
+      if (!w.job && w === at) { const other = crew.find(x => x.job); if (other) show(other); }
+    }
+    /** One line further. */
+    function work(w) {
+      const s = step(w);
+      w.next = clock + pause;
+      if (Array.isArray(s) || s.off) {
+        w.log.push(s.off ? s.off[w.off++] : s);
+        w.says = '';
+        if (s.off && w.off === s.off.length) { finish(w, s.harm); return; } // nobody stopped it
+        if (!s.off) w.step++;
+        changed(w);
+        return;
+      }
+      w.state = s.asks ? 'asks' : 'done';
+      w.says = s.asks || w.again || s.done;
+      s.asks ? sound.bell() : sound.tick();
+      changed(w, true);
+    }
+
+    /** What you say, and what comes of it. */
+    async function comment(w) {
+      const s = step(w);
+      const own = Array.isArray(s) || (s.done && !s.harm) ? [] : s.talks;
+      const chat = shuffle(CHAT).slice(0, s.asks ? 0 : 3 - own.length).map(x => [x]);
+      const job = w.job;
+      const talk = await say(w, [h('p.t-cap', s.asks ? 'Your answer' : `To “${w.name}”`), s.asks ? h('h3', s.asks) : null], shuffle([...own, ...chat]));
+      if (over || w.job !== job) return;
+      t.card.dataset.mode = 'look';
+      if (!talk) { show(w); return; }
+      const [text, out, good] = talk;
+      w.log.push(['you', text]);
+      w.says = '';
+      w.state = 'works';
+      w.again = '';
+      w.next = clock + pause * .6;
+      if (s.asks || good) {
+        w.step++;
+        if (!good) w.harm = out;
+        else if (out) w.log.push(out);
+      } else {
+        bothered++;
+        w.next = clock + pause;
+        w.again = s.done && out ? out.replace(/[“”]/g, '') : '';
+        if (!out) w.log.push(['explain', 'How it’s going']);
+      }
+      sound.tick();
+      paint(w);
+      show(w);
+    }
+
+    show = async w => {
+      if (!w.job) return;
+      look(w);
+      const what = await ask('look', about(w), {
+        done: [['Accept', 'a', 'main', 'yes'], ['Comment', 'c', '', 'talk']],
+        works: [['Comment', 'c', '', 'talk']],
+        asks: [['Answer', 'a', 'main', 'talk']],
+      }[w.state]);
+      if (what === 'talk') comment(w);
+      else if (w.state === 'done') finish(w, step(w).harm || w.harm);
+    };
+
+    await new Promise(end => {
+      let last = performance.now();
+      let shown = '';
+      timer = setInterval(() => {
+        const now = performance.now();
+        const dt = Math.min(.5, (now - last) / 1000);
+        last = now;
+        if (document.hidden) return;
+        clock += dt;
+        for (const w of crew) {
+          if (w.state === 'works') { if (clock >= w.next) work(w); } else if (w.job) waited += dt;
+        }
+        const minutes = Math.min(180, clock / whole * 180);
+        const text = `${time(minutes)}|${ended.length}`;
+        if (text !== shown) { shown = text; t.title(`Round 3, ${ended.length} of ${tasks.length} done`, time(minutes)); }
+        if (clock >= whole || crew.every(w => !w.job)) { clearInterval(timer); end(); }
+      }, 100);
+      show(crew[0]);
+    });
+    if (over) return;
+
+    const bad = ended.filter(x => x.harm);
+    const open = [...crew.filter(w => w.job), ...queue];
+    sum.late += open.length;
+    const minutes = Math.round(waited / whole * 180);
+    const good = ended.length - bad.length;
+    sound[bad.length || open.length ? 'wrong' : 'right']();
+    await page('Finish', [h('p.t-cap', `${RANK[2]}, ${time(Math.min(180, clock / whole * 180))}`),
+      h('h2', good === tasks.length ? 'All eight are done, and really done' : `${good} of ${tasks.length} are really done`),
+      h('p.t-learned', LEARNED[2]),
+      bad.length || open.length ? h('ul.t-sum',
+        bad.map(x => li('harm', x.name, x.harm)),
+        open.length > 3 ? li('lost', `${open.length} tasks`, 'Not done by noon.') : open.map(x => li('lost', x.name, 'Not done by noon.'))) : null,
+      h('p', `All together, your workers stood still for ${plural(minutes, 'minute')} because they waited for you.${bothered > 1 ? ` And ${bothered} comments only held them up.` : ''}`)]);
+  }
+
+  t.rounds([one, two, three], sum, () => {
+    const { slips, late } = sum;
+    const title = slips ? `${plural(slips, 'thing')} went wrong` : late ? 'Nothing went wrong, but it took long' : 'A crew without a hitch';
+    ctx.finish({
+      stars: slips + late < 3 ? 3 : slips + late < 8 ? 2 : 1,
+      title,
+      lines: [
+        'In Kiro’s conductor mode, one chat does this for you all day: it splits the goal, starts the workers, and reads what they report.',
+        'What it needs from you is the goal, and how you both will see that it’s reached.',
+      ],
+      note: title,
+    });
+  });
+  return () => { over = true; clearInterval(timer); t.stop(); };
+}

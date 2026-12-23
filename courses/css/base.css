@@ -31,6 +31,11 @@ svg { flex: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 #space { position: fixed; inset: 0; background: radial-gradient(120% 85% at 50% 28%, #262d42 0%, #151929 46%, #0A0C14 100%); touch-action: none; }
+/* The edge of the wafer, where the 3D room will show it. It glows while the page loads, and stays under a drawn phone. */
+#space::after { content: ""; position: absolute; left: 50%; top: 70.1%; height: 27.9%; aspect-ratio: 3.448; translate: -50% 0; border-radius: 50%; box-shadow: 0 0 2px 1.5px rgba(255, 200, 96, .85), 0 0 40px 4px rgba(247, 172, 8, .4), inset 0 0 60px rgba(247, 172, 8, .3); opacity: .12; animation: warm 1.2s ease-in-out infinite alternate; transition: opacity .8s; }
+@keyframes warm { to { opacity: .8; } }
+body.lit #space::after { opacity: 0; animation: none; }
+body.lit.no-stage #space::after { opacity: .6; }
 #holder { position: fixed; inset: 0; pointer-events: none; }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 body.no-stage #stage { display: none; }
@@ -66,8 +71,15 @@ body.no-stage #stage { display: none; }
 #top { transition: opacity .3s; }
 .no-js { position: fixed; inset: auto 0 40% 0; text-align: center; }
 
-/* On a real phone the page becomes the phone's screen. */
-body.inside #top, body.inside #home-fold, body.inside #tools, body.inside #lead, body.room #top, body.room #home-fold, body.room #tools, body.room #lead { display: none; }
+/* On a real phone the page becomes the phone's screen. Step out of it, and the room says where you can go. */
+body.inside #top, body.inside #home-fold, body.inside #tools, body.inside #lead, body.room:not(.out) #top, body.room:not(.out) #home-fold, body.room #tools, body.room #lead { display: none; }
+#out { position: fixed; left: 0; right: 0; bottom: 0; padding: 44px 20px calc(22px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 13px; text-align: center; background: linear-gradient(0deg, rgba(10, 12, 20, .84) 30%, transparent); pointer-events: none; visibility: hidden; opacity: 0; transform: translateY(18px); }
+body.out #out { visibility: visible; opacity: 1; transform: none; transition: opacity .35s .25s, transform .35s .25s cubic-bezier(.2, .8, .2, 1); }
+#out p { display: flex; gap: 10px; font: 500 15px/1.4 var(--text); }
+#out .big, #out .ghost { min-height: 50px; padding: 8px 22px; white-space: nowrap; pointer-events: auto; }
+#out .ghost { background: rgba(28, 34, 52, .72); color: var(--ink); text-decoration: none; }
+body.no-stage #out .in-3d, body:not(.no-stage) #out .drawn { display: none; }
+@media (orientation: landscape) { #out { grid-auto-flow: column; justify-content: center; align-items: center; gap: 22px; padding: 20px 20px calc(12px + env(safe-area-inset-bottom)); } #out .big, #out .ghost { min-height: 44px; } }
 @media (max-width: 1000px) { #lead { display: none; } }
 @media (max-width: 860px) { #home-fold { --f: 42px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; } }
