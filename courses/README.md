@@ -10,7 +10,7 @@ Plain ES modules, no build step. three.js is the only library, and only the room
 python3 -m http.server 4180
 ```
 
-Then open <http://127.0.0.1:4180>. Your clips stream from the media bucket, which already allows this port.
+Then open <http://127.0.0.1:4180>. Your clips stream from the media bucket, which already allows this port. Python’s server can’t jump within a file, so a clip from `media/` starts again when you turn the phone here. On the real site it goes on.
 
 ## On zuabi.dev
 
@@ -104,7 +104,7 @@ node tools/check-course.mjs content/feed.json --before /tmp/live.json
 | `fun` | A break, between two ideas. The same fields as a clip. Marked "Just for fun", and people can turn these off |
 | `full` | A long lesson in 16:9: `src`, `poster`, `secs`, and `steps` with `t` (second), `title`, `text` |
 
-A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with `media/` lies in this folder.
+A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with `media/` lies in this folder, and new clips go here: the 9:16 file in `media/vv/`, the 16:9 file in `media/v/` and the still in `media/p/`. Don’t put a new cut of a clip on the bucket under its old name, because zuabi.dev/kiro plays longer films from there, and some have the same names.
 
 **More, for those who want it:** a card with `"extra": true` is an offer. Nobody needs it for the sticker, and it may be long.
 
@@ -112,7 +112,7 @@ A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with 
 
 **Out of date or not ready:** a card with `"soon": true` stays out of the feed. A clip with `"hold": "why"` does too, but if it also has a `text`, that is shown in its place until the new cut is there.
 
-**Clips with their own title and captions** have a `frame`, so nothing of the feed lies on them. `clear` says where the clip's title starts and where its picture ends, from 0 at the top to 1 at the bottom. `back` is the clip's background color. `titled` leaves out the feed's own title, and `voiced` the line about the voice, for clips that show it themselves. The clips here come from two templates: copy the `frame` of one that looks the same.
+**Clips with their own title and captions** have a `frame`, so nothing of the feed lies on them. `clear` says where the clip's title starts and where its picture ends, from 0 at the top to 1 at the bottom. `back` is the clip's background color. `titled` leaves out the feed's own title, and `voiced` the line about the voice, for clips that show it themselves. Copy the `frame` of a clip that looks the same, and set the second number of `clear` to where its lowest picture ends.
 
 **Clips that fit:** one idea, up to 60 seconds, with the result or the request in the first second. Export it tall (1080 by 1920) and wide (1280 by 720). Show the whole window with a close-up of it below, hold every zoom long enough to read it twice, and teach the way of working more than the button, because buttons move. Nothing private in any frame: no sign-ins, email addresses, account names or names of private repos.
 
@@ -175,7 +175,7 @@ js/app/      the phone's software: home page, feed, cards, video, the other page
 js/labs/     the labs. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
 js/stage/    the room: phone body, physics, wafer
 tools/       check-course.mjs, the checker
-media/       fun/ holds three original fun clips, p/ the stills, apps/ the icons of the apps, share.jpg the picture in link previews
+media/       vv/ and v/ hold clips (9:16 and 16:9), p/ the stills, fun/ three original fun clips, apps/ the icons of the apps, share.jpg the picture in link previews
 _server/     the optional server for the lab “Build version 1”
 vendor/      three.js, with its license
 fonts/       the site's fonts, with their licenses

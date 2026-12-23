@@ -181,23 +181,25 @@
      "id": "m1-t1-01",
      "idea": "five-faces-of-kiro",
      "title": "Which Kiro do I open?",
-     "hook": "I ran the build from Kiro Crew, and opened the IDE to read code.",
-     "src": "vv/m1-t1-01.mp4",
-     "secs": 60.1,
+     "hook": "These four run on a Mac. The next card adds web and phone.",
+     "src": "media/vv/m1-t1-01.mp4",
+     "secs": 27.8,
      "poster": "media/p/m1-t1-01.webp",
+     "wide": "media/v/m1-t1-01.mp4",
      "more": [
-      "When I installed Kiro I thought it was just another AI IDE. By the end of the day I’d counted five surfaces: the Kiro IDE, its agent focus view, the Kiro CLI in the terminal, Kiro Web cloud sandboxes at app.kiro.dev, and Kiro Crew on the desktop.",
+      "When I installed Kiro I thought it was just another AI IDE. By the end of the day I’d counted four on my Mac: the IDE, its agent view, the CLI in the terminal, and Kiro Crew. The fifth was Kiro Web, cloud sandboxes at app.kiro.dev.",
       "They don’t compete. I ran the build from Kiro Crew, opened the IDE when I wanted to really read code, and used the CLI and Web for terminal and cloud runs."
      ],
-     "take": "Pick the surface for the job.",
+     "take": "Pick the Kiro that fits the job.",
+     "voice": "clone",
      "frame": {
       "clear": [
-       0.084,
-       0.787
+       0.082,
+       0.902
       ],
-      "back": "#0c1016"
-     },
-     "since": "Kiro is on your phone now too. The next card says what each one is good at."
+      "back": "#0a0b10",
+      "titled": true
+     }
     },
     {
      "type": "read",
@@ -226,7 +228,7 @@
        "several agents, repeating jobs"
       ]
      ],
-     "text": "Go where you already work. Take Kiro Crew when a job repeats, or needs more than one agent.",
+     "text": "Go where you already work. The agent view is part of the IDE: its Agent Focus button opens it.",
      "credit": {
       "by": "Fadi Zuabi",
       "source": "https://kiro.dev/docs/how-kiro-works/",
@@ -277,6 +279,25 @@
      }
     },
     {
+     "type": "clip",
+     "id": "m1-install-new-mac",
+     "extra": true,
+     "title": "Install Kiro Crew on a new Mac",
+     "hook": "Download it, drag it to Applications, and open it.",
+     "src": "media/vv/m1-install-new-mac.mp4",
+     "secs": 28.2,
+     "poster": "media/p/m1-install-new-mac.webp",
+     "wide": "media/v/m1-install-new-mac.mp4",
+     "frame": {
+      "clear": [
+       0.082,
+       0.907
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     }
+    },
+    {
      "type": "mission",
      "id": "do-first-chat",
      "title": "Your turn",
@@ -306,7 +327,7 @@
     {
      "id": "sketch-before-spec",
      "kind": "step",
-     "say": "Draw rough boxes first, and check the agent’s diagram before it writes any code."
+     "say": "Sketch an app before you describe it: its parts first, then what it does."
     },
     {
      "id": "dictate-your-prompt",
@@ -381,22 +402,26 @@
      "type": "clip",
      "id": "m1-t1-05",
      "idea": "sketch-before-spec",
-     "title": "Sketch it before you spec it",
+     "title": "Sketch it before you say it",
      "hook": "Five ugly boxes beat five hundred words.",
-     "src": "vv/m1-t1-05.mp4",
-     "secs": 31,
+     "src": "media/vv/m1-t1-05.mp4",
+     "secs": 36,
      "poster": "media/p/m1-t1-05.webp",
+     "wide": "media/v/m1-t1-05.mp4",
      "more": [
       "I used to type long paragraphs explaining how the parts of a system fit together, then spend twenty minutes untangling what the agent guessed wrong. Prose is a lossy way to describe architecture.",
-      "Kiro Crew has a sketch pad built into the chat. Thirty seconds of rough boxes and arrows, and the agent turned the drawing into an architecture I could check before any code was written."
+      "So I draw twice. First the parts of the app, and what connects them. Then what it does: what comes in, and what gets made from it.",
+      "Kiro Crew has a sketch pad built into the chat, under the + beside the message box. Thirty seconds of rough boxes and arrows, and the agent turned the drawing into a diagram I could check before it wrote any code."
      ],
      "take": "Draw the boxes. Let the agent write the words.",
+     "voice": "clone",
      "frame": {
       "clear": [
-       0.084,
-       0.787
+       0.082,
+       0.906
       ],
-      "back": "#0c1016"
+      "back": "#0a0b10",
+      "titled": true
      }
     },
     {
@@ -414,17 +439,17 @@
     },
     {
      "type": "quiz",
-     "id": "q-sketch-next",
+     "id": "q-sketch-second",
      "idea": "sketch-before-spec",
      "later": true,
-     "q": "The agent turned your sketch into a diagram. What do you do next?",
+     "q": "An agent will build an app for you. You have drawn its parts. What do you sketch next?",
      "options": [
-      "Check the diagram",
-      "Let it start on the code",
-      "Draw it again, but neater"
+      "The same parts again, but neater",
+      "What comes in, and what it makes of that",
+      "Every button, with its color"
      ],
-     "right": 0,
-     "why": "A wrong arrow takes a minute to fix now. Once the code is written, you pay for it twice."
+     "right": 1,
+     "why": "The parts say how it is built. The second sketch says what it is for: what comes in, what happens to it, and what comes out."
     },
     {
      "type": "clip",
@@ -1029,22 +1054,51 @@
      "type": "clip",
      "id": "m1-t2-04",
      "idea": "parallel-worktrees",
-     "title": "Parallel work in separate copies",
-     "hook": "Two agents, one checkout, one mess.",
-     "src": "vv/m1-t2-04.mp4",
-     "secs": 37,
+     "title": "A separate copy for new work",
+     "hook": "Two agents in one folder make a mess. Give each its own copy.",
+     "src": "media/vv/m1-t2-04.mp4",
+     "secs": 18.6,
      "poster": "media/p/m1-t2-04.webp",
+     "wide": "media/v/m1-t2-04.mp4",
      "more": [
-      "Nothing kills momentum like two agents editing the same folder at once. In Kiro Crew you can start a task in a separate copy, which is a git worktree, with one click.",
-      "Each task gets its own branch and its own files, and the copy is cleaned up once it’s merged. Real parallel work, without me playing branch traffic cop."
+      "Nothing kills momentum like two agents editing the same folder at once. After a big piece of work, Kiro Crew can suggest what to do next. Press “Start in a separate copy”, and it opens a new chat in a folder of its own, with the request already typed. Read it, then send it.",
+      "The copy is a git worktree, on a new branch. I started three of them side by side. When they were done I sent one message: check out the work, clean up the folders, and tell me where we are now. Real parallel work, without me playing branch traffic cop."
      ],
      "take": "One task, one copy.",
+     "voice": "clone",
      "frame": {
       "clear": [
-       0.084,
-       0.787
+       0.082,
+       0.805
       ],
-      "back": "#0c1016"
+      "back": "#0a0b10",
+      "titled": true
+     }
+    },
+    {
+     "type": "read",
+     "id": "read-copy-back",
+     "idea": "parallel-worktrees",
+     "title": "How the work comes back",
+     "rows": [
+      [
+       "Check",
+       "Kiro reads what changed"
+      ],
+      [
+       "Merge",
+       "the copy’s branch goes into your project"
+      ],
+      [
+       "Clean up",
+       "the extra folder is removed"
+      ]
+     ],
+     "text": "Each copy has its own branch, a side line of your project. Until you merge it, your project stays as it was. One message can ask Kiro for all three steps.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://github.com/kirodotdev/KiroCrew/blob/main/src/kiro_crew/docs/followup-suggestions.md",
+      "licence": "Own words, facts from Kiro’s docs"
      }
     },
     {
@@ -1065,7 +1119,7 @@
      "id": "q-copy-back",
      "idea": "parallel-worktrees",
      "later": true,
-     "q": "A worker is done in its separate copy. How does the work get into your project?",
+     "q": "An agent is done in its separate copy. How does the work get into your project?",
      "options": [
       "You merge its branch",
       "It is already there",
@@ -1472,7 +1526,7 @@
     {
      "id": "blank-mac-one-link",
      "kind": "judgement",
-     "say": "Put every trap of an install in one file, and any agent can do it from a link."
+     "say": "Write one page with only what an agent can’t guess, and any agent can install your app from a link."
     },
     {
      "id": "trust-one-app",
@@ -1581,44 +1635,47 @@
      "type": "clip",
      "id": "m1-t4-03",
      "idea": "blank-mac-one-link",
-     "title": "One file, all the gotchas",
-     "hook": "The page I wrote so any agent can install my app.",
-     "src": "vv/m1-t4-03.mp4",
-     "secs": 39.9,
+     "title": "One page, only the gotchas",
+     "hook": "Give an agent one page with only what it can’t guess.",
+     "src": "media/vv/m1-t4-03.mp4",
+     "secs": 27.4,
      "poster": "media/p/m1-t4-03.webp",
+     "wide": "media/v/m1-t4-03.mp4",
      "more": [
-      "For the demo I started from nothing: a brand new Mac mini with nothing set up. I gave Kiro the link to my install file and said, set up everything. That’s all I was going to do.",
-      "It hit real walls. No git, no GitHub sign-in, and Kiro blocked the app at first because it’s not an official app yet. You only need to trust that one app, and the next card shows how. Then Dental Crew came up with example patient data.",
-      "The real lesson was the install file. Put every gotcha in one page at the root of the repo, so any agent that reads it has everything it needs. Nothing it could look up on its own, just the things it can’t."
+      "I asked Kiro for one file that any agent could use to install my app. The first try came out long, so I stopped it and asked for one page with only the gotchas. Nothing an agent could look up on its own, just the things it can’t.",
+      "The list in the clip, in plain words: “pip install kirocrew” looks right and installs a different program. Kiro Crew may stop an agent from installing an app, and then a person runs the command. A token works like a password, so it never goes into a link. One uninstall option deletes the app’s data for good. And the app starts empty, which is normal.",
+      "Then I tried the page on a brand new Mac mini with nothing set up. I gave Kiro the link and said, set up everything. It hit real walls: no git, no GitHub sign-in, and Kiro blocked the app at first because it’s not an official app yet. You only need to trust that one app, and the next card shows how. Then Dental Crew came up with example patient data."
      ],
-     "take": "One file, all the gotchas. Fix the file, not the chat.",
+     "take": "One page, only the gotchas. Fix the page, not the chat.",
+     "voice": "clone",
      "frame": {
       "clear": [
-       0.084,
-       0.787
+       0.082,
+       0.742
       ],
-      "back": "#0c1016"
+      "back": "#0a0b10",
+      "titled": true
      }
     },
     {
      "type": "quiz",
      "id": "q-file",
      "idea": "blank-mac-one-link",
-     "q": "The agent gets stuck halfway through your install file. What do you fix?",
+     "q": "An agent gets stuck halfway through your install page. What do you fix?",
      "options": [
       "The chat, I explain it there",
-      "The file",
+      "The page",
       "Nothing, I run it again"
      ],
      "right": 1,
-     "why": "An explanation in the chat helps once. In the file it helps everyone who comes after you."
+     "why": "An explanation in the chat helps once. On the page it helps everyone who comes after you."
     },
     {
      "type": "quiz",
      "id": "q-file-traps",
      "idea": "blank-mac-one-link",
      "later": true,
-     "q": "What has to be in an install file for agents?",
+     "q": "What has to be on an install page for agents?",
      "options": [
       "Every command, one after the other",
       "How the app works inside",
@@ -1673,7 +1730,7 @@
      "text": "Give Kiro the link below and ask it to install the app. Trust only that app. Then open Patients, pick one, and find their X-rays.",
      "links": [
       {
-       "label": "The install guide for Dental Crew",
+       "label": "The install page for Dental Crew",
        "url": "https://github.com/zzfadi/Dental-Crew/blob/main/INSTALL.md"
       }
      ],
