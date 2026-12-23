@@ -89,7 +89,7 @@ node tools/check-course.mjs content/feed.json --before /tmp/live.json
 
 **`lessons`** are shown in the order of the file. Each has an `id`, a `title`, what you `can` do after it, a `color` (`violet`, `yellow`, `forest`, `paper`, `coral`, `blue`), a `sticker` (see `js/art.js`), its `ideas` and its `cards`.
 
-**`ideas`** have an `id`, the sentence they `say`, a `kind` (`fact`, `difference`, `step`, `judgement`) and `needs`, the ideas somebody should have met before.
+**`ideas`** have an `id`, the sentence they `say`, a `kind` (`fact`, `difference`, `step`, `judgement`) and `needs`, the ideas somebody should have met before. The last card of a lesson lists them, each in one short line: its `take`, or else the `take` of its first clip.
 
 **`cards`** all have an `id` and a `type`. What teaches or asks also names its `idea`. All cards of one idea stand together, and only its lab or a job may come in between.
 
@@ -122,29 +122,58 @@ A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with 
 
 ## Add a lab
 
-1. Describe it in `js/labs/index.js`: `title`, `line`, `short`, `wide`, `dense`, `art` (an SVG) and `load`. A lab with `wide: true` is always played sideways. Any other lab stays upright on a phone, and lies down on a computer, where that makes it much bigger. So lay it out both ways: the phone has the class `land` when it lies on its side. `dense: true` is for a lab that looks like a real tool: on a computer it gets more room, so its text is as small as it is there.
-2. Write the module it loads. It exports one function that gets `ctx` and returns a function that stops it:
+1. Describe it in `js/labs/index.js`: `title`, `line`, `short`, `mins` (how long it takes), `wide`, `dense`, `art` (an SVG) and `load`. A lab with `wide: true` is always played sideways. Any other lab stays upright on a phone, and lies down on a computer, where that makes it much bigger. `dense: true` is for a lab that looks like a real tool: on a computer it gets more room, so its text is as small as it is there.
+2. Write the module it loads. It exports one function that gets `ctx` and returns a function that stops it. `js/labs/tool.js` is the frame that all six labs share, and it lays itself out both ways:
 
 ```js
+import { h } from '../util.js';
+import { tool, log } from './tool.js';
+
 export default function (ctx) {
-  ctx.root.dataset.color = 'coral';
-  // draw into ctx.root, which is ctx.w by ctx.h pixels
-  // ctx.local(event) gives a pointer's place on the phone, whichever way the phone is turned
-  // ctx.key = event => true when you used the key; ctx.resize = () => {} when the size changed
-  // ctx.finish({ stars: 3, title: 'Done', lines: ['What it showed'], note: 'No mistakes' })
-  return () => { /* stop timers */ };
+  const list = log(ctx, 'What it did');
+  const t = tool(ctx, list.el); // a title, the list, and a card that asks
+  const sum = { slips: 0, ...t.kept }; // plain data. Whoever left in the middle gets it back
+
+  async function one() {
+    await t.page('Start', [h('p.t-cap', 'Round 1 of 1'), h('h2', 'Is it done?'), h('p', 'What this round is about.')]);
+    t.title('Round 1 of 1', 'The order page');
+    t.facts(['What you need to know to decide.']);
+    list.add(h('li', 'It sent a test order, and the order arrived.'));
+    const yes = await t.ask('look', h('p', '“Done.” Is it?'), [['Accept', 'a', 'main', true], ['Comment', 'c', '', false]]);
+    if (!yes) sum.slips++;
+    await t.page('Finish', [h('h2', 'It was done'), h('p.t-learned', 'What this round has shown, in one line.')]);
+  }
+
+  t.rounds([one], sum, () => ctx.finish({ stars: sum.slips ? 2 : 3, title: 'Done', lines: ['What it showed'], note: 'No mistakes' }));
+  return () => { t.stop(); list.stop(); };
 }
 ```
 
 3. Put `{ "type": "lab", "id": "lab-yours", "lab": "yours", "uses": ["an-idea"] }` in a lesson.
 
+- **`page`** covers everything and has one button. **`ask`** puts a question into the card, and each button is a name, a key, a class and what it answers. **`choose`** lets people pick one of several answers.
+- **`rounds`** plays one round after the other and remembers which are done. Whoever leaves in the middle goes on with the next one.
+- **`ctx`** also has `w` and `h` (the size of the phone), `local(event)` (a pointer's place on it, whichever way it is turned), `key` and `resize` (set them to a function) and `straight` (somebody came for the last part only, like "Build one" on the home page). `finish` without `stars` doesn't count as played.
+- **The name of a lab stays forever,** like the id of a card, because stars are saved under it.
+
 `js/labs/sort.js` is the shortest one to copy from.
 
-**More jobs for “The gate”:** `js/labs/gate-jobs.js` holds two jobs for each of its three rounds, in two versions each, and its first lines explain how a job is written. The first four times somebody plays, every job is new or comes in its other version. A step that breaks something needs three things: a reason why it looks fine, one line on what was wrong, and if there is one, a link to a case where it really happened.
+**What makes a lab good:**
+
+1. It shows the real thing and asks for a real decision about it.
+2. The wrong choice is tempting.
+3. People try first. The explanation comes afterwards, in one line.
+4. Every round is harder than the one before.
+5. Being too careful costs something too, not only being careless.
+6. Whoever plays again gets new cases.
+7. A clock only where the real job has one.
+8. It is as calm as a tool: small text, and nothing moves unless something happened.
+
+**More cases for a lab:** each lab keeps its cases in a file of its own, such as `gate-jobs.js`, `swap-jobs.js` or `check-jobs.js`, and the first lines of that file explain how a case is written. Copy one and change its words. Everything that goes wrong in a case says so in one line, and if there is one, with a link to where it really happened.
 
 ## Real Claude in the lab “Build version 1”
 
-The lab makes an app from what you say, runs checks on it, fixes what fails and puts it on the phone. Who writes the app depends on where the page runs:
+In its last round the lab makes an app from what you say, runs checks on it, fixes what fails and puts it on the phone. Who writes the app depends on where the page runs:
 
 - **Inside claude.ai:** Claude, on the account of the person who is looking.
 - **On your site, as it is now:** practice mode. Ready-made parts with your words in them, and one real mistake to find. It costs nothing and says that it is practice.
@@ -174,7 +203,7 @@ js/view.js   the phone's size and which way it lies
 js/content.js  what comes next: lessons, ideas, old questions (the code calls a lesson a topic)
 js/store.js  what the phone remembers about one learner
 js/app/      the phone's software: home page, feed, cards, video, the other pages, stickers (awards.js), studio, and trail.js for the Back button
-js/labs/     the labs. gate.js plays the jobs in gate-jobs.js. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
+js/labs/     the labs. tool.js is the frame they share, and x-jobs.js holds the cases that x.js plays. The app in “Build version 1” is own-app.js: claude.js or practice.js writes it, harness.js is the robot, sandbox.js the sealed frame
 js/stage/    the room: phone body, physics, wafer
 tools/       check-course.mjs, the checker
 media/       vv/ and v/ hold clips (9:16 and 16:9), p/ the stills, fun/ three original fun clips, apps/ the icons of the apps, share.jpg the picture in link previews
