@@ -284,6 +284,6 @@
   .land .card-quiz h3 { font-size: 25px; } .land .option { min-height: 52px; }
 }
 @container (max-width: 620px) {
-  .land .cover-text { right: 30%; } .land .card-quiz h3 { font-size: 22px; } .land .option { min-height: 50px; padding-block: 6px; font-size: 16px; } .land .quiz-why { font-size: 15px; }
-  .land .quiz-body { column-gap: 20px; right: 16px; } .land .lab-text { right: 47%; } [data-up].land .lab-text h3 { font-size: 32px; }
+  [data-up].land .card-cover h2 { font-size: 27px; } .land .cover-sticker svg { width: 130px; height: 130px; } .land .card-quiz h3 { font-size: 22px; } .land .option { min-height: 50px; padding-block: 6px; font-size: 16px; } .land .quiz-why { font-size: 15px; }
+  .land .quiz-body { column-gap: 20px; right: 16px; } .land .lab-text { right: 47%; } .land .card-lab .lab-art { left: 55%; } [data-up].land .lab-text h3 { font-size: 32px; }
 }
