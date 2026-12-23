@@ -319,6 +319,6 @@
   .land .cover-go { bottom: 4px; } .land .cover-facts { font-size: 14px; margin-top: 5px; } .land .mission-links { margin-top: 6px; }
 }
 @container (max-width: 620px) {
-  .land .cover-text { right: 30%; } .land .lab-text { right: 47%; } .land .quiz-body { column-gap: 20px; padding-right: 16px; }
-  .land .cover-sticker svg { width: 140px; height: 140px; } .land .embed-box:not(.tall) { max-width: 54%; } .land .embed-text h3 { font-size: 18px; }
+  .land .cover-text { right: 40%; } .land .cover-sticker svg { width: 130px; height: 130px; } .land .quiz-body { column-gap: 20px; padding-right: 16px; }
+  .land .lab-text { right: 47%; } .land .card-lab .lab-art { left: 55%; } .land .embed-box:not(.tall) { max-width: 54%; } .land .embed-text h3 { font-size: 18px; }
 }
