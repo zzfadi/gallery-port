@@ -108,7 +108,7 @@ export default function (ctx) {
       await ask('told', fine
         ? (good
           ? [h('h3', 'That was right.'), h('p', 'It does what it should, also when somebody is careless.')]
-          : [h('h3', 'There was nothing to repair.'), h('p', `${said === real ? 'That doesn’t happen here. Try it again.' : said[1]} And it has changed something all the same, so now you can test everything again.`)])
+          : [h('h3', 'There was nothing to repair.'), h('p', `${said === real ? 'That doesn’t happen here. Try it again.' : said[1]} But now it has changed something, so you can test everything again.`)])
         : (good
           ? [h('h3', 'That helped.'), h('p', app.broke), h('p.t-cap', 'This is version 2. Try it.')]
           : [h('h3', said ? 'That didn’t help.' : 'It wasn’t done.'), h('p', said ? said[1] : x.harm), better]),
@@ -116,7 +116,7 @@ export default function (ctx) {
     }
     b.clear();
     const right = report.filter(x => x.dataset.state === 'good').length;
-    await page('Next round', [h('p.t-cap', RANK[1]), h('h2', right === 3 ? 'You judged all three right' : `You judged ${right || 'none'} of three right`),
+    await page('Next round', [h('p.t-cap', RANK[1]), h('h2', right === 3 ? 'You judged all three right' : `You judged ${right ? `${right} of three` : 'none of them'} right`),
       h('p.t-learned', LEARNED[1]), h('ul.t-sum', report), link(REAL.tested)]);
   }
 
@@ -126,18 +126,17 @@ export default function (ctx) {
   function end() {
     const { slips } = sum;
     ctx.finish({
-      stars: !played ? Math.max(1, best) : slips < 2 ? 3 : slips < 4 ? 2 : 1,
+      stars: !played ? null : slips < 2 ? 3 : slips < 4 ? 2 : 1, // on the straight way it doesn’t count as played
       title: `${made.app.name} is on your phone`,
       lines: [
         made.found ? `The robot found ${made.found === 1 ? 'a mistake' : `${made.found} mistakes`} in version 1 before you ever saw it.` : 'Version 1 passed every check the first time.',
-        'The model writes, something else checks, and the error goes back. That loop is the harness.',
+        'The model writes, something else checks, and the error goes back. The harness runs that loop.',
         played && slips && `${plural(slips, 'mistake')} in the two rounds before.`,
         !played && best < 2 && 'In the feed, two rounds come before this one: what goes into version 1, and what the agent didn’t see.',
       ].filter(Boolean),
       note: made.app.name,
       open: { label: 'See it', run: () => ctx.app.show('home', { fresh: made.app.id }) },
     });
-    if (!played && half) store.begun('build', half); // the round they were in is still waiting
   }
 
   if (ctx.straight) three().then(end);

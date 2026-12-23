@@ -93,14 +93,15 @@
 .t-set[role=radio][aria-checked=true] i { box-shadow: inset 0 0 0 2px var(--good); } .t-set[role=radio][aria-checked=true] i::after { background: var(--good); }
 .t-set small { margin-left: auto; font-size: 14.5px; color: var(--gd); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.t-sheet { position: absolute; inset: 0; z-index: 10; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; background: var(--g0); display: flex; }
+.t-sheet { position: absolute; inset: 0; z-index: 10; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; background: var(--g0); display: flex; scroll-padding: calc(var(--top) + 56px) 0 calc(var(--home) + 88px); /* with the keys, nothing chosen hides behind the bar */ }
 .t-page { width: min(560px, 100%); margin: auto; padding: 0 calc(22px + var(--side)) 0; display: flex; flex-direction: column; gap: 12px; }
 /* what scrolls away fades out before it gets under the ✕ */
 .t-page::before { content: ""; flex: none; position: sticky; top: 0; z-index: 1; height: calc(var(--top) + 54px); margin: 0 -22px -10px; background: linear-gradient(var(--g0) calc(100% - 12px), transparent); pointer-events: none; }
 .t-page > p { text-wrap: pretty; }
 /* the button stays in view, and what doesn’t fit scrolls away under it */
 .t-foot { position: sticky; bottom: -2px; z-index: 1; display: flex; align-items: center; gap: 15px; margin: -8px -4px 0; padding: 14px 4px calc(var(--home) + 22px); background: linear-gradient(transparent, var(--g0) 14px); }
-.t-foot > .main { min-width: 148px; }
+.t-foot > .t-b { flex: none; white-space: nowrap; } .t-foot > .main { min-width: 148px; }
+@container (max-width: 350px) { .t-foot { gap: 10px; } .t-foot > .main { min-width: 0; } }
 .t-job { display: grid; gap: 9px; margin-top: 2px; padding: 14px 16px 16px; border-radius: 16px; background: var(--g1); }
 .t-job .t-cap { display: flex; justify-content: space-between; gap: 10px; } .t-job .t-cap code { font-size: 13px; }
 .t-goal { font-size: 18.5px; line-height: 1.26; }
@@ -269,14 +270,15 @@
 .b-note, .b-comment { position: relative; }
 .b-note textarea, .b-comment input, .b-face input { display: block; width: 100%; padding: 10px 14px; border: 1px solid rgba(245, 243, 238, .3); border-radius: 12px; background: var(--g1); color: inherit; font: 400 16px/1.42 var(--text); }
 .b-note textarea { min-height: 116px; padding-right: 60px; resize: none; touch-action: pan-y; }
-.b-comment input { min-height: 46px; padding-right: 54px; background: var(--g0); }
+.b-comment input { min-height: 50px; padding-right: 58px; background: var(--g0); }
 .tool ::placeholder { color: var(--gd); }
 .b-mic { position: absolute; right: 7px; bottom: 7px; width: 44px; height: 44px; border-radius: 10px; background: var(--g2); display: grid; place-items: center; }
 .b-mic[aria-pressed=true] { background: var(--bad); color: var(--g0); }
-.b-send { position: absolute; right: 4px; top: 4px; width: 38px; height: 38px; border-radius: 9px; background: var(--gi); color: var(--g0); display: grid; place-items: center; }
+.b-send { position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; border-radius: 10px; background: var(--gi); color: var(--g0); display: grid; place-items: center; }
 .b-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .b-chips button { min-height: 40px; padding: 5px 13px 6px; border-radius: 10px; background: var(--g2); font-size: 15px; } .b-chips button:hover { background: #303949; }
-.port .t-foot:has(.b-mode) { flex-wrap: wrap; gap: 11px 15px; } .port .b-mode { order: -1; flex-basis: 100%; }
+.b-ask { display: grid; gap: 12px; }
+@container (min-width: 640px) { .land .b-ask { grid-template-columns: 1fr 1fr; gap: 26px; } .land .t-page:has(.b-ask) { width: min(940px, 100%); } }
 .b-link { min-height: 32px; font-weight: 600; color: var(--gi); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gd); }
 .b-face { display: flex; align-items: center; gap: 14px; } .b-face .icon-i { flex: none; width: 60px; height: 60px; border-radius: 16px; font-size: 31px; } .b-face input { min-height: 46px; }
 .b-pick { display: flex; flex-wrap: wrap; gap: 5px; } .b-pick button { width: 45px; height: 45px; border-radius: 11px; font-size: 23px; display: grid; place-items: center; } .b-pick button:hover { background: var(--g1); }

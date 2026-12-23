@@ -43,7 +43,7 @@ export async function ownApp(ctx, t, b, round, signal) {
   };
 
   /* ---------- who builds ---------- */
-  const mode = h('p.t-real.b-mode');
+  const mode = h('p.t-real');
   function paintMode() {
     if (!mode.isConnected) return;
     const change = (label, to) => h('button.b-link', { type: 'button', onclick: () => { builder = to(); paintMode(); sound.tap(); } }, label);
@@ -78,8 +78,7 @@ export async function ownApp(ctx, t, b, round, signal) {
     const box = h('textarea', { rows: 4, maxlength: 700, 'aria-label': 'Describe your app', placeholder: 'I want an app that…', onblur: () => scrollTo(0, 0) });
     box.value = me.words;
     let voice = null;
-    const asked = page('Read it back', (leave, next, foot) => {
-      foot.append(mode);
+    const asked = page('Read it back', (leave, next) => {
       const ready = () => { next.disabled = box.value.trim().length < 6; };
       box.oninput = ready;
       let stopTyping = null;
@@ -105,10 +104,11 @@ export async function ownApp(ctx, t, b, round, signal) {
         };
       }).catch(() => {});
       ready();
-      return [cap(round), h('h2', 'Now your own app'),
-        h('p', 'What goes in, and what comes out? One job, from start to end. Say it the way you would tell a friend.'),
-        h('div.b-note', box, mic),
-        h('div.b-chips', IDEAS.map(([label, text]) => h('button', { type: 'button', onclick: () => fill(text) }, label)))];
+      return h('div.b-ask',
+        h('div.t-desk-a', cap(round), h('h2', 'Now your own app'),
+          h('p', 'What goes in, and what comes out? One job, from start to end. Say it the way you would tell a friend.'),
+          h('div.b-note', box, mic)),
+        h('div.t-desk-b', h('div.b-chips', IDEAS.map(([label, text]) => h('button', { type: 'button', onclick: () => fill(text) }, label))), mode));
     });
     paintMode();
     if (!env.touch) box.focus({ preventScroll: true });

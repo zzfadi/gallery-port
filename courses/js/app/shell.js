@@ -400,13 +400,14 @@ export function createApp({ root, content, store, sound, env, view }) {
     };
 
     const finish = result => {
-      store.lab(id, result);
-      result.stars >= 2 ? sound.win() : sound.right();
-      if (result.stars === 3) view.pulse?.();
+      const { stars: got = null } = result; // without stars it doesn’t count as played
+      if (got !== null) store.lab(id, result);
+      got === null || got >= 2 ? sound.win() : sound.right();
+      if (got === 3) view.pulse?.();
       from?.finished?.();
       const panel = h('div.lab-result', { role: 'dialog', 'aria-label': 'Result' },
         h('div.lab-result-card',
-          stars(result.stars),
+          got !== null && stars(got),
           h('h3', result.title),
           (result.lines || []).map(t => h('p', t)),
           h('div.row',
