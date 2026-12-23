@@ -3,7 +3,6 @@
 // A lab's module exports one function: (ctx) => stop. See README, "Add a lab".
 
 const wrap = (inner, box = '0 0 360 280') => `<svg viewBox="${box}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
-const face = (x, y, r, fill, look = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/><circle cx="${x - r * .32 + look}" cy="${y - r * .06}" r="${r * .15}" fill="#0A0C14"/><circle cx="${x + r * .32 + look}" cy="${y - r * .06}" r="${r * .15}" fill="#0A0C14"/>`;
 
 export const LABS = {
   swap: {
@@ -81,16 +80,17 @@ export const LABS = {
   },
   conductor: {
     title: 'Conductor',
-    line: 'One goal, twelve tasks, a few workers. Keep them busy, keep them apart, and answer the bell.',
-    short: 'Run a crew without the mess',
+    line: 'One goal, eight tasks, and a worker for each. Decide who can start, who is really done, and who has lost the way.',
+    short: 'Many agents at once',
     mins: 6,
-    wide: true,
+    wide: false,
+    dense: true,
     load: () => import('./conductor.js'),
-    art: wrap(`<g stroke="#050A1C" stroke-width="5" stroke-linejoin="round"><rect x="28" y="24" width="304" height="190" rx="18" fill="#0B1A45"/>
-      <rect x="46" y="44" width="78" height="40" rx="9" fill="#3DDC84"/><rect x="46" y="96" width="78" height="40" rx="9" fill="#3DDC84"/><rect x="142" y="44" width="78" height="40" rx="9" fill="#FFD43B"/><rect x="142" y="96" width="78" height="40" rx="9" fill="#FF7A59"/><rect x="238" y="44" width="78" height="40" rx="9" fill="#FFFDF6"/><rect x="238" y="96" width="78" height="40" rx="9" fill="#2A3F86"/><rect x="142" y="148" width="78" height="40" rx="9" fill="#2A3F86"/></g>
-      <path d="M124 64h18M124 116h18M220 64h18M220 116h18" stroke="#9CC2FF" stroke-width="5"/>
-      <g stroke="#050A1C" stroke-width="5">${face(182, 60, 15, '#FFFDF6').replace('stroke-width="5"', '')}</g>${face(181, 116, 15, '#FFFDF6', 2)}${face(277, 64, 15, '#B7A8FF', -2)}
-      <path d="M84 258 206 160" stroke="#050A1C" stroke-width="15" stroke-linecap="round"/><path d="M88 254 204 162" stroke="#FFFDF6" stroke-width="7" stroke-linecap="round"/><circle cx="78" cy="262" r="17" fill="#FFD43B" stroke="#050A1C" stroke-width="5"/>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/>
+      <g fill="#1B202D"><rect x="38" y="40" width="284" height="60" rx="11"/><rect x="38" y="109" width="284" height="60" rx="11" fill="#252C3B" stroke="#A9AEBD" stroke-width="2"/><rect x="38" y="178" width="284" height="60" rx="11"/></g>
+      <g font-family="Figtree, sans-serif" font-size="15"><g font-weight="600" fill="#F1EFE9"><text x="52" y="64">Help page</text><text x="52" y="133">Kitchen list</text><text x="52" y="202">Mail</text></g>
+      <g fill="#A9AEBD"><text x="308" y="64" text-anchor="end">works</text><text x="52" y="86">write history.html, chapter 1 of 8</text><text x="52" y="155">“Done! The list shows all orders.”</text><text x="52" y="224">“Where do I find the key?”</text></g>
+      <g font-weight="600" fill="#0F1219" text-anchor="middle"><rect x="212" y="118" width="98" height="22" rx="6" fill="#F1EFE9"/><text x="261" y="134">says it’s done</text><rect x="244" y="187" width="66" height="22" rx="6" fill="#FFE07F"/><text x="277" y="203">asks you</text></g></g>`),
   },
 };
 
