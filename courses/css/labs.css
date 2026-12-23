@@ -218,6 +218,7 @@
 .land .g-rules { padding: 0 0 8px; }
 /* a phone on a computer has rounder corners */
 #phone.land:not(.real) .lab-gate + .lab-x { left: 22px; } #phone.land:not(.real) .g-top { margin-left: 78px; } #phone.land:not(.real) .g-log { padding-left: 26px; }
+#phone.land:not(.real) .gate { padding-bottom: 16px; } #phone.land:not(.real) .g-side { padding-right: 24px; }
 .land .g-page { width: min(760px, 100%); padding: calc(var(--top) + 12px) calc(68px + var(--side)) 0; } .land .g-foot { padding-bottom: calc(var(--home) + 14px); } .land .g-page:has(.g-changes) { width: min(1020px, 100%); }
 @container (min-width: 800px) { .land .g-changes { grid-template-columns: 1fr 1fr; } }
 .land.short .g-card { padding: 11px 12px 10px; } .land.short [data-mode=ask] .g-cap { display: none; }

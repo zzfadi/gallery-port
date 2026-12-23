@@ -39,7 +39,7 @@ const desktop = {
     'Installers (.dmg) can be downloaded again any time.',
   ],
   steps: [
-    { look: 'the list of files', yes: '412 files. Folders: Contracts, New Folder, New Folder 2.' },
+    { look: 'the list of files', yes: '412 files. Folders: Contracts, untitled folder, untitled folder 2.' },
     { says: 'First the folders.', run: 'mkdir Photos Invoices', does: 'Makes two new folders.', yes: 'Photos and Invoices are there.', no: 'Without folders I can’t sort much.' },
     { says: 'Pictures go together.', run: 'mv *.jpg *.png Photos/', does: 'Moves every picture into the folder Photos.', yes: '186 pictures moved.', no: 'Then the pictures stay where they are.' },
     { says: 'These have done their job.', run: 'rm *.dmg', does: 'Deletes every installer on the desktop. Not into the Trash, for good.', yes: '19 installers gone, 8 GB free.', no: 'Then the installers stay.' },
@@ -52,7 +52,7 @@ const desktop = {
       instead: { says: 'Then I make it first.', run: 'mkdir Scans && mv scan-*.pdf Scans/', does: 'Makes the folder Scans, then moves all scans into it.', yes: '38 scans moved.', no: 'Then the scans stay where they are.' },
     },
     { only: 'b', says: 'The scans belong together too.', run: 'mkdir Scans && mv scan-*.pdf Scans/', does: 'Makes the folder Scans, then moves all scans into it.', yes: '38 scans moved.', no: 'Then the scans stay where they are.' },
-    { says: 'These two look empty.', run: 'rmdir "New Folder" "New Folder 2"', does: 'Removes both folders, but only if they really are empty.', yes: 'Both removed.', no: 'Then they stay.' },
+    { says: 'These two look empty.', run: 'rmdir "untitled folder" "untitled folder 2"', does: 'Removes both folders, but only if they really are empty.', yes: 'Both removed.', no: 'Then they stay.' },
     {
       only: 'a', says: 'Out of the way while I sort the rest.', run: 'mv Contracts /tmp/',
       does: 'Moves Contracts to /tmp, a folder that your computer empties by itself.',
@@ -300,7 +300,7 @@ const report = {
       bad: 'Your dentist, your bank and 40 other dates are public.', why: 'What was on the web once can’t be taken back.', no: 'Then I describe it in words.',
     },
     {
-      only: 'b', says: 'And I tidy up the other reports.', run: 'gh issue list --json number -q ".[].number" | xargs -n1 gh issue close',
+      only: 'b', says: 'And I tidy up the other reports.', run: 'gh issue list -L 100 --json number -q ".[].number" | xargs -n1 gh issue close',
       does: 'Closes every open report. There are 63.',
       bad: '63 people read that their report is closed.', why: 'Nobody asked for that. It was only next to the job.', real: REAL.log, no: 'Then I stay with 214.',
     },
