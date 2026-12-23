@@ -583,7 +583,7 @@
   {
    "id": "describe-your-app",
    "title": "Describe your own app",
-   "can": "You can describe an app in your own words and have Kiro Crew build the first version.",
+   "can": "You can tell if it takes an app at all, describe it in your own words, and have version 1 built.",
    "color": "coral",
    "sticker": "spark",
    "ideas": [
@@ -591,6 +591,15 @@
      "id": "skill-plugin-app",
      "kind": "difference",
      "say": "A skill is know-how, a plugin is a box of skills and tools, and an app gives the agent a place to work."
+    },
+    {
+     "id": "smallest-that-does-it",
+     "kind": "judgement",
+     "say": "Build the smallest thing that does the job: often asking is enough, then a skill, then a plugin, then an app.",
+     "needs": [
+      "skill-plugin-app"
+     ],
+     "take": "The smallest thing that does it is the right one."
     },
     {
      "id": "sketch-before-spec",
@@ -665,6 +674,63 @@
      ],
      "right": 0,
      "why": "Pages and jobs that run by themselves come with an app. A skill or a plugin teaches the agent, but gives it no place to work."
+    },
+    {
+     "type": "read",
+     "id": "read-which-one",
+     "idea": "smallest-that-does-it",
+     "title": "Which one fits?",
+     "rows": [
+      [
+       "It happens once",
+       "just ask, and build nothing"
+      ],
+      [
+       "You explain it each time",
+       "a skill"
+      ],
+      [
+       "It lacks a tool",
+       "a plugin, for you and for others"
+      ],
+      [
+       "People look and decide",
+       "an app"
+      ]
+     ],
+     "text": "Take the smallest one that does it. “We need an app” is often a guess, and a page of text or one good question would do.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://kiro.dev/docs/skills/",
+      "licence": "Own words, facts from Kiro’s docs"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-forty-photos",
+     "idea": "smallest-that-does-it",
+     "q": "Forty holiday photos should have their date as a name. You need that once. What do you build?",
+     "options": [
+      "An app that renames photos",
+      "A skill with your rules for names",
+      "Nothing, you just ask for it"
+     ],
+     "right": 2,
+     "why": "It happens once, so anything you build takes longer than the job. If you need it after every trip, make a skill of it."
+    },
+    {
+     "type": "quiz",
+     "id": "q-five-shops",
+     "idea": "smallest-that-does-it",
+     "later": true,
+     "q": "Five shops want their agents to look up your stock. None of them can get in. What do they need?",
+     "options": [
+      "A plugin with the way in and the steps",
+      "A skill that says where the stock is",
+      "An app, because there are five of them"
+     ],
+     "right": 0,
+     "why": "All five lack the same way in, and a plugin brings it along. An app would be a screen to look at, and nobody asked for one."
     },
     {
      "type": "clip",
@@ -2025,7 +2091,7 @@
   {
    "id": "install-an-app",
    "title": "Install it anywhere",
-   "can": "You can hand an app to anyone with one link, trust only that app, and know what it cost.",
+   "can": "You can pack a skill for others, hand on an app with one link, and know what it cost.",
    "color": "forest",
    "sticker": "plug",
    "ideas": [
@@ -2036,6 +2102,24 @@
      "needs": [
       "skill-plugin-app"
      ]
+    },
+    {
+     "id": "what-wakes-a-skill",
+     "kind": "judgement",
+     "say": "An agent picks a skill by its name and description alone, so say which tasks it is for and what it is not for.",
+     "needs": [
+      "skill-plugin-app"
+     ],
+     "take": "Say which tasks it’s for, and which not."
+    },
+    {
+     "id": "what-goes-in-the-box",
+     "kind": "judgement",
+     "say": "Into a plugin goes what others need and can’t guess. Keys, folders that only you have and other people’s data stay out.",
+     "needs": [
+      "powers-are-plugins"
+     ],
+     "take": "Pack what they can’t guess. Keys and real data stay out."
     },
     {
      "id": "blank-mac-one-link",
@@ -2103,7 +2187,10 @@
      "lab": "sort",
      "uses": [
       "skill-plugin-app",
-      "powers-are-plugins"
+      "smallest-that-does-it",
+      "powers-are-plugins",
+      "what-wakes-a-skill",
+      "what-goes-in-the-box"
      ]
     },
     {
@@ -2119,6 +2206,152 @@
      ],
      "right": 2,
      "why": "A power is a box of skills that people import from GitHub or a folder. An app would need pages, and pasted text is gone in the next chat."
+    },
+    {
+     "type": "read",
+     "id": "read-what-wakes",
+     "idea": "what-wakes-a-skill",
+     "title": "What wakes a skill up?",
+     "rows": [
+      [
+       "“Helps with money.”",
+       "too wide, it comes all the time"
+      ],
+      [
+       "“Tom’s trip to Rome.”",
+       "too narrow, it comes once"
+      ],
+      [
+       "“Travel costs, not booking.”",
+       "that fits"
+      ]
+     ],
+     "text": "Your agent sees only the name and the description of a skill, until one fits what you ask. Then it reads the rest. Try yours with messages you didn’t think of while writing.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://agentskills.io/skill-creation/optimizing-descriptions",
+      "licence": "Own words, facts from the open standard for skills"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-skill-asleep",
+     "idea": "what-wakes-a-skill",
+     "q": "You wrote a skill for travel costs, and your agent never uses it. Where do you look first?",
+     "options": [
+      "At its name and description",
+      "At the model you picked",
+      "At how long the skill is"
+     ],
+     "right": 0,
+     "why": "By these two the agent decides, before it has read anything else of the skill. If they don’t say when it’s needed, the rest stays closed."
+    },
+    {
+     "type": "quiz",
+     "id": "q-skill-too-often",
+     "idea": "what-wakes-a-skill",
+     "later": true,
+     "q": "Your skill for birthday speeches also comes for every thank-you mail. What helps?",
+     "options": [
+      "More steps inside the skill itself",
+      "“Not for mails” in its description",
+      "A larger model that gets the difference"
+     ],
+     "right": 1,
+     "why": "Both are kind words to somebody, so the description has to draw the line. What you write inside comes too late, because the agent has opened it by then."
+    },
+    {
+     "type": "quiz",
+     "id": "q-one-odd-message",
+     "idea": "what-wakes-a-skill",
+     "later": true,
+     "q": "Somebody wrote “Do the Rome thing, please”, and your skill didn’t come. What do you change?",
+     "options": [
+      "I add “the Rome thing” to its description",
+      "I let the skill come with every message",
+      "Nothing, that fits one message only"
+     ],
+     "right": 2,
+     "why": "Next week “the Rome thing” is a table for eight, and your skill would come for that. It’s quicker to ask what they mean."
+    },
+    {
+     "type": "read",
+     "id": "read-what-goes-in",
+     "idea": "what-goes-in-the-box",
+     "title": "What goes in?",
+     "rows": [
+      [
+       "How you do it",
+       "in, nobody can guess that"
+      ],
+      [
+       "The way into a tool",
+       "in, but without your key"
+      ],
+      [
+       "Your own folders",
+       "fix it, the others don’t have them"
+      ],
+      [
+       "Real customers",
+       "out, made-up ones do"
+      ]
+     ],
+     "text": "Read each file as a stranger would. Keys do slip through: a report from 2026 found 24,008 of them on public GitHub, in files that connect agents to tools.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/",
+      "licence": "Own words, the number is from GitGuardian’s report"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-key-in-the-box",
+     "idea": "what-goes-in-the-box",
+     "q": "Your plugin opens the shop system with a key. What goes into the box?",
+     "options": [
+      "The tool with your key, so it works right away",
+      "The steps alone, to be on the safe side",
+      "The tool, with a blank for each one’s own key"
+     ],
+     "right": 2,
+     "why": "A box gets passed on, and your key would go with it. With a blank such as ${SHOP_KEY}, the tool goes in and the key stays at home."
+    },
+    {
+     "type": "quiz",
+     "id": "q-only-on-mine",
+     "idea": "what-goes-in-the-box",
+     "later": true,
+     "q": "Your plugin works for you. Everywhere else it says “No such folder”. Why?",
+     "options": [
+      "Their agents have a smaller model",
+      "It looks in a folder that only you have",
+      "They installed it in the wrong order"
+     ],
+     "right": 1,
+     "why": "One of its files names a folder like /Users/you/Desktop. Let it start from its own folder, and try it on a computer that isn’t yours."
+    },
+    {
+     "type": "quiz",
+     "id": "q-real-examples",
+     "idea": "what-goes-in-the-box",
+     "later": true,
+     "q": "Three real complaints would make good examples in your plugin. What do you do with them?",
+     "options": [
+      "I make up three that sound the same",
+      "I put them in, they’re only examples",
+      "I put them in, without the last names"
+     ],
+     "right": 0,
+     "why": "A first name, a street and an order number still point to a person. Made-up ones teach the agent just as well."
+    },
+    {
+     "type": "mission",
+     "id": "do-write-a-skill",
+     "title": "Your turn",
+     "text": "Take something that you explain to Kiro Crew again and again. Ask: “Create a skill called … that …”. Then read its description. Does it say when it’s needed, and when not?",
+     "links": [],
+     "where": "on your Mac"
     },
     {
      "type": "fun",
