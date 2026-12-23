@@ -129,6 +129,7 @@ function prefs(app) {
     } }, color ? h('span.dot', { style: { background: color } }) : null, label);
     return b;
   }));
+  const apps = (content.config.home || []).flatMap(r => r.icons).filter(i => i.by);
   let sure = false;
   const wipe = h('button.ghost.danger', { type: 'button', onclick: () => {
     if (!sure) { sure = true; wipe.textContent = 'Tap again to erase everything'; setTimeout(() => { sure = false; wipe.textContent = 'Start over'; }, 4000); return; }
@@ -147,7 +148,8 @@ function prefs(app) {
     view.has3d && !env.phone ? h('section', h('h3', 'The phone'), chips('finish', Object.entries(FINISHES).map(([id, f]) => [id, f.name, f.chip]))) : null,
     view.has3d && !env.phone ? h('section', h('h3', 'Size'), chips('size', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']])) : null,
     env.phone ? h('section', h('div.rows', row('phone', 'Step back', 'See the phone from far', () => app.stepOut()))) : null,
-    h('section', h('h3', 'Your data'), h('p.page-note', `Progress stays in this browser. There is no account.${asksClaude ? ' What you type in the app builder goes to Claude, and nothing else does.' : ''}`), wipe));
+    h('section', h('h3', 'Your data'), h('p.page-note', `Progress stays in this browser. There is no account.${asksClaude ? ' What you type in the app builder goes to Claude, and nothing else does.' : ''}`), wipe),
+    apps.length ? h('section', h('h3', 'The apps'), h('p.page-note', `Their names and icons belong to their makers: ${apps.map(i => `${i.name} to ${i.by}`).join(', ')}. The courses come from ${content.creator.name}, not from them.`)) : null);
 }
 
 /** An app the learner built, running full screen in its own sealed box. */

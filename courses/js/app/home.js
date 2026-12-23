@@ -13,7 +13,17 @@ function rowsOf({ config, courses }) {
   return rest.length ? [...rows, { title: rows.length ? 'More' : 'Courses', icons: rest }] : rows;
 }
 
-const face = i => h('span.icon-i', { 'data-color': i.color || 'night' }, svg(appArt(i.icon)) || i.icon);
+const isPicture = i => /\.\w+$/.test(i.icon);
+/** The square of an icon: the app's own icon as a picture, one of our drawings, or an emoji. */
+function face(app, i) {
+  const ground = i.color?.startsWith('#') ? { style: { '--bg': i.color, '--fg': inkOn(i.color) } } : { 'data-color': i.color || 'night' };
+  return h('span.icon-i', ground, isPicture(i)
+    ? h('img', { src: app.content.media(i.icon), alt: '', draggable: 'false', decoding: 'sync', onerror: e => e.target.replaceWith(i.name[0]) })
+    : svg(appArt(i.icon)) || i.icon);
+}
+/** Fetches the pictures early and holds on to them, so the home page has its icons from the first moment. */
+export const fetchIcons = content => rowsOf(content).flatMap(r => r.icons).filter(isPicture).map(i => Object.assign(new Image(), { src: content.media(i.icon) }));
+
 const badge = (text, quiet) => h('span', { class: quiet ? 'badge quiet' : 'badge' }, text);
 /** Says that a course is a draft, for as long as config.json says so. */
 export const draftNote = course => (course.draft ? h('p.draft', badge('Draft'), course.draft) : null);
@@ -26,7 +36,7 @@ export function appIcon(a, app, fresh) {
 
 function courseIcon(app, i) {
   const at = app.content.behind(i.opens, app.store.state);
-  const pic = face(i);
+  const pic = face(app, i);
   return h('button', { type: 'button', class: at ? 'icon-b' : 'icon-b soon', 'data-opens': at && i.opens, onclick: () => (at ? app.openApp(i.opens, pic) : soon(app, i)) },
     pic, h('small', i.name), !at ? badge('Soon', true) : at.topic.course.draft ? badge('Draft') : null);
 }
@@ -38,7 +48,7 @@ function soon(app, i) {
   const open = rowsOf(content).flatMap(r => r.icons).find(k => content.behind(k.opens, store.state));
   const links = content.creator.links.filter(l => follow.includes(l.label));
   app.sheet(i.name,
-    h('div.soon-top', face(i), h('div', h('p.sheet-hook', 'Coming soon'), h('p', i.line))),
+    h('div.soon-top', face(app, i), h('div', h('p.sheet-hook', 'Coming soon'), h('p', i.line))),
     h('button.big', { type: 'button', onclick: () => { app.closeSheet(); app.openApp(open.opens); } }, svg(icon.play), `Start with ${open.name}`),
     links.length ? h('p.sheet-facts', `To hear when it opens, follow ${content.creator.name.split(' ')[0]} on `, links.map((l, n) => [n ? ' or ' : '', away(l.url, {}, l.label)]), '.') : null);
 }

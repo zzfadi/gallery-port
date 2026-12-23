@@ -23,7 +23,7 @@ export function createZoom({ feed, panes, env }) {
     const [w, tall] = [feed.offsetWidth, feed.offsetHeight];
     const s = Math.max(at.w / w, at.h / tall);
     const small = { transform: `translate(${at.x}px, ${at.y}px) scale(${s})`, clipPath: `inset(0 ${w - at.w / s}px ${tall - at.h / s}px 0 round ${at.round / s}px)` };
-    const face = h('div.zoom', { 'data-color': icon.dataset.color }, h('span', { style: { width: `${at.w / s}px`, height: `${at.h / s}px` } }, icon.matches('.icon-i') ? [...icon.cloneNode(true).childNodes] : null));
+    const face = h('div.zoom', { 'data-color': icon.dataset.color, style: icon.getAttribute('style') }, h('span', { style: { width: `${at.w / s}px`, height: `${at.h / s}px` } }, icon.matches('.icon-i') ? [...icon.cloneNode(true).childNodes] : null));
     const away = { opacity: 0, transform: 'scale(1.07)' };
     const still = { opacity: 1, transform: 'none' };
     feed.append(face);

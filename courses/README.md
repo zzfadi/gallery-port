@@ -47,15 +47,26 @@ A first visit opens the feed right away, and home is one step back. An app opens
 
 ```json
 { "title": "Tools", "icons": [
-  { "name": "Kiro", "icon": "bot", "color": "violet", "opens": "kiro", "line": "Describe an app, let Kiro build it, and stay in charge." },
-  { "name": "Claude", "icon": "chat", "color": "coral", "line": "Your first real job with Claude, from the question to the finished work." }
+  { "name": "Kiro", "icon": "media/apps/kiro.webp", "color": "#723ACC", "by": "Amazon", "opens": "kiro", "line": "Describe an app, let Kiro build it, and stay in charge." },
+  { "name": "Patterns", "icon": "crew", "color": "yellow", "line": "Run several agents at once and stay in charge of all of them." }
 ] }
 ```
 
 - **`opens`** is the id of a course, or of one lesson. Without it the icon says "Soon", and a tap shows its `line`.
 - **An icon can stand for anything:** a tool, a project, a way of working. To move one, move its line. A row of one or two icons takes half the width, so two short rows stand next to each other. A course without an icon gets one by itself, at the end.
-- **`icon`** is one of our own drawings in `js/art.js` (`bot`, `chat`, `prompt`, `apple`, `chip`, `crew`) or any emoji. **`color`** is one of the lesson colors, or `night`.
+- **`icon`** is a picture in `media/apps/`, one of our own drawings in `js/art.js` (`crew`), or any emoji. **`color`** is the ground under it: one of the lesson colors, `night`, or a hex color. A picture covers it, so there it only shows while the picture loads and while the app opens.
+- **`by`** says who owns the name and the icon of an app. Settings shows it.
 - **`follow`** names the links from `creator` in the course file that a "coming soon" icon offers.
+
+**The icons in `media/apps/` are the official ones** and belong to their makers. Show them as they are: no other colors, no dimming, nothing on top of the logo. They are square, the phone rounds the corners.
+
+| Icon | Where it is from |
+|---|---|
+| Kiro | `assets/kiro-icon.png` in github.com/kirodotdev/Kiro |
+| Claude | the app icon inside Anthropic's installer of Claude for Windows |
+| Codex | the icon of OpenAI's Codex app for the Mac, from the copy in github.com/ilysenko/codex-desktop-linux |
+| Antigravity | the logo on antigravity.google, on white like the app on a Mac |
+| ESP32 | `media/espressif_icon.png` in github.com/espressif/vscode-esp-idf-extension, on white |
 
 **A draft** has a `draft` line under `courses` in the same file. Its icon and its labs then say "Draft", and its lists of lessons and labs show the line. Delete it when the course is finished.
 
@@ -164,7 +175,7 @@ js/app/      the phone's software: home page, feed, cards, video, the other page
 js/labs/     the labs. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
 js/stage/    the room: phone body, physics, wafer
 tools/       check-course.mjs, the checker
-media/       fun/ holds three original fun clips, p/ the stills, share.jpg the picture in link previews
+media/       fun/ holds three original fun clips, p/ the stills, apps/ the icons of the apps, share.jpg the picture in link previews
 _server/     the optional server for the lab “Build version 1”
 vendor/      three.js, with its license
 fonts/       the site's fonts, with their licenses

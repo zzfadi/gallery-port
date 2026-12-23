@@ -6,6 +6,7 @@ import { createTrail } from './trail.js';
 import { createZoom } from './zoom.js';
 import { stars, cloned } from './cards.js';
 import { PAGES } from './pages.js';
+import { fetchIcons } from './home.js';
 import { awards } from './awards.js';
 import { LABS, lies } from '../labs/index.js';
 
@@ -475,6 +476,7 @@ export function createApp({ root, content, store, sound, env, view }) {
   const typed = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 
   app.start = () => {
+    app.icons = fetchIcons(content);
     layout();
     paintSound();
     app.light();
