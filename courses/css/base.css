@@ -31,6 +31,11 @@ svg { flex: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 #space { position: fixed; inset: 0; background: radial-gradient(120% 85% at 50% 28%, #262d42 0%, #151929 46%, #0A0C14 100%); touch-action: none; }
+/* The edge of the wafer, where the 3D room will show it. It glows while the page loads, and stays under a drawn phone. */
+#space::after { content: ""; position: absolute; left: 50%; top: 70.1%; height: 27.9%; aspect-ratio: 3.448; translate: -50% 0; border-radius: 50%; box-shadow: 0 0 2px 1.5px rgba(255, 200, 96, .85), 0 0 40px 4px rgba(247, 172, 8, .4), inset 0 0 60px rgba(247, 172, 8, .3); opacity: .12; animation: warm 1.2s ease-in-out infinite alternate; transition: opacity .8s; }
+@keyframes warm { to { opacity: .8; } }
+body.lit #space::after { opacity: 0; animation: none; }
+body.lit.no-stage #space::after { opacity: .6; }
 #holder { position: fixed; inset: 0; pointer-events: none; }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 body.no-stage #stage { display: none; }

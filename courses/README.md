@@ -16,6 +16,16 @@ Then open <http://127.0.0.1:4180>. Your clips stream from the media bucket, whic
 
 This folder is `courses/` in the site's repository, so a merge to `main` puts it live at zuabi.dev/courses/. Your clips stream from the bucket, YouTube plays in its own player, and links people share start with `share` in `content/config.json`.
 
+## Getting around
+
+Where you are is a path, such as `room`, `feed`, `you`, `prefs`. Every step on it is one press of the browser's Back button.
+
+- **On a real phone** the path starts in the room: the phone seen from far, with a link to zuabi.dev and a button back in. The arrow at the top left of every main screen goes there, and so does Back from the feed.
+- **On a computer** you are in the room already, so the path starts at the feed.
+- Settings, Studio and About have the arrow everywhere. It goes one step back.
+
+`js/app/shell.js` keeps the path and `js/app/trail.js` keeps the browser's history equal to it. A new screen only needs `app.show('its-name')`, then the way back works by itself. On a real phone the arrow covers the top left 56 by 56 pixels, so keep text out of that corner.
+
 ## Add things
 
 Everything the feed shows is in `content/feed.json`. A topic has an `id`, a number `n`, a `title`, what you `can` do after it, a `color` (`violet`, `yellow`, `forest`, `paper`, `coral`, `blue`), a `sticker` (see `js/art.js`) and its `cards`, in the order they are shown.
@@ -89,7 +99,7 @@ Apps run in a sealed frame: no network, no access to the page, and what they sav
 content/     config.json (settings) and feed.json (the course)
 js/main.js   start here: loads the course, brings the phone in, keys and wheel
 js/view.js   the phone's size and which way it lies
-js/app/      the phone's software: feed, cards, video, pages, studio
+js/app/      the phone's software: feed, cards, video, pages, studio, and trail.js for the Back button
 js/labs/     the labs. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
 js/stage/    the room: phone body, physics, wafer
 media/       fun/ holds three original fun clips, p/ the stills, share.jpg the picture in link previews

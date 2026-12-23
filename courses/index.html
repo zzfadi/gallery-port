@@ -20,7 +20,31 @@
 <link rel="stylesheet" href="css/feed.css">
 <link rel="stylesheet" href="css/pages.css">
 <link rel="stylesheet" href="css/labs.css">
+<!-- Everything main.js needs, and then the room, fetched in one go instead of one after the other. A file that is missing here still loads, only later. -->
 <link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/art.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/content.js">
+<link rel="modulepreload" href="js/sound.js">
+<link rel="modulepreload" href="js/view.js">
+<link rel="modulepreload" href="js/app/shell.js">
+<link rel="modulepreload" href="js/app/trail.js">
+<link rel="modulepreload" href="js/app/feed.js">
+<link rel="modulepreload" href="js/app/cards.js">
+<link rel="modulepreload" href="js/app/video.js">
+<link rel="modulepreload" href="js/app/embed.js">
+<link rel="modulepreload" href="js/app/pages.js">
+<link rel="modulepreload" href="js/app/studio.js">
+<link rel="modulepreload" href="js/labs/index.js">
+<link rel="modulepreload" href="js/labs/sandbox.js">
+<link rel="modulepreload" href="js/stage/finishes.js">
+<link rel="modulepreload" href="js/stage/stage.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="js/stage/body.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="js/stage/wafer.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="js/stage/physics.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="vendor/three/three.js" media="(prefers-reduced-motion: no-preference)">
 </head>
 <body>
 <div id="space" aria-hidden="true"></div>

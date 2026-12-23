@@ -54,6 +54,7 @@
 .in-lab .up { display: none; }
 /* whatever a page starts with flows around it */
 [data-up] .pane:not(.pane-feed):not(.pane-creator)::before { content: ""; float: left; width: 46px; height: 46px; }
+[data-up].port .pane-home::before { height: 58px; }
 [data-up].land .pane-home::before { content: none; }
 [data-up] .pane > section:first-child { padding-top: 0; }
 [data-up].port .page-top h2 { font-size: min(37px, 8.2cqw); line-height: 1.12; }

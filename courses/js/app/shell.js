@@ -82,6 +82,7 @@ export function createApp({ root, content, store, sound, env, view }) {
       getUp();
       page = PAGES[id](app, arg);
       page.classList.add('pane', `pane-${id}`);
+      if (back) page.classList.add('still'); // Safari has moved the page itself already when you swipe back
       page.dataset.scroll = '';
       panes.append(page);
       page.scrollTop = back || MAIN.includes(id) ? scrolls[id] || 0 : 0;

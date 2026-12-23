@@ -102,7 +102,7 @@ const tapped = () => (app.out ? app.stepIn() : hurry?.());
 /** The first look: the phone rises over the wafer, hangs there for a moment, and you fall into its screen. */
 async function intro() {
   const mine = ++trip;
-  const ready = !sideways() && await Promise.race([buildRoom(), wait(3500)]);
+  const ready = !sideways() && await Promise.race([buildRoom(), wait(2500)]);
   if (mine !== trip) return;
   if (!ready || sideways()) { view.setMode('full'); reveal(); return; }
   appear();
@@ -121,7 +121,9 @@ async function stepOut() {
   phone.inert = true;
   appear(true);
   $('keep').focus({ preventScroll: true });
-  if (stage || !(await buildRoom()) || mine !== trip) return;
+  if (stage) return;
+  await wait(env.reduced ? 60 : 450); // building the room takes all a phone has, so the drawn one comes to rest first
+  if (mine !== trip || !(await buildRoom()) || mine !== trip) return;
   appear();
   stage.place();
 }
@@ -164,12 +166,12 @@ app.start();
 app.on('room', out => (out ? stepOut() : stepIn()));
 if (env.phone) {
   if (app.out) { // reloaded while the phone was seen from far
-    await Promise.race([buildRoom(), wait(3500)]);
+    await Promise.race([buildRoom(), wait(2500)]);
     stepOut();
     reveal();
   } else if (env.reduced) { view.setMode('full'); reveal(); } else {
     intro().catch(err => { console.warn(err); env.room = false; view.setMode('full'); reveal(); });
-    await Promise.race([loading, wait(3500)]);
+    await Promise.race([loading, wait(2500)]);
   }
 } else {
   view.setMode('flat');
@@ -184,7 +186,7 @@ if (env.phone) {
     stage.arrived().then(() => wait(env.reduced ? 0 : store.state.started ? 300 : 1300)).then(come);
   }
 }
-function reveal() { phone.classList.remove('wait'); phone.classList.add('lit'); }
+function reveal() { phone.classList.remove('wait'); phone.classList.add('lit'); document.body.classList.add('lit'); }
 
 /* ---------- the room around the phone ---------- */
 const tool = (name, label, key, onclick) => h('button', { type: 'button', 'aria-label': label, onclick, 'data-tool': name }, svg(icon[name]), h('b', { 'aria-hidden': 'true' }, label, key ? h('kbd', key) : null));
