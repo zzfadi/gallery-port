@@ -1,0 +1,117 @@
+// The frame that the labs share: a calm, dark tool, as you would have it on your computer. A title on top, something to
+// look at, and a card that asks. Lying down, the card stands beside it. Its look is in css/labs.css, under “The tool”.
+import { h, add } from '../util.js';
+
+/** Put the frame into ctx.root, around `view`, the thing to look at. `opens` names the button for what you should know. */
+export function tool(ctx, view, { opens = 'What you know' } = {}) {
+  const { root, sound, env } = ctx;
+  const keys = !env.touch && !env.phone; // show which key does it
+  root.classList.add('tool');
+
+  /** The key that does the same, for whoever has a keyboard. */
+  const kbd = key => (keys && key && key !== 'enter' ? h('kbd', { 'aria-hidden': 'true' }, key.toUpperCase()) : null);
+  const button = (name, key, cls, run) => h(`button.t-b${cls ? `.${cls}` : ''}`, { type: 'button', 'data-key': key, onclick: run }, name, kbd(key));
+
+  const title = h('div.t-title');
+  const facts = h('aside.t-facts');
+  const notes = h('button.t-b.t-notes', { type: 'button', 'aria-expanded': 'false', onclick: () => open(!all.hasAttribute('data-notes')) }, opens);
+  const body = h('div.t-body', { 'data-scroll': '' });
+  const go = h('div.t-go');
+  const card = h('section.t-card', { 'aria-live': 'polite' }, body, go);
+  const side = h('div.t-side', facts, card);
+  const all = h('div.t-all', h('header.t-top', title, notes), view, side);
+  const sheet = h('div.t-sheet', { 'data-scroll': '', hidden: true });
+  root.append(all, sheet);
+
+  function open(on) {
+    all.toggleAttribute('data-notes', on);
+    notes.setAttribute('aria-expanded', String(on));
+  }
+  const know = list => h('ul.t-know', list.map(k => h('li', k)));
+
+  /** What the card shows. Where it is cut off, it fades out, so everybody sees that there is more. */
+  function fill(...kids) {
+    body.replaceChildren();
+    add(body, kids);
+    body.scrollTop = 0;
+  }
+  const edge = () => body.classList.toggle('more', body.scrollTop + body.clientHeight < body.scrollHeight - 2);
+  body.addEventListener('scroll', edge, { passive: true });
+  const sized = new ResizeObserver(edge);
+  const filled = new MutationObserver(edge);
+  sized.observe(body);
+  filled.observe(body, { childList: true, subtree: true });
+
+  /** Ask something in the card, and wait for one of the buttons: [name, key, class, value]. */
+  function ask(mode, kids, buttons) {
+    card.dataset.mode = mode;
+    fill(kids);
+    const t0 = performance.now();
+    return new Promise(done => {
+      go.replaceChildren(...buttons.map(([name, key, cls, value]) => button(name, key, cls, () => {
+        if (performance.now() - t0 < 250) return; // the second half of a double click is not an answer
+        open(false);
+        done(value);
+      })));
+      if (buttons[0]?.[1] === 'enter') go.firstChild.focus({ preventScroll: true });
+    });
+  }
+  /** The same with answers that need a line each: [text, value]. */
+  function choose(mode, kids, answers) {
+    card.dataset.mode = mode;
+    go.replaceChildren();
+    const t0 = performance.now();
+    return new Promise(done => fill(kids, h('div.t-opts', answers.map(([text, value], n) =>
+      h('button', { type: 'button', 'data-key': String(n + 1), onclick: () => { if (performance.now() - t0 > 250) { open(false); done(value); } } }, h('span', text), kbd(String(n + 1)))))));
+  }
+
+  /**
+   * A page over everything, with one button at its end. It resolves when that is pressed. `content` can be a function: it gets
+   * `leave(value)`, which closes the page with another answer, and the button, whose words may change.
+   */
+  function page(label, content) {
+    return new Promise(done => {
+      const leave = value => { sheet.hidden = true; sound.tick(); done(value); };
+      const next = button(label, 'enter', 'main', () => leave());
+      sheet.replaceChildren(h('div.t-page', typeof content === 'function' ? content(leave, next) : content, h('div.t-foot', next)));
+      sheet.hidden = false;
+      sheet.scrollTop = 0;
+      next.focus({ preventScroll: true });
+    });
+  }
+
+  /** Every button says which key presses it. */
+  ctx.key = e => {
+    const key = e.key.toLowerCase();
+    const b = [...(sheet.hidden ? all : sheet).querySelectorAll('[data-key]')].find(x => x.dataset.key === key && x.offsetParent && !x.disabled && x.getAttribute('aria-disabled') !== 'true');
+    b?.click();
+    return !!b;
+  };
+
+  return {
+    title: (small, big) => title.replaceChildren(h('small', small), h('b', big)),
+    facts: list => facts.replaceChildren(h('p.t-cap', opens), know(list)),
+    know, kbd, button, fill, ask, choose, page, open, side, card, body, go, sheet,
+    stop() { sized.disconnect(); filled.disconnect(); },
+  };
+}
+
+/** A list of what happened. It shows its end, also when the card takes some of its room, unless somebody scrolled back in it. */
+export function log(ctx, label) {
+  const list = h('ol');
+  const el = h('div.t-log', { role: 'log', tabindex: 0, 'aria-label': label, 'data-scroll': '' }, list);
+  let follow = true;
+  const sized = new ResizeObserver(() => { if (follow) el.scrollTop = el.scrollHeight; });
+  sized.observe(el);
+  for (const what of ['wheel', 'touchmove', 'keydown']) el.addEventListener(what, () => { follow = false; }, { passive: true });
+  return {
+    el,
+    clear: (...lines) => list.replaceChildren(...lines),
+    add(line) {
+      list.append(line);
+      follow = true;
+      el.scrollTo({ top: el.scrollHeight, behavior: ctx.env.reduced ? 'auto' : 'smooth' });
+    },
+    stop: () => sized.disconnect(),
+  };
+}

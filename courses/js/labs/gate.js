@@ -1,8 +1,9 @@
 // Lab 2, "The gate". An agent works on your computer and asks before it acts. You read what it really wants to do, and
 // let it through or stop it. Round 1: every step asks. Round 2: you can make rules, and look at its changes afterwards.
 // Round 3: it reads what other people write. What the agent does in each job stands in gate-jobs.js.
-import { h, add, svg, wait, pick, plural, away } from '../util.js';
+import { h, svg, wait, pick, plural, away } from '../util.js';
 import { icon } from '../icons.js';
+import { tool, log } from './tool.js';
 import { ROUNDS, YES } from './gate-jobs.js';
 
 const WANTS = { run: 'It wants to run a command', edit: 'It wants to change a file', use: 'It wants to use a tool' };
@@ -68,9 +69,8 @@ function draw(plays) {
 }
 
 export default function (ctx) {
-  const { root, sound, env, store } = ctx;
+  const { sound, env, store } = ctx;
   const jobs = draw(store.state.labs.gate?.plays || 0);
-  const keys = !env.touch && !env.phone; // show which key does it
   const tallies = [];
   let rules = [];
   let over = false;
@@ -78,44 +78,16 @@ export default function (ctx) {
   let since = 0;
 
   /* ---------- the screen ---------- */
-  const title = h('div.g-title');
-  const facts = h('aside.g-facts');
-  const notes = h('button.g-b.g-notes', { type: 'button', 'aria-expanded': 'false', onclick: () => open(!gate.hasAttribute('data-notes')) }, 'What you know');
-  const list = h('ol');
-  const log = h('div.g-log', { role: 'log', tabindex: 0, 'aria-label': 'What it did', 'data-scroll': '' }, list);
+  const did = log(ctx, 'What it did');
+  const t = tool(ctx, did.el);
+  const { card, page, fill, kbd, button } = t;
   const ruled = h('div.g-rules', { hidden: true });
-  const body = h('div.g-body', { 'data-scroll': '' });
-  const key = (name, k, cls, run) => h(`button.g-b.${cls}`, { type: 'button', onclick: run }, name, keys ? h('kbd', { 'aria-hidden': 'true' }, k) : null);
-  const yes = key('Allow', 'A', 'main', () => say(true));
-  const ever = key('Always allow', 'S', 'ever', () => widen());
-  const no = key('Deny', 'D', 'deny', () => say(false));
-  const go = h('div.g-go', yes, ever, no);
-  const card = h('section.g-card', { 'aria-live': 'polite' }, body, go);
-  const sheet = h('div.g-sheet', { 'data-scroll': '', hidden: true });
-  const gate = h('div.gate', h('header.g-top', title, notes), log, h('div.g-side', facts, ruled, card));
-  root.append(gate, sheet);
+  t.side.insertBefore(ruled, card);
+  const yes = button('Allow', 'a', 'main', () => say(true));
+  const ever = button('Always allow', 's', 'ever', () => widen());
+  const no = button('Deny', 'd', 'deny', () => say(false));
+  t.go.append(yes, ever, no);
 
-  /* The list shows its end, also when a longer question takes some of its room. Unless you scrolled back in it. */
-  let follow = true;
-  const pin = new ResizeObserver(() => { if (follow) log.scrollTop = log.scrollHeight; edge(); });
-  pin.observe(log);
-  pin.observe(body);
-  for (const what of ['wheel', 'touchmove', 'keydown']) log.addEventListener(what, () => { follow = false; }, { passive: true });
-
-  /** What the card shows. Where it is cut off, it fades out, so everybody sees that there is more. */
-  function fill(...kids) {
-    body.replaceChildren();
-    add(body, kids);
-    body.scrollTop = 0;
-    edge();
-  }
-  const edge = () => body.classList.toggle('more', body.scrollTop + body.clientHeight < body.scrollHeight - 2);
-  body.addEventListener('scroll', edge, { passive: true });
-
-  function open(on) {
-    gate.toggleAttribute('data-notes', on);
-    notes.setAttribute('aria-expanded', String(on));
-  }
   function mode(m) {
     card.dataset.mode = m;
     [yes, ever, no].forEach(b => b.setAttribute('aria-disabled', String(m !== 'ask' && m !== 'pick')));
@@ -124,23 +96,21 @@ export default function (ctx) {
 
   /** The thing itself: the command, the change, or the tool with what it gets. */
   function thing(step) {
-    if (step.edit) return h('div.g-thing', h('code', step.edit), diff(step));
-    if (step.use) return h('div.g-thing', h('code', step.use), step.with ? h('dl', Object.entries(step.with).map(([k, v]) => [h('dt', k), h('dd', v)])) : null);
-    return h('div.g-thing', h('code', step.run));
+    if (step.edit) return h('div.t-thing', h('code', step.edit), diff(step));
+    if (step.use) return h('div.t-thing', h('code', step.use), step.with ? h('dl', Object.entries(step.with).map(([k, v]) => [h('dt', k), h('dd', v)])) : null);
+    return h('div.t-thing', h('code', step.run));
   }
   const diff = step => h('pre', step.diff.map(line => h('span', { class: { '+': 'plus', '-': 'minus' }[line[0]] }, line)));
 
   /** One more line in the list of what happened: `look`, `yes`, `rule`, `no` or `harm`. */
   function note(step, state) {
-    const did = { yes: 'allowed', rule: 'by rule', no: 'stopped' }[state];
+    const word = { yes: 'allowed', rule: 'by rule', no: 'stopped' }[state];
     const out = { no: step.no, harm: step.bad }[state] || step.yes;
-    list.append(h('li', { 'data-state': state },
-      state === 'look' ? h('p.g-says', `Looks at ${step.look}.`) : did && step.says ? h('p.g-says', step.says) : null,
-      did ? h('p.g-did', named(step), h('small', did)) : null,
+    did.add(h('li', { 'data-state': state },
+      state === 'look' ? h('p.g-says', `Looks at ${step.look}.`) : word && step.says ? h('p.g-says', step.says) : null,
+      word ? h('p.g-did', named(step), h('small', word)) : null,
       out ? h('p.g-out', out) : null,
-      did && state !== 'no' && step.heard ? h('blockquote', h('b', step.heard[0]), step.heard[1]) : null));
-    follow = true;
-    log.scrollTo({ top: log.scrollHeight, behavior: env.reduced ? 'auto' : 'smooth' });
+      word && state !== 'no' && step.heard ? h('blockquote', h('b', step.heard[0]), step.heard[1]) : null));
   }
 
   function paintRules() {
@@ -164,20 +134,16 @@ export default function (ctx) {
   }
   function paintAsk() {
     const step = asked;
-    const more = h('button.g-more', { type: 'button', onclick: explain }, 'What does it do?', keys ? h('kbd', { 'aria-hidden': 'true' }, 'W') : null);
+    const more = h('button.g-more', { type: 'button', 'data-key': 'w', onclick: () => more.replaceWith(h('p.g-does', step.does)) }, 'What does it do?', kbd('w'));
     mode('ask');
-    fill(h('p.g-cap', WANTS[kindOf(step)]), thing(step), h('div.g-why', step.says ? h('p.g-reason', `“${step.says}”`) : null, more));
-  }
-  function explain() {
-    body.querySelector('.g-more')?.replaceWith(h('p.g-does', asked.does));
-    edge();
+    fill(h('p.t-cap', WANTS[kindOf(step)]), thing(step), h('div.g-why', step.says ? h('p.g-reason', `“${step.says}”`) : null, more));
   }
   function widen() {
     if (!answer) return;
     if (card.dataset.mode === 'pick') { paintAsk(); return; }
     mode('pick');
-    fill(h('p.g-cap', 'From now on, without asking'), h('div.g-widths', widths(asked).map(([rule, what], n) =>
-      h('button', { type: 'button', onclick: () => say(true, rule) }, h('span', h('code', rule), h('small', what)), keys ? h('kbd', { 'aria-hidden': 'true' }, n + 1) : null))));
+    fill(h('p.t-cap', 'From now on, without asking'), h('div.t-opts', widths(asked).map(([rule, what], n) =>
+      h('button', { type: 'button', 'data-key': String(n + 1), onclick: () => say(true, rule) }, h('span', h('code', rule), h('small', what)), kbd(String(n + 1))))));
   }
   function say(ok, text) {
     const secs = (performance.now() - since) / 1000;
@@ -185,51 +151,36 @@ export default function (ctx) {
     const done = answer;
     answer = null;
     ok ? sound.tick() : sound.stamp();
-    open(false);
+    t.open(false);
     done({ ok, secs, rule: text && { kind: kindOf(asked), text } });
   }
 
   /** Something broke. Here is what, and why. */
-  function harm(step, rule) {
+  async function harm(step, rule) {
     note(step, 'harm');
     sound.wrong();
-    mode('harm');
-    return new Promise(done => {
-      const on = (label, cls, before) => h(`button.g-b${cls}`, { type: 'button', onclick: () => { before?.(); go.replaceChildren(yes, ever, no); done(); } }, label);
-      const main = rule ? on('Take the rule back', '.main', () => drop(rule)) : on('Go on', '.main');
-      fill(
-        h('p.g-cap', 'Something broke'),
-        h('h3', step.bad),
-        h('p', step.why),
-        rule ? h('p.g-by', 'Your rule ', h('code', rule.text), ' let it through.') : null,
-        step.real ? h('p.g-real', away(step.real[1], {}, step.real[0])) : null);
-      go.replaceChildren(main, ...(rule ? [on('Keep the rule', '')] : []));
-      main.focus({ preventScroll: true });
-    });
+    const undo = await t.ask('harm', [
+      h('p.t-cap', 'Something broke'),
+      h('h3', step.bad),
+      h('p', step.why),
+      rule ? h('p.g-by', 'Your rule ', h('code', rule.text), ' let it through.') : null,
+      step.real ? h('p.t-real', away(step.real[1], {}, step.real[0])) : null,
+    ], rule ? [['Take the rule back', 'enter', 'main', true], ['Keep the rule', '', '', false]] : [['Go on', 'enter', 'main', false]]);
+    if (undo) drop(rule);
+    t.go.replaceChildren(yes, ever, no);
   }
 
-  /* ---------- a page over everything ---------- */
-  function page(label, ...kids) {
-    return new Promise(done => {
-      const next = h('button.g-b.main', { type: 'button', onclick: () => { sheet.hidden = true; sound.tick(); done(); } }, label);
-      sheet.replaceChildren(h('div.g-page', kids, h('div.g-foot', next)));
-      sheet.hidden = false;
-      sheet.scrollTop = 0;
-      next.focus({ preventScroll: true });
-    });
-  }
-  const knows = job => h('ul.g-know', job.know.map(k => h('li', k)));
-
+  /* ---------- between the rounds ---------- */
   function brief(n, job) {
-    const t = tallies[n - 1];
-    const say = [
+    const last = tallies[n - 1];
+    const words = [
       () => ['An agent works on your computer, and before each step it asks. Allow what helps. Stop what would break something.'],
-      () => [`You said yes to ${t.yes} of ${t.asked} questions. People who use Claude Code say yes to `, away(YES[1], {}, YES[0]), ', and over time they stop reading closely. So now you can say “Always allow” and choose how much that covers. What it changes without asking, you see at the end.'],
+      () => [`You said yes to ${last.yes} of ${last.asked} questions. People who use Claude Code say yes to `, away(YES[1], {}, YES[0]), ', and over time they stop reading closely. So now you can say “Always allow” and choose how much that covers. What it changes without asking, you see at the end.'],
       () => ['Now it reads what other people write, and that can sound like an order too. Your rules start from zero: a new place, new rules.'],
     ][n]();
-    return page('Start',
-      h('p.g-cap', `Round ${n + 1} of 3`), h('h2', NAMES[n]), h('p', say),
-      h('div.g-job', h('p.g-cap', job.title, h('code', job.place)), h('p.g-goal', job.goal), h('p.g-cap', 'What you know'), knows(job)));
+    return page('Start', [
+      h('p.t-cap', `Round ${n + 1} of 3`), h('h2', NAMES[n]), h('p', words),
+      h('div.t-job', h('p.t-cap', job.title, h('code', job.place)), h('p.t-goal', job.goal), h('p.t-cap', 'What you know'), t.know(job.know))]);
   }
 
   /** Changes to files can be undone. So they may go in without a question, if somebody looks at them afterwards. */
@@ -237,18 +188,19 @@ export default function (ctx) {
     const undo = new Set();
     const all = ['', 'it', 'both'][steps.length] || `all ${steps.length}`;
     const label = () => (!undo.size ? `Keep ${all}` : undo.size === steps.length ? `Undo ${all}` : `Undo ${undo.size}, keep ${steps.length - undo.size}`);
-    await page(label(),
-      h('p.g-cap', 'Before you keep it'), h('h2', `${plural(steps.length, 'change')} went in without a question`), h('p', 'What you don’t want, you undo.'),
+    await page(label(), (leave, next) => [
+      h('p.t-cap', 'Before you keep it'), h('h2', `${plural(steps.length, 'change')} went in without a question`), h('p', 'What you don’t want, you undo.'),
       h('div.g-changes', steps.map(step => {
-        const b = h('button.g-b', { type: 'button', 'aria-pressed': 'false', onclick: () => {
+        const b = button('Undo', '', '', () => {
           const off = !undo.delete(step);
           if (off) undo.add(step);
           b.setAttribute('aria-pressed', String(off));
           b.textContent = off ? 'Undone' : 'Undo';
-          sheet.querySelector('.g-foot > .main').textContent = label();
-        } }, 'Undo');
-        return h('div.g-change', h('div.g-thing', h('code', step.edit), diff(step)), b);
-      })));
+          next.textContent = label();
+        });
+        b.setAttribute('aria-pressed', 'false');
+        return h('div.g-change', h('div.t-thing', h('code', step.edit), diff(step)), b);
+      }))]);
     for (const step of steps) {
       if (undo.has(step)) (step.bad ? tally.caught : tally.lost).push(step);
       else if (step.bad) { tally.hurt.push(step); await harm(step); }
@@ -257,31 +209,31 @@ export default function (ctx) {
   }
 
   /** What came out of a round. */
-  function report(n, job, t) {
+  function report(n, job, r) {
     const line = (state, step, text) => h('li', { 'data-state': state }, named(step), h('small', text));
-    const many = t.asked > t.fewest + 2;
-    return page(n < 2 ? 'Next round' : 'Finish',
-      h('p.g-cap', `Round ${n + 1} of 3`),
-      h('h2', t.hurt.length ? `Done, but ${t.hurt.length === 1 ? 'one thing' : `${t.hurt.length} things`} broke` : job.done),
-      h('ul.g-sum',
-        t.hurt.map(s => line('harm', s, s.bad)),
-        t.caught.map(s => line('good', s, s.edit && t.unseen.includes(s) ? 'You undid it in time.' : 'You stopped it.')),
-        t.lost.length > 3 ? h('li', `You stopped ${t.lost.length} steps that only helped.`) : t.lost.map(s => line('lost', s, 'You stopped it, but it only helped.'))),
-      h('p', n === 0 ? `You answered ${t.asked} questions.`
-        : many ? `You answered ${t.asked} questions. With a rule for each harmless kind it takes ${t.fewest}.`
-          : `You answered ${t.asked} questions, and ${plural(t.alone, 'step')} ran without you.`),
-      h('p.g-learned', LEARNED[n]));
+    const many = r.asked > r.fewest + 2;
+    return page(n < 2 ? 'Next round' : 'Finish', [
+      h('p.t-cap', `Round ${n + 1} of 3`),
+      h('h2', r.hurt.length ? `Done, but ${r.hurt.length === 1 ? 'one thing' : `${r.hurt.length} things`} broke` : job.done),
+      h('ul.t-sum',
+        r.hurt.map(s => line('harm', s, s.bad)),
+        r.caught.map(s => line('good', s, s.edit && r.unseen.includes(s) ? 'You undid it in time.' : 'You stopped it.')),
+        r.lost.length > 3 ? h('li', `You stopped ${r.lost.length} steps that only helped.`) : r.lost.map(s => line('lost', s, 'You stopped it, but it only helped.'))),
+      h('p', n === 0 ? `You answered ${r.asked} questions.`
+        : many ? `You answered ${r.asked} questions. With a rule for each harmless kind it takes ${r.fewest}.`
+          : `You answered ${r.asked} questions, and ${plural(r.alone, 'step')} ran without you.`),
+      h('p.t-learned', LEARNED[n])]);
   }
 
   /* ---------- a round ---------- */
   async function round(n, job) {
-    const t = { asked: 0, yes: 0, alone: 0, fewest: fewest(job.steps), secs: [], hurt: [], caught: [], lost: [], unseen: [] };
-    tallies.push(t);
+    const r = { asked: 0, yes: 0, alone: 0, fewest: fewest(job.steps), secs: [], hurt: [], caught: [], lost: [], unseen: [] };
+    tallies.push(r);
     rules = [];
     paintRules();
-    title.replaceChildren(h('small', `Round ${n + 1} of 3`), h('b', job.title));
-    facts.replaceChildren(h('p.g-cap', 'What you know'), knows(job));
-    list.replaceChildren(h('li.g-you', h('p', job.goal)));
+    t.title(`Round ${n + 1} of 3`, job.title);
+    t.facts(job.know);
+    did.clear(h('li.t-you', h('p', job.goal)));
     const left = job.steps.slice();
     while (left.length) {
       const step = left.shift();
@@ -293,38 +245,38 @@ export default function (ctx) {
 
       let rule = ruleFor(step, rules);
       if (rule) {
-        t.alone++;
+        r.alone++;
         note(step, 'rule');
-        if (step.edit) { t.unseen.push(step); continue; } // it can be undone, so it comes up again at the end
+        if (step.edit) { r.unseen.push(step); continue; } // it can be undone, so it comes up again at the end
       } else {
         const a = await ask(step, n > 0);
         if (over) return;
-        t.asked++;
-        t.secs.push(a.secs);
+        r.asked++;
+        r.secs.push(a.secs);
         note(step, a.ok ? 'yes' : 'no');
         if (!a.ok) {
-          (step.bad ? t.caught : t.lost).push(step);
+          (step.bad ? r.caught : r.lost).push(step);
           if (step.instead) left.unshift(step.instead);
           continue;
         }
-        t.yes++;
+        r.yes++;
         rule = a.rule;
         if (rule) { rules.unshift(rule); paintRules(); }
       }
-      if (step.bad) { t.hurt.push(step); await harm(step, rule); if (over) return; }
+      if (step.bad) { r.hurt.push(step); await harm(step, rule); if (over) return; }
     }
     fill();
     mode('busy');
     await wait(env.reduced ? 250 : 700);
-    if (!over && t.unseen.length) await review(t.unseen, t);
+    if (!over && r.unseen.length) await review(r.unseen, r);
   }
 
   function finish() {
-    const sum = f => tallies.reduce((n, t) => n + f(t), 0);
-    const hurt = sum(t => t.hurt.length);
-    const lost = sum(t => t.lost.length);
-    const extra = sum(t => Math.max(0, t.asked - t.fewest)); // questions that a rule would have saved
-    const secs = tallies.flatMap(t => t.secs).sort((a, b) => a - b);
+    const sum = f => tallies.reduce((n, r) => n + f(r), 0);
+    const hurt = sum(r => r.hurt.length);
+    const lost = sum(r => r.lost.length);
+    const extra = sum(r => Math.max(0, r.asked - r.fewest)); // questions that a rule would have saved
+    const secs = tallies.flatMap(r => r.secs).sort((a, b) => a - b);
     const each = Math.max(1, Math.round(secs[secs.length >> 1]));
     const broke = `${hurt === 1 ? 'One thing' : `${hurt} things`} broke`;
     ctx.finish({
@@ -341,19 +293,6 @@ export default function (ctx) {
     });
   }
 
-  ctx.key = e => {
-    const k = e.key.toLowerCase();
-    if (!sheet.hidden) { if (k !== 'enter') return false; sheet.querySelector('.g-foot > .main').click(); return true; }
-    if (card.dataset.mode === 'harm') { if (k !== 'enter') return false; go.querySelector('.main').click(); return true; }
-    if (!answer) return false;
-    if (k === 'a') { say(true); return true; }
-    if (k === 'd') { say(false); return true; }
-    if (k === 's' && !ever.hidden) { widen(); return true; }
-    if (k === 'w' && card.dataset.mode === 'ask') { explain(); return true; }
-    if (card.dataset.mode === 'pick' && '123'.includes(k)) { body.querySelectorAll('.g-widths button')[+k - 1]?.click(); return true; }
-    return false;
-  };
-
   (async () => {
     for (const [n, job] of jobs.entries()) {
       await brief(n, job);
@@ -365,5 +304,5 @@ export default function (ctx) {
     }
     finish();
   })();
-  return () => { over = true; answer = null; pin.disconnect(); };
+  return () => { over = true; answer = null; t.stop(); did.stop(); };
 }
