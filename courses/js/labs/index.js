@@ -9,17 +9,17 @@ const slip = (x, y, w, rot, mark, color) => `<g transform="translate(${x} ${y}) 
 export const LABS = {
   swap: {
     title: 'One swap',
-    line: 'Three robots, three jobs, and every robot fails. Change one part. Only one.',
+    line: 'These agents fail at their job, each one because of a single part. Read what they did, and change that part.',
     short: 'Find the part that is wrong',
     wide: false,
+    dense: true,
     load: () => import('./swap.js'),
-    art: wrap(`<g stroke="#140C33" stroke-width="5" stroke-linejoin="round">
-      <path d="M180 34V14" stroke-linecap="round"/><circle cx="180" cy="12" r="9" fill="#FFD43B"/>
-      <path d="M112 96V62a30 30 0 0 1 30-30h76a30 30 0 0 1 30 30v34z" fill="#FFD43B"/><rect x="132" y="50" width="96" height="34" rx="17" fill="#140C33"/>
-      <g transform="translate(34 0)"><path d="M104 102h152v76H104z" fill="#FF7A59"/><path d="M128 124h52v32h-52z" fill="#FFFDF6"/><circle cx="222" cy="140" r="13" fill="#FFD43B"/></g>
-      <g transform="translate(-22 0)"><path d="M112 184h136v40a30 30 0 0 1-30 30h-76a30 30 0 0 1-30-30z" fill="#3DDC84"/><path d="M112 200H84a14 14 0 0 0-14 14v14M248 200h28a14 14 0 0 1 14 14v14" fill="none" stroke-width="13"/><path d="M112 200H84a14 14 0 0 0-14 14v14M248 200h28a14 14 0 0 1 14 14v14" fill="none" stroke="#3DDC84" stroke-width="5"/></g></g>
-      <circle cx="158" cy="67" r="8" fill="#FFFDF6"/><circle cx="202" cy="67" r="8" fill="#FFFDF6"/>
-      <path d="M88 140H62m0 0 10-10m-10 10 10 10M306 140h20m0 0-10-10m10 10-10 10" stroke="#FFFDF6" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/>
+      <g fill="#F1EFE9"><rect x="44" y="46" width="150" height="8" rx="4" opacity=".55"/><rect x="44" y="65" width="96" height="8" rx="4" opacity=".28"/></g><rect x="44" y="86" width="206" height="8" rx="4" fill="#F39A84"/>
+      <g fill="#1B202D"><rect x="38" y="112" width="284" height="38" rx="10"/><rect x="38" y="157" width="284" height="38" rx="10" fill="#FFE07F"/><rect x="38" y="202" width="284" height="38" rx="10"/></g>
+      <g font-family="Figtree, sans-serif" font-size="15"><g fill="#A9AEBD"><text x="52" y="136">Model</text><text x="52" y="226">Tools</text></g><text x="52" y="181" fill="#5E4E12">Harness</text>
+      <g font-weight="600" fill="#F1EFE9"><text x="122" y="136">Small, quick</text><text x="122" y="226">Browser</text><text x="122" y="181" fill="#0F1219">Waits for you</text></g></g>
+      <path d="M288 170h16l-5-5M306 182h-16l5 5" fill="none" stroke="#0F1219" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`),
   },
   gate: {
     title: 'The gate',

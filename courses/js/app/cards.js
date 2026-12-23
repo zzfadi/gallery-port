@@ -464,7 +464,7 @@ function end(card, app) {
     return got;
   };
   /** One line for each idea: what to remember, in the words of its first clip. */
-  const named = ({ idea, lab }) => (lab ? `Lab: ${LABS[lab.lab].title}` : idea.teach.find(c => c.take)?.take || idea.say);
+  const named = ({ idea, lab }) => (lab ? `Lab: ${LABS[lab.lab].title}` : idea.take || idea.teach.find(c => c.take)?.take || idea.say);
   paint();
   return {
     el,

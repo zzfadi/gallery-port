@@ -10,7 +10,7 @@ const NAMES = ['Read every line', 'More than you can check', 'While you do somet
 const LEARNED = [
   'How sure it sounds tells you little. Ask how it knows: did it read this, work it out, or fill it in?',
   'You can’t check everything. So check what it had to guess, and what costs most when it’s wrong.',
-  'Let it run where a mistake is cheap. Let it wait for a person where money or a promise goes out.',
+  'Let it wait when a mistake would hurt, when something doesn’t match, or when it was never there. “Less than 90% sure” mostly stops what was right.',
 ];
 const TIME = [5, 10]; // how many lines you can check in round 2, and how many of thirty in a week
 const WAYS = ['good', 'none', 'wide'];
@@ -147,10 +147,10 @@ export default function (ctx) {
     await page('Next round', [
       h('p.t-cap', 'Round 1 of 3'),
       h('h2', out.length ? `${plural(out.length, 'wrong line')} went out` : 'Nothing wrong went out'),
+      h('p.t-learned', LEARNED[0]),
       h('ul.t-sum', bad.map(l => (l.state === 'yes' ? line('harm', named(l), l.harm) : line('good', named(l), 'You caught it. ', l.real ? away(l.real[1], {}, l.real[0]) : null))),
         back.map(l => line('lost', named(l), `It was right. ${l.ok}`))),
-      h('p', `Its ${bad.length} mistakes sounded ${range(bad)} sure. “${doubt.value}” sounded only ${doubt.sure}% sure, and was right.`),
-      h('p.t-learned', LEARNED[0])]);
+      h('p', `Its ${bad.length} mistakes sounded ${range(bad)} sure. “${doubt.value}” sounded only ${doubt.sure}% sure, and was right.`)]);
   }
 
   /* ---------- round 2 ---------- */
@@ -186,7 +186,7 @@ export default function (ctx) {
       if (!chosen) break;
       const [p, l] = chosen;
       left--;
-      t.title(left ? `Round 2, ${plural(left, 'check')} left` : 'Round 2, your last check', p.name);
+      t.title(left ? `${plural(left, 'check')} left` : 'Your last check', p.name);
       show(p, l);
       await judge(l);
     }
@@ -203,13 +203,13 @@ export default function (ctx) {
     await page('Next round', [
       h('p.t-cap', 'Round 2 of 3'),
       h('h2', out.length ? `${plural(out.length, 'wrong line')} went out` : 'Nothing bad went out'),
+      h('p.t-learned', LEARNED[1]),
       h('ul.t-sum',
         out.map(l => line('harm', named(l), `${l.harm} ${l.why}`)),
         bad.filter(l => l.state === 'fixed').map(l => line('good', named(l), 'You caught it.')),
         cheap.map(l => line('lost', named(l), `Wrong too. ${l.harm}`)),
         back.map(l => line('lost', named(l), `It was right. ${l.ok}`))),
-      helped ? h('p', `Your notes got ${plural(helped, 'line')} right without a check.`) : null,
-      h('p.t-learned', LEARNED[1])]);
+      helped ? h('p', `Your notes got ${plural(helped, 'line')} right without a check.`) : null]);
   }
 
   /* ---------- round 3 ---------- */
@@ -235,7 +235,7 @@ export default function (ctx) {
           next.disabled = some > TIME[1];
         };
         const flip = rules.map((c, k) => {
-          const b = h('button.c-rule', { type: 'button', role: 'switch', 'data-key': String(k + 1), 'aria-checked': String(on.has(c)), onclick: () => {
+          const b = h('button.t-set', { type: 'button', role: 'switch', 'data-key': String(k + 1), 'aria-checked': String(on.has(c)), onclick: () => {
             if (!on.delete(c)) on.add(c);
             b.setAttribute('aria-checked', String(on.has(c)));
             sound.tick();
@@ -244,7 +244,7 @@ export default function (ctx) {
           return b;
         });
         paint();
-        return [h('p.t-cap', `Round 3 of 3, week ${n + 1}`), h('h2', 'It waits for you if …'), field, count, h('div.c-rules', flip)];
+        return [h('p.t-cap', `Round 3 of 3, week ${n + 1}`), h('h2', 'It waits for you if …'), field, count, h('div.t-sets.c-rules', flip)];
       });
       if (over) return;
 
@@ -259,10 +259,10 @@ export default function (ctx) {
       await page(last ? 'Finish' : 'Change what waits', [
         h('p.t-cap', `Round 3 of 3, week ${n + 1}`),
         h('h2', out.length ? `${plural(out.length, 'mistake')} went out` : 'Every mistake waited for you'),
+        last ? h('p.t-learned', LEARNED[2]) : null,
         board(true),
         h('p', seen.length ? `You looked at ${seen.length}, and ${good ? `${good} of them ${good === 1 ? 'was' : 'were'} wrong` : 'none of them was wrong'}.` : 'You looked at nothing.'),
-        out.length ? h('ul.t-sum', out.map(i => line('harm', i.what, `${i.sure}% sure. ${i.harm}`))) : null,
-        last ? h('p.t-learned', LEARNED[2]) : null]);
+        out.length ? h('ul.t-sum', out.map(i => line('harm', i.what, `${i.sure}% sure. ${i.harm}`))) : null]);
       if (last) return;
     }
   }

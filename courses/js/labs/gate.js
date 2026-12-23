@@ -215,14 +215,14 @@ export default function (ctx) {
     return page(n < 2 ? 'Next round' : 'Finish', [
       h('p.t-cap', `Round ${n + 1} of 3`),
       h('h2', r.hurt.length ? `Done, but ${r.hurt.length === 1 ? 'one thing' : `${r.hurt.length} things`} broke` : job.done),
+      h('p.t-learned', LEARNED[n]),
       h('ul.t-sum',
         r.hurt.map(s => line('harm', s, s.bad)),
         r.caught.map(s => line('good', s, s.edit && r.unseen.includes(s) ? 'You undid it in time.' : 'You stopped it.')),
         r.lost.length > 3 ? h('li', `You stopped ${r.lost.length} steps that only helped.`) : r.lost.map(s => line('lost', s, 'You stopped it, but it only helped.'))),
       h('p', n === 0 ? `You answered ${r.asked} questions.`
         : many ? `You answered ${r.asked} questions. With a rule for each harmless kind it takes ${r.fewest}.`
-          : `You answered ${r.asked} questions, and ${plural(r.alone, 'step')} ran without you.`),
-      h('p.t-learned', LEARNED[n])]);
+          : `You answered ${r.asked} questions, and ${plural(r.alone, 'step')} ran without you.`)]);
   }
 
   /* ---------- a round ---------- */

@@ -56,24 +56,29 @@ export function tool(ctx, view, { opens = 'What you know' } = {}) {
       if (buttons[0]?.[1] === 'enter') go.firstChild.focus({ preventScroll: true });
     });
   }
-  /** The same with answers that need a line each: [text, value]. */
-  function choose(mode, kids, answers) {
+  /** The same with answers that need a line each: [text, value, off]. With `back` there is a way back, which answers null. */
+  function choose(mode, kids, answers, back) {
     card.dataset.mode = mode;
     go.replaceChildren();
     const t0 = performance.now();
-    return new Promise(done => fill(kids, h('div.t-opts', answers.map(([text, value], n) =>
-      h('button', { type: 'button', 'data-key': String(n + 1), onclick: () => { if (performance.now() - t0 > 250) { open(false); done(value); } } }, h('span', text), kbd(String(n + 1)))))));
+    return new Promise(done => {
+      const run = value => () => { if (performance.now() - t0 > 250) { open(false); done(value); } };
+      fill(kids, h('div.t-opts', answers.map(([text, value, off], n) =>
+        h('button', { type: 'button', 'data-key': String(n + 1), disabled: !!off, onclick: run(value) }, h('span', text), kbd(String(n + 1))))));
+      if (back) go.append(button('Back', 'b', '', run(null)));
+    });
   }
 
   /**
    * A page over everything, with one button at its end. It resolves when that is pressed. `content` can be a function: it gets
-   * `leave(value)`, which closes the page with another answer, and the button, whose words may change.
+   * `leave(value)`, which closes the page with another answer, the button, and the bar with the button, which stays in view.
    */
   function page(label, content) {
     return new Promise(done => {
       const leave = value => { sheet.hidden = true; sound.tick(); done(value); };
       const next = button(label, 'enter', 'main', () => leave());
-      sheet.replaceChildren(h('div.t-page', typeof content === 'function' ? content(leave, next) : content, h('div.t-foot', next)));
+      const foot = h('div.t-foot', next);
+      sheet.replaceChildren(h('div.t-page', typeof content === 'function' ? content(leave, next, foot) : content, foot));
       sheet.hidden = false;
       sheet.scrollTop = 0;
       next.focus({ preventScroll: true });
