@@ -267,7 +267,7 @@ export function createApp({ root, content, store, sound, env, view }) {
     const v = app.feed.current?.clip?.video;
     return now === 'feed' && !app.lab && v?.dataset.live && v.readyState > 1 && (v.crossOrigin || new URL(v.src, location.href).origin === location.origin) ? v : null;
   };
-  env.onClipFail = card => { paintSound(); paintFrame(); bus.emit('clipfail', card); };
+  env.onWords = () => { paintSound(); paintFrame(); }; // a clip went from its picture to its words, or back
 
   /* ---------- turning ---------- */
   let lyingFor = ''; // the card the phone lies down for. On another card it gets up again
