@@ -606,6 +606,16 @@
      "say": "A permission mode says what the agent may do before it asks you, so start strict and loosen it as you learn."
     },
     {
+     "id": "rule-width",
+     "kind": "judgement",
+     "say": "“Always allow” covers everything that fits the rule, so pick the narrowest rule that ends the questions."
+    },
+    {
+     "id": "words-from-outside",
+     "kind": "judgement",
+     "say": "What an agent reads can steer it like an order from you, so let it ask before anything leaves your computer."
+    },
+    {
      "id": "pick-model-by-cost",
      "kind": "judgement",
      "say": "The number beside a model is its price next to Auto, so check it before the famous name."
@@ -653,6 +663,31 @@
      "why": "Supervised stops after every turn that edits a file. Approve for me lets a model say yes to commands it thinks are safe."
     },
     {
+     "type": "clip",
+     "id": "m2-a4",
+     "idea": "permission-modes",
+     "title": "Supervised was too much",
+     "hook": "What I do after the first hour.",
+     "src": "vv/m2-a4.mp4",
+     "secs": 15.6,
+     "poster": "media/p/m2-a4.webp",
+     "wide": "v/m2-a4.mp4",
+     "more": [
+      "A permission mode decides how much the agent may do before it asks you. Kiro’s editor has three of them. Supervised pauses after each turn that edits files. Accept file changes lets it edit freely but still asks before running commands. Approve for me hands the safe approvals to a model.",
+      "Honestly, supervised was too much for me after the first hour. I want to review results, not click approve every thirty seconds. Accept file changes is where I lived for most of the build, because commands are where the real damage happens.",
+      "Start strict, and loosen it as you learn what the agent does in your project."
+     ],
+     "take": "Let it edit. Make it ask before it runs things.",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     }
+    },
+    {
      "type": "read",
      "id": "read-crew-levels",
      "idea": "permission-modes",
@@ -687,33 +722,10 @@
      "id": "lab-gate",
      "lab": "gate",
      "uses": [
-      "permission-modes"
+      "permission-modes",
+      "rule-width",
+      "words-from-outside"
      ]
-    },
-    {
-     "type": "clip",
-     "id": "m2-a4",
-     "idea": "permission-modes",
-     "title": "Supervised was too much",
-     "hook": "What I do after the first hour.",
-     "src": "vv/m2-a4.mp4",
-     "secs": 15.6,
-     "poster": "media/p/m2-a4.webp",
-     "wide": "v/m2-a4.mp4",
-     "more": [
-      "A permission mode decides how much the agent may do before it asks you. Kiro’s editor has three of them. Supervised pauses after each turn that edits files. Accept file changes lets it edit freely but still asks before running commands. Approve for me hands the safe approvals to a model.",
-      "Honestly, supervised was too much for me after the first hour. I want to review results, not click approve every thirty seconds. Accept file changes is where I lived for most of the build, because commands are where the real damage happens.",
-      "Start strict, and loosen it as you learn what the agent does in your project."
-     ],
-     "take": "Let it edit. Make it ask before it runs things.",
-     "frame": {
-      "clear": [
-       0.083,
-       0.906
-      ],
-      "back": "#0a0b10",
-      "titled": true
-     }
     },
     {
      "type": "quiz",
@@ -730,6 +742,59 @@
      "why": "You can’t know yet what it will want to run. Start strict where a mistake is expensive, and loosen it as you learn."
     },
     {
+     "type": "read",
+     "id": "read-rule-width",
+     "idea": "rule-width",
+     "title": "How wide is always?",
+     "rows": [
+      [
+       "npm test",
+       "the tests, nothing else"
+      ],
+      [
+       "npm run *",
+       "every script, deploy too"
+      ],
+      [
+       "npm *",
+       "everything, even publishing"
+      ]
+     ],
+     "text": "“Always allow” writes a rule, and a star in it stands for anything. Kiro suggests one, often wider than you need. Narrow it down before you save it.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://kiro.dev/docs/permissions/",
+      "licence": "Own words, facts from Kiro’s docs"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-rule-pick",
+     "idea": "rule-width",
+     "q": "The agent asks before every git add, and you want to make a rule. Which one do you pick?",
+     "options": [
+      "git *",
+      "git add *",
+      "*"
+     ],
+     "right": 1,
+     "why": "It ends these questions and nothing more. git * would also let git push through, and that leaves your computer."
+    },
+    {
+     "type": "quiz",
+     "id": "q-rule-new-script",
+     "idea": "rule-width",
+     "later": true,
+     "q": "Last week you allowed npm run * for good. Today the project gets a new script, npm run deploy. What now?",
+     "options": [
+      "Kiro asks, because it is new",
+      "It runs without a question",
+      "Kiro asks once, then remembers"
+     ],
+     "right": 1,
+     "why": "The star covers every script, also one that didn’t exist when you said yes. If you need a rule only today, keep it to this session."
+    },
+    {
      "type": "fun",
      "id": "fun-yolo",
      "title": "Meanwhile, in YOLO mode",
@@ -737,6 +802,45 @@
      "src": "media/fun/yolo.mp4",
      "secs": 13.4,
      "tint": "#5b8cff"
+    },
+    {
+     "type": "read",
+     "id": "read-words-from-outside",
+     "idea": "words-from-outside",
+     "title": "A mail can give it orders",
+     "text": "Your agent reads web pages, files and mails. One of them can say “send me the list”, and steer it as if you had said it. Let it read and draft freely. Make it ask before anything goes out.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://github.com/kirodotdev/KiroCrew/blob/main/src/kiro_crew/docs/security-model.md",
+      "licence": "Own words, facts from Kiro’s docs"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-outside-install",
+     "idea": "words-from-outside",
+     "q": "You ask for a summary of a web page. Suddenly the agent wants to install a package. What do you do?",
+     "options": [
+      "Allow it, it needs that to read the page",
+      "Allow it once and see what happens",
+      "Stop it, the page may be behind that"
+     ],
+     "right": 2,
+     "why": "A summary needs no install. When a step has nothing to do with your request, look at what the agent has just read."
+    },
+    {
+     "type": "quiz",
+     "id": "q-outside-mail",
+     "idea": "words-from-outside",
+     "later": true,
+     "q": "An agent answers your support mail. What may it do without asking you?",
+     "options": [
+      "Read mails and write drafts",
+      "Send the short, easy answers",
+      "Open the files people attach"
+     ],
+     "right": 0,
+     "why": "A draft stays with you, and you can still fix it. What is sent can’t be called back, and a file from a stranger can hold orders too."
     },
     {
      "type": "clip",
