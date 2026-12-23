@@ -1,12 +1,13 @@
 // The phone's own software: status bar, tabs, home screen, sheets, toasts, and the place where labs run.
 import { h, svg, away, emitter, wait } from '../util.js';
 import { icon } from '../icons.js';
-import { Feed } from './feed.js';
-import { stars } from './cards.js';
+import { Feed, placeOf } from './feed.js';
+import { stars, cloned } from './cards.js';
 import { PAGES } from './pages.js';
+import { awards } from './awards.js';
 import { LABS, lies } from '../labs/index.js';
 
-const TABS = [['feed', 'Feed', 'feed'], ['topics', 'Topics', 'topics'], ['labs', 'Labs', 'labs'], ['you', 'You', 'you']];
+const TABS = [['feed', 'Feed', 'feed'], ['topics', 'Lessons', 'topics'], ['labs', 'Labs', 'labs'], ['you', 'You', 'you']];
 const LIGHT = new Set(['yellow', 'paper', 'coral']); // topic colours that carry dark text
 
 export function createApp({ root, content, store, sound, env, view }) {
@@ -108,14 +109,14 @@ export function createApp({ root, content, store, sound, env, view }) {
   function tone() {
     const v = app.feed.current;
     let ink = 'light';
-    if (now === 'feed' && v && ['cover', 'quiz', 'mission', 'end', 'lab'].includes(v.card.type)) ink = LIGHT.has(v.card.topic.color) ? 'dark' : 'light';
+    if (now === 'feed' && v && ['cover', 'read', 'quiz', 'mission', 'end', 'lab'].includes(v.card.type)) ink = LIGHT.has(v.card.topic.color) ? 'dark' : 'light';
     root.dataset.ink = ink;
   }
 
   app.onCard = v => {
     const { topic } = v.card;
-    titleB.replaceChildren(h('b', topic.n), h('span', topic.title));
-    titleB.setAttribute('aria-label', `Topic ${topic.n}, ${topic.title}. Open all topics`);
+    titleB.replaceChildren(topic.n ? h('b', topic.n) : '', h('span', topic.title));
+    titleB.setAttribute('aria-label', `${topic.n ? `Lesson ${topic.n}, ` : ''}${topic.title}. Open all lessons`);
     root.dataset.kind = v.card.type;
     root.dataset.color = topic.color;
     tone();
@@ -136,7 +137,7 @@ export function createApp({ root, content, store, sound, env, view }) {
     clearTimeout(routeTimer);
     routeTimer = setTimeout(() => {
       const v = app.feed.current;
-      const id = now === 'feed' ? v && (v.card.of || v.card.id) : now === 'app' ? 'home' : now;
+      const id = now === 'feed' ? v && placeOf(v.card) : now === 'app' ? 'home' : now;
       if (!id || !/^[\w-]+$/.test(id)) return;
       try { history.replaceState(history.state, '', '#' + id); } catch { /* sandboxed */ }
     }, 350);
@@ -231,13 +232,29 @@ export function createApp({ root, content, store, sound, env, view }) {
     x.focus({ preventScroll: true });
   };
   app.sheetFor = card => {
-    const lesson = card.lesson && card.topic.course.classic;
+    const { course } = card.topic;
+    const own = !card.credit && card.idea && course.classic;
     app.sheet(card.title,
       card.hook && h('p.sheet-hook', card.hook),
+      card.since && h('p', h('b', 'Since then: '), card.since),
       (card.more || []).map(p => h('p', p)),
       card.take && h('p.sheet-take', card.take),
-      lesson && h('p.sheet-link', away(lesson + '#courses', {}, 'Open the course page', svg(icon.out))));
+      own && h('p.sheet-link', away(own + '#courses', {}, 'Open the course page', svg(icon.out))),
+      h('p.sheet-facts', about(card, course)));
   };
+  /** When a card was made and last checked, whose voice it has, and whose work it is. */
+  function about(card, course) {
+    const day = (text, form) => new Date(`${text}T12:00`).toLocaleDateString('en', form);
+    const filmed = card.src && (card.filmed ?? course.filmed);
+    const checked = card.checked ?? course.checked;
+    const { by, licence } = card.credit || {};
+    return [
+      filmed && `Filmed in ${day(`${filmed}-01`, { month: 'long', year: 'numeric' })}.`,
+      checked && `Checked on ${day(checked, { month: 'long', day: 'numeric', year: 'numeric' })}.`,
+      card.voice === 'clone' && `${cloned(course)}.`,
+      by && `${by}, ${licence}.`,
+    ].filter(Boolean).join(' ');
+  }
 
   /* ---------- labs ---------- */
   app.playLab = async (id, { from } = {}) => {
@@ -345,26 +362,30 @@ export function createApp({ root, content, store, sound, env, view }) {
   store.on('pref:fun', () => app.feed.refresh());
   document.addEventListener('visibilitychange', () => { if (now === 'feed' && !app.lab) app.feed.hold(document.hidden); });
 
-  app.stickers = () => content.topics.map((t, spot) => ({ id: t.id, art: t.sticker, spot })).filter(s => store.state.stickers[s.id]);
+  app.stickers = () => {
+    const { stickers, gold } = store.state;
+    return content.topics.map((t, spot) => ({ id: t.id, art: t.sticker + (gold[t.id] ? ':gold' : ''), spot })).filter(s => stickers[s.id]);
+  };
+  awards(app);
 
   app.start = () => {
     layout();
     paintSound();
     app.light();
+    // The address of a card is a wish, unless it is only where this phone left off.
     const want = decodeURIComponent(location.hash.slice(1));
-    const at = store.state.at;
-    if (want && PAGES[want] && want !== 'app') { openFeed(at); app.show(want); } else if (!(want && app.openCard(want))) openFeed(at);
+    if (PAGES[want] && want !== 'app') { openFeed(); app.show(want); }
+    else if (!want || want === store.state.at?.card || !app.openCard(want)) openFeed();
   };
-  function openFeed(at) {
-    const topic = at && content.topic(at.topic) ? at.topic : content.topics[0].id;
+  function openFeed() {
     app.show('feed');
-    app.feed.open(topic, at?.card, { quiet: true });
+    app.feed.open(...content.start(store), { quiet: true });
   }
   addEventListener('hashchange', () => {
     const want = decodeURIComponent(location.hash.slice(1));
     if (PAGES[want] && want !== 'app') { if (want !== now) app.show(want); return; }
     const v = app.feed.current;
-    if (want && want !== (v?.card.of || v?.card.id)) app.openCard(want);
+    if (want && want !== (v && placeOf(v.card))) app.openCard(want);
   });
   return app;
 }

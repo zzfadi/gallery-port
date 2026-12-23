@@ -3,17 +3,32 @@ import { emitter } from './util.js';
 
 const KEY = 'zd-courses.v1';
 const DAY = 864e5;
+const REST = [2, 7, 30, 120]; // days until an idea comes back, after the first, second, third and any later right answer
+const LOG = 500; // answers to remember
+export const KEPT = 3; // right that many times in a row, each time after a rest: the idea has stuck
+
+/** Midnight, that many days from now. What is due on a day is due from its first hour. */
+export function inDays(days, from = Date.now()) {
+  const d = new Date(from);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return d.getTime();
+}
 
 const fresh = () => ({
   v: 1,
   started: 0,        // first swipe
   at: null,          // { topic, card } to come back to
+  places: {},        // courseId -> the same, for each course
   seen: {},          // cardId -> time it was finished
-  quiz: {},          // cardId -> { right, tries, last, due }
+  quiz: {},          // cardId -> { right, tries, last }, and run and due for the first version of this page, so going back to it loses nothing
+  ideas: {},         // ideaId -> { right, streak, last, due }: the last answer, and how often in a row it was right
+  answers: [],       // [cardId, right, time], oldest first: what a smarter schedule could learn from one day
   liked: {},
   saved: {},
   labs: {},          // labId -> { plays, best, note, last }
   stickers: {},      // topicId -> time it was finished
+  gold: {},          // topicId -> time all its ideas had stuck
   missions: {},      // cardId -> time
   apps: [],          // apps built in the lab: { id, name, icon, color, html, at, by }
   mine: [],          // clips added in the studio
@@ -68,15 +83,32 @@ export function createStore() {
       return !!state[list][id];
     },
 
-    /** A right answer rests for two days, then a week. A wrong one comes back in this topic. */
-    answer(id, right) {
+    /**
+     * An answer counts for the idea its question belongs to. Right, and the idea was due: it rests for 2 days, then 7,
+     * 30 and 120. Right before that: it keeps its date. Wrong: it starts again tomorrow.
+     */
+    answer(card, right) {
+      const id = card.of || card.id;
+      const now = Date.now();
       const old = state.quiz[id] || { tries: 0, run: 0 };
       const run = right ? (old.run || 0) + 1 : 0;
-      state.quiz[id] = { right, run, tries: old.tries + 1, last: Date.now(), due: Date.now() + (right ? (run > 1 ? 7 : 2) * DAY : 0) };
+      state.quiz[id] = { right, run, tries: old.tries + 1, last: now, due: now + (right ? (run > 1 ? 7 : 2) * DAY : 0) };
+      state.answers.push([id, right, now]);
+      if (state.answers.length > LOG) state.answers.shift();
+      if (card.idea) {
+        let { streak, due } = state.ideas[card.idea] || { streak: 0, due: 0 };
+        if (!right) { streak = 0; due = inDays(1); }
+        else if (now >= due) { streak++; due = inDays(REST[Math.min(streak, REST.length) - 1]); }
+        state.ideas[card.idea] = { right, streak, last: now, due };
+      }
       touch('quiz');
     },
-    dueQuestions(now = Date.now()) {
-      return Object.entries(state.quiz).filter(([, q]) => q.due <= now && (q.run || 0) < 3).map(([id]) => id);
+    /** Answers from before ideas were counted still count: each question names its idea. */
+    adopt(ideas) {
+      for (const { id, questions } of ideas) {
+        const last = questions.map(q => state.quiz[q.id]).filter(Boolean).sort((a, b) => b.last - a.last)[0];
+        if (last && !state.ideas[id]) state.ideas[id] = { right: last.right, streak: last.right ? 1 : 0, last: last.last, due: inDays(last.right ? REST[0] : 1, last.last) };
+      }
     },
 
     lab(id, result) {
@@ -98,6 +130,11 @@ export function createStore() {
       if (classic && Array.isArray(list) && !list.includes(id)) write(classic, [...list, id]);
       touch('stickers');
       return first;
+    },
+    /** Every idea of a topic has stuck. */
+    gildTopic(id) {
+      state.gold[id] = Date.now();
+      touch('stickers');
     },
 
     addApp(app) {

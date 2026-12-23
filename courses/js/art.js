@@ -1,7 +1,7 @@
-// Drawings: one sticker per topic. Each has a silhouette, so it can wear a white die-cut edge
+// Drawings: one sticker per lesson. Each has a silhouette, so it can wear a white die-cut edge
 // on the phone's back, and the art itself. 120 × 120.
 
-const STICKERS = {
+export const STICKERS = {
   bot: {
     edge: '<rect x="20" y="30" width="80" height="72" rx="20"/><path d="M60 32V18"/><circle cx="60" cy="16" r="8"/><rect x="11" y="54" width="12" height="24" rx="6"/><rect x="97" y="54" width="12" height="24" rx="6"/>',
     art: `<path d="M60 32V18" stroke="#1B1140" stroke-width="5"/><circle cx="60" cy="16" r="8" fill="#FFD43B"/>
@@ -49,21 +49,26 @@ const STICKERS = {
   },
 };
 
-/** A sticker as an SVG string. `edge` adds the white cut-out border. `n` keeps clip ids unique on one page. */
+const GOLD = '<stop offset="0" stop-color="#ffe3a6"/><stop offset=".32" stop-color="#d1931f"/><stop offset=".5" stop-color="#ffcf6b"/><stop offset=".68" stop-color="#a86e12"/>';
+
+/** A sticker as an SVG string. `edge` adds the cut-out border: white, or gold for a name like `bot:gold`. `n` keeps ids unique on one page. */
 let count = 0;
 export function sticker(name, { edge = true, size = 120 } = {}) {
-  const s = STICKERS[name];
+  const [id, gold] = name.split(':');
+  const s = STICKERS[id];
   if (!s) return '';
   const n = ++count;
   const art = s.art.replace(/id="(s[bg])"/g, `id="$1${n}"`).replace(/url\(#(s[bg])\)/g, `url(#$1${n})`);
+  const rim = (paint, width) => `<g fill="${paint}" stroke="${paint}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round">${s.edge}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">${
-    edge ? `<g fill="#fff" stroke="#fff" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">${s.edge}</g>` : ''}${art}</svg>`;
+    gold ? `<linearGradient id="gd${n}" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="110" y2="120">${GOLD}</linearGradient>` : ''}${
+    edge ? gold ? rim(`url(#gd${n})`, 15) + rim('#fff', 5) : rim('#fff', 15) : ''}${art}</svg>`;
 }
 
 /** The wafer mark: a gold disc of dies. Avatar and app icon. */
 const DIES = Array.from({ length: 7 }, (_, i) => 5 + i * 5).map(n => `M${n} 1v38M1 ${n}h38`).join('');
 export const waferMark = (size = 40) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">
-  <defs><linearGradient id="wm" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ffe3a6"/><stop offset=".32" stop-color="#d1931f"/><stop offset=".5" stop-color="#ffcf6b"/><stop offset=".68" stop-color="#a86e12"/><stop offset="1" stop-color="#3f2a07"/></linearGradient><clipPath id="wc"><circle cx="20" cy="20" r="17.2"/></clipPath></defs>
+  <defs><linearGradient id="wm" x1=".1" y1="0" x2=".9" y2="1">${GOLD}<stop offset="1" stop-color="#3f2a07"/></linearGradient><clipPath id="wc"><circle cx="20" cy="20" r="17.2"/></clipPath></defs>
   <circle cx="20" cy="20" r="19.5" fill="#141826"/><circle cx="20" cy="20" r="17.2" fill="url(#wm)"/>
   <g clip-path="url(#wc)"><path d="${DIES}" stroke="#2b1c05" stroke-opacity=".5" stroke-width=".7" fill="none"/><path d="M15.4 20.4h4.2v4.2h-4.2zM20.4 15.4h4.2v4.2h-4.2z" fill="#fff6d8"/></g>
   <circle cx="20" cy="20" r="17.2" fill="none" stroke="#ffe7b0" stroke-width="1.1"/></svg>`;

@@ -1,7 +1,7 @@
 // Studio: put a video into the feed, by link or from this device, and get the lines that make it permanent.
 import { h, svg, uid, copyText } from '../util.js';
 import { icon } from '../icons.js';
-import { readLink } from './embed.js';
+import { readLink, watchPage } from './embed.js';
 
 const local = new Map(); // files picked on this device, for as long as the page is open
 
@@ -25,7 +25,7 @@ export function studio(app) {
   const topic = h('select', { id: 'st-topic', onchange: () => { draft.topic = topic.value; places(); } }, content.topics.map(t => h('option', { value: t.id, selected: t.id === draft.topic }, `${t.n}. ${t.title}`)));
   const after = h('select', { id: 'st-after' });
   const places = () => {
-    const cards = content.topic(draft.topic).cards;
+    const cards = content.topic(draft.topic).cards.filter(c => !c.later);
     after.replaceChildren(...cards.map(c => h('option', { value: c.id }, `After: ${c.title || c.q || (c.type === 'lab' ? 'the lab' : c.type)}`)));
   };
   places();
@@ -49,7 +49,7 @@ export function studio(app) {
     says.textContent = `${f.name}. It plays here until you close the page. To publish it, put the file on your media bucket.`;
   });
 
-  const kinds = h('div.chips', { role: 'radiogroup', 'aria-label': 'What it is' }, [['clip', 'Lesson'], ['fun', 'Just for fun']].map(([v, label]) => {
+  const kinds = h('div.chips', { role: 'radiogroup', 'aria-label': 'What it is' }, [['clip', 'It teaches'], ['fun', 'Just for fun']].map(([v, label]) => {
     const b = h('button.chip-b', { type: 'button', role: 'radio', 'aria-checked': String(draft.kind === v), onclick: () => {
       draft.kind = v;
       kinds.querySelectorAll('button').forEach(o => o.setAttribute('aria-checked', String(o === b)));
@@ -84,7 +84,7 @@ export function studio(app) {
     h('label', { for: 'st-title' }, 'Title'), title,
     h('label', { for: 'st-hook' }, 'One line under it, if you want'), hook,
     h('span.label', 'What it is'), kinds,
-    h('label', { for: 'st-topic' }, 'Topic'), topic,
+    h('label', { for: 'st-topic' }, 'Lesson'), topic,
     h('label', { for: 'st-after' }, 'Where'), after,
     h('button.big', { type: 'submit' }, 'Put it in the feed'));
 
@@ -93,9 +93,14 @@ export function studio(app) {
   state.mine = state.mine.filter(m => !m.src?.startsWith('blob:') || local.has(m.id));
   if (state.mine.length !== before) store.touch('mine');
 
+  /** A card as feed.json needs it. What nobody typed in stays empty, and the checker asks for it. */
   const lines = clip => {
-    const { mine, topic: t, after: a, file: name, ...rest } = clip;
-    return { ...rest, ...(name ? { src: `vv/${name}` } : {}), id: rest.id.replace('mine-', 'x-') };
+    const { mine, id, type, topic: t, after: a, file: name, title: says, ...rest } = clip;
+    const idea = type === 'fun' ? {} : { idea: content.card(a)?.idea || '' };
+    const from = type === 'embed'
+      ? { start: 0, end: 0, credit: { by: '', source: watchPage(clip), licence: 'Plays in its own player' } }
+      : { filmed: '' };
+    return { type, id: id.replace('mine-', 'x-'), ...idea, title: says, ...rest, ...(name ? { src: `vv/${name}` } : {}), ...from };
   };
   const mine = h('div.rows', state.mine.map(m => h('div.row-b.flat',
     h('span.row-t', h('b', m.title), h('small', content.topic(m.topic)?.title)),
@@ -111,7 +116,7 @@ export function studio(app) {
     form,
     state.mine.length ? h('section', h('h3', 'Added on this device'), mine,
       h('button.ghost', { type: 'button', onclick: async () => {
-        const text = state.mine.map(m => `// topic "${m.topic}", after "${m.after}"\n${JSON.stringify(lines(m), null, 1)}`).join('\n');
+        const text = state.mine.map(m => `// lesson "${m.topic}", after "${m.after}"\n${JSON.stringify(lines(m), null, 1)}`).join('\n');
         app.toast((await copyText(text)) ? 'Copied. Paste it into content/feed.json' : 'Copying is not allowed here');
       } }, svg(icon.link), 'Copy the lines for feed.json'),
       h('p.page-note', 'Everyone sees a video once its lines are in content/feed.json on your site.')) : null);

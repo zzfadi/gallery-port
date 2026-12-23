@@ -4,6 +4,9 @@ import { h, tween, clamp, ease } from '../util.js';
 import { makeCard } from './cards.js';
 import { VideoPool } from './video.js';
 
+/** The card to come back to. An old question from another lesson has its place right after one of this lesson's own cards. */
+export const placeOf = card => card.place || card.of || card.id;
+
 export class Feed {
   constructor(app, host) {
     this.app = app;
@@ -19,6 +22,8 @@ export class Feed {
     this.segs = h('div.segs', { 'aria-hidden': 'true' });
     this.pos = h('p.sr', { 'aria-live': 'polite' });
     host.append(this.list, this.segs, this.pos);
+    app.store.adopt(app.content.ideas.values());
+    app.store.on('change', what => { if (what === 'quiz' || what === 'labs') this.views.forEach(v => v.paint?.()); }); // the end card lists what is open
 
     this.list.addEventListener('scroll', () => this.onScroll(), { passive: true });
     this.wheel = new WheelPager(d => this.go(d));
@@ -31,16 +36,20 @@ export class Feed {
 
   /** Show a topic. `cardId` picks the card to start on. */
   open(topicId, cardId, { quiet = false } = {}) {
-    const { app } = this;
-    const cards = app.content.feed(topicId, app.store);
-    this.current?.leave();
+    const { app, current: old } = this;
+    const cards = app.content.feed(topicId, app.store, cardId);
+    old?.leave();
     this.pool.assign([]);
     this.views.forEach(v => v.clip?.dispose());
     this.topic = app.content.topic(topicId);
-    this.views = cards.map(card => makeCard(card, app));
+    const stays = old?.card.next && old.card.topic === this.topic ? old : null; // its cover is on screen already
+    this.views = cards.map((card, i) => (stays && !i ? Object.assign(stays, { card }) : makeCard(card, app)));
     const land = app.view.orient === 'land';
     this.views.forEach(v => v.setLand(land));
-    this.list.replaceChildren(...this.views.map(v => v.el));
+    if (stays) {
+      for (const el of [...this.list.children]) if (el !== stays.el) el.remove();
+      this.list.append(...this.views.slice(1).map(v => v.el));
+    } else this.list.replaceChildren(...this.views.map(v => v.el));
     this.paintSegs();
     const at = Math.max(0, this.views.findIndex(v => v.card.id === cardId || v.card.of === cardId));
     this.index = -1;
@@ -52,17 +61,26 @@ export class Feed {
 
   /** Rebuild around the same card, for example after a setting changed or a clip was added. */
   refresh() {
-    if (this.topic) this.open(this.topic.id, this.current?.card.id);
+    if (this.topic) this.open(this.topic.id, this.current && placeOf(this.current.card));
   }
 
+  /** Below the end card waits the cover of the next lesson. Whoever stops there is in that lesson. */
+  follow() {
+    const { card } = this.current || {};
+    if (!card?.next) return false;
+    this.open(card.topic.id, card.id, { quiet: true });
+    return true;
+  }
+
+  /** Done before, in this visit or an earlier one. An old question has to be answered again to count. */
+  was(view) { return view.done || (!view.card.of && !!this.app.store.state.seen[view.card.id]); }
   paintSegs() {
-    this.segs.replaceChildren(...this.views.map(v => {
-      const i = h('i');
-      const s = h('span', { 'data-kind': v.card.type }, i);
-      if (this.app.store.state.seen[v.card.of || v.card.id] || v.done) i.style.transform = 'scaleX(1)';
-      v.seg = i;
-      return s;
-    }));
+    const bars = this.views.map(v => {
+      v.seg = h('i');
+      if (this.was(v)) v.seg.style.transform = 'scaleX(1)';
+      return h('span', { 'data-kind': v.card.type }, v.seg);
+    });
+    this.segs.replaceChildren(...bars.filter((_, i) => !this.views[i].card.next));
   }
   segment(p) {
     const v = this.current;
@@ -73,9 +91,7 @@ export class Feed {
     if (!view || view.done) return;
     view.done = true;
     view.seg.style.transform = 'scaleX(1)';
-    const id = view.card.id;
-    if (view.card.of || view.card.retry) return;
-    if (this.app.store.see(id)) this.app.light();
+    if (!view.card.of) this.app.store.see(view.card.id);
   }
 
   /** A question answered wrong comes back once, just before the end. */
@@ -84,7 +100,7 @@ export class Feed {
     if (this.views.some(v => v.card.id === again.id)) return;
     const view = makeCard(again, this.app);
     view.setLand(this.app.view.orient === 'land');
-    const i = this.views.length - 1;
+    const i = this.views.findIndex(v => v.card.type === 'end');
     this.views.splice(i, 0, view);
     this.list.insertBefore(view.el, this.views[i + 1].el);
     const { index } = this;
@@ -113,7 +129,7 @@ export class Feed {
     this.calm = setTimeout(() => {
       if (this.moving || this.held) { this.still(); return; }
       this.rolling = false;
-      if (!this.asleep && this.current) this.app.rest(this.current);
+      if (!this.asleep && this.current && !this.follow()) this.app.rest(this.current);
     }, 160);
   }
 
@@ -130,11 +146,18 @@ export class Feed {
     if (old && !quiet) app.sound.tick();
     if (!this.asleep) v.enter();
     if (i > 0 && !app.store.state.started) { app.store.state.started = Date.now(); app.emit('started'); }
-    app.store.state.at = { topic: this.topic.id, card: v.card.of || v.card.id };
-    app.store.touch('at');
+    this.remember(v.card);
     app.onCard(v);
     if (this.moving) app.rest(v); else this.still();
-    this.pos.textContent = `Card ${i + 1} of ${this.views.length}: ${v.card.title || v.card.q || v.card.topic.title}`;
+    if (!v.card.next) this.pos.textContent = `Card ${i + 1} of ${this.segs.children.length}: ${v.card.title || v.card.q || v.card.topic.title}`;
+  }
+
+  /** Each course keeps its own place. */
+  remember(card) {
+    if (card.next || this.topic.round) return;
+    const { state } = this.app.store;
+    state.at = state.places[this.topic.course.id] = { topic: this.topic.id, card: placeOf(card) };
+    this.app.store.touch('at');
   }
 
   mark() {
@@ -142,11 +165,12 @@ export class Feed {
       v.el.classList.toggle('current', n === this.index);
       v.el.inert = n !== this.index;
       v.seg.parentNode.classList.toggle('now', n === this.index);
-      if (!v.done && n !== this.index) v.seg.style.transform = this.app.store.state.seen[v.card.of || v.card.id] ? 'scaleX(1)' : 'scaleX(0)';
+      if (!v.done && n !== this.index) v.seg.style.transform = this.was(v) ? 'scaleX(1)' : 'scaleX(0)';
     });
   }
 
   go(delta) {
+    if (delta > 0) this.follow();
     const from = this.moving ? this.target : this.index;
     this.to(from + delta);
   }
