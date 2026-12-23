@@ -20,7 +20,10 @@ export function tool(ctx, view, { opens = 'What you know' } = {}) {
   const card = h('section.t-card', { 'aria-live': 'polite' }, body, go);
   const side = h('div.t-side', facts, card);
   const all = h('div.t-all', h('header.t-top', title, notes), view, side);
-  const sheet = h('div.t-sheet', { 'data-scroll': '', hidden: true });
+  const scroll = h('div.t-scroll', { 'data-scroll': '' });
+  const sheet = h('div.t-sheet', { hidden: true }, scroll);
+  // The bar with the button lies over what scrolls. The wheel works there too.
+  sheet.addEventListener('wheel', e => { if (!scroll.contains(e.target)) scroll.scrollTop += e.deltaY; }, { passive: true });
   root.append(all, sheet);
 
   function open(on) {
@@ -79,9 +82,10 @@ export function tool(ctx, view, { opens = 'What you know' } = {}) {
       const next = button(label, 'enter', 'main', () => leave());
       const foot = h('div.t-foot', next, back && button('From round 1', '', '', () => { store.begun(id, null); ctx.again(); }));
       back = false;
-      sheet.replaceChildren(h('div.t-page', typeof content === 'function' ? content(leave, next, foot) : content, foot));
+      scroll.replaceChildren(h('div.t-page', typeof content === 'function' ? content(leave, next, foot) : content));
+      sheet.replaceChildren(scroll, foot);
       sheet.hidden = false;
-      sheet.scrollTop = 0;
+      scroll.scrollTop = 0;
       next.focus({ preventScroll: true });
     });
   }
@@ -114,7 +118,7 @@ export function tool(ctx, view, { opens = 'What you know' } = {}) {
     title: (small, big) => title.replaceChildren(h('small', small), h('b', big)),
     /** What stands behind the button on top. It can get another name on the way. */
     facts(list, name = opens) { notes.textContent = name; facts.replaceChildren(h('p.t-cap', name), know(list)); },
-    know, kbd, button, fill, ask, choose, page, rounds, open, side, card, body, go, sheet,
+    know, kbd, button, fill, ask, choose, page, rounds, open, side, card, body, go, sheet, scroll,
     kept: half?.sum,
     stop() { gone = true; sized.disconnect(); filled.disconnect(); },
   };

@@ -183,7 +183,7 @@ export default function (ctx) {
       h('p.t-cap', 'Round 2 of 3'), h('h2', NAMES[1]), h('p', set.many),
       h('div.t-job', h('p.t-cap', 'What it remembers from you'), t.know(notes))]);
 
-    const row = (p, l, leave) => h('button.c-line', { type: 'button', 'data-state': l.state, disabled: !!l.state || !left, onclick: () => { top = t.sheet.scrollTop; leave([p, l]); } },
+    const row = (p, l, leave) => h('button.c-line', { type: 'button', 'data-state': l.state, disabled: !!l.state || !left, onclick: () => { top = t.scroll.scrollTop; leave([p, l]); } },
       h('span', h('small', l.field), h('b', l.state === 'fixed' ? l.fix : l.value)),
       h('span', h('b', l.state ? '' : `${l.sure}%`), h('small', l.state ? { yes: 'accepted', fixed: 'fixed', back: 'was right' }[l.state] : l.yours ? 'your note' : l.how ? l.how[0] : set.short)));
     while (!over) {
@@ -191,7 +191,7 @@ export default function (ctx) {
         h('p.t-cap.c-left', { role: 'status' }, left ? `Round 2 of 3. You can check ${left === TIME[0] ? left : `${left} more`}.` : 'Round 2 of 3. No time left.'),
         h('h2', set.three.length === 3 && set.call ? 'Three calls, twelve lines' : 'Three invoices, twelve lines'),
         h('div.c-lists', pages.map(p => h('section', h('h3', p.name), p.lines.map(l => row(p, l, leave)))))]);
-      t.sheet.scrollTop = top;
+      t.scroll.scrollTop = top;
       const chosen = await wait;
       if (over) return;
       if (!chosen) break;

@@ -93,13 +93,18 @@
 .t-set[role=radio][aria-checked=true] i { box-shadow: inset 0 0 0 2px var(--good); } .t-set[role=radio][aria-checked=true] i::after { background: var(--good); }
 .t-set small { margin-left: auto; font-size: 14.5px; color: var(--gd); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.t-sheet { position: absolute; inset: 0; z-index: 10; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; background: var(--g0); display: flex; scroll-padding: calc(var(--top) + 56px) 0 calc(var(--home) + 88px); /* with the keys, nothing chosen hides behind the bar */ }
-.t-page { width: min(560px, 100%); margin: auto; padding: 0 calc(22px + var(--side)) 0; display: flex; flex-direction: column; gap: 12px; }
+/* A page over everything. What doesn’t fit scrolls, and the bar with the button stays in view above it. The bar isn’t "sticky":
+   Safari puts that in the wrong place when the phone is drawn smaller or bigger. */
+.t-sheet { --page: 560px; --left: calc(22px + var(--side)); --right: var(--left); --foot: calc(var(--home) + 82px); position: absolute; inset: 0; z-index: 10; background: var(--g0); display: flex; flex-direction: column; justify-content: center; }
+.t-scroll { min-height: 0; margin-bottom: calc(-1 * var(--foot)); overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
+.t-page, .t-foot { width: min(var(--page), 100%); margin: 0 auto; padding: 0 var(--right) 0 var(--left); display: flex; }
+.t-page { padding-bottom: calc(var(--foot) + 4px); flex-direction: column; gap: 12px; }
+/* what the keyboard chooses stops between the ✕ and the bar */
+.t-page :is(button, input, textarea, a, pre) { scroll-margin: calc(var(--top) + 56px) 0 calc(var(--foot) + 6px); }
 /* what scrolls away fades out before it gets under the ✕ */
 .t-page::before { content: ""; flex: none; position: sticky; top: 0; z-index: 1; height: calc(var(--top) + 54px); margin: 0 -22px -10px; background: linear-gradient(var(--g0) calc(100% - 12px), transparent); pointer-events: none; }
 .t-page > p { text-wrap: pretty; }
-/* the button stays in view, and what doesn’t fit scrolls away under it */
-.t-foot { position: sticky; bottom: -2px; z-index: 1; display: flex; align-items: center; gap: 15px; margin: -8px -4px 0; padding: 14px 4px calc(var(--home) + 22px); background: linear-gradient(transparent, var(--g0) 14px); }
+.t-foot { flex: none; position: relative; z-index: 1; height: calc(var(--foot) + 2px); margin-bottom: -2px; padding-block: 14px calc(var(--foot) - 58px); align-items: center; gap: 15px; background: linear-gradient(transparent, var(--g0) 14px); pointer-events: none; } .t-foot > * { pointer-events: auto; }
 .t-foot > .t-b { flex: none; white-space: nowrap; } .t-foot > .main { min-width: 148px; }
 @container (max-width: 350px) { .t-foot { gap: 10px; } .t-foot > .main { min-width: 0; } }
 .t-job { display: grid; gap: 9px; margin-top: 2px; padding: 14px 16px 16px; border-radius: 16px; background: var(--g1); }
@@ -116,13 +121,14 @@
 .land .t-all { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.06fr) minmax(0, 1fr); padding-bottom: 10px; }
 .land .t-side { grid-area: 1 / 2 / 3; display: flex; flex-direction: column; min-height: 0; padding-right: 12px; }
 .land .t-card { flex: 1 1 auto; max-height: none; min-height: 0; margin: 0; }
-@container (min-width: 540px) { .land .t-desk { grid-template: auto 1fr / 1fr 1fr; gap: 14px 26px; } .land .t-desk > .t-sets { grid-area: 1 / 2 / 3; align-content: start; } .land .t-page:has(.t-desk) { width: min(940px, 100%); } }
-@container (max-width: 700px) { .land .t-page:has(.t-desk) { padding-right: calc(18px + var(--side)); } }
-@container (min-width: 600px) { .land .t-sum.two { grid-template-columns: 1fr 1fr; gap: 10px 22px; align-items: start; } .land .t-page:has(.two) { width: min(940px, 100%); } }
+.land .t-sheet { --page: 760px; --left: calc(68px + var(--side)); --foot: calc(var(--home) + 76px); } .land .t-page { padding-top: calc(var(--top) + 12px); } .land .t-page::before { display: none; }
+@container (min-width: 540px) { .land .t-desk { grid-template: auto 1fr / 1fr 1fr; gap: 14px 26px; } .land .t-desk > .t-sets { grid-area: 1 / 2 / 3; align-content: start; } .land .t-sheet:has(.t-desk) { --page: 940px; } }
+@container (max-width: 700px) { .land .t-sheet:has(.t-desk) { --right: calc(18px + var(--side)); } }
+@container (min-width: 600px) { .land .t-sum.two { grid-template-columns: 1fr 1fr; gap: 10px 22px; align-items: start; } .land .t-sheet:has(.two) { --page: 940px; } }
 /* a phone on a computer has rounder corners */
 #phone.land:not(.real) .tool + .lab-x { left: 22px; } #phone.land:not(.real) .t-top { margin-left: 78px; } #phone.land:not(.real) .t-log { padding-left: 26px; }
 #phone.land:not(.real) .t-all { padding-bottom: 16px; } #phone.land:not(.real) .t-side { padding-right: 24px; }
-.land .t-page { width: min(760px, 100%); padding: calc(var(--top) + 12px) calc(68px + var(--side)) 0; } .land .t-page::before { display: none; } .land .t-foot { padding-bottom: calc(var(--home) + 16px); }
+
 .land.short .t-card { padding: 11px 12px 10px; }
 .land.short .t-thing { padding: 7px 11px; } .land.short .t-thing dl { margin-top: 2px; gap: 0 12px; }
 .land.short .t-opts { gap: 5px; } .land.short .t-opts button { min-height: 44px; padding-block: 3px 4px; }
@@ -150,7 +156,7 @@
 .tool .s-job { font-size: 18.5px; line-height: 1.26; }
 .s-build { display: grid; gap: 13px; } .s-group { display: grid; align-content: start; gap: 6px; }
 .s-total b { font-weight: 650; }
-@container (min-width: 600px) { .land .s-build { grid-template-columns: 1fr 1fr; } .land .s-group:last-child { grid-area: 1 / 2 / 3; } .land .t-page:has(.s-build) { width: min(900px, 100%); } }
+@container (min-width: 600px) { .land .s-build { grid-template-columns: 1fr 1fr; } .land .s-group:last-child { grid-area: 1 / 2 / 3; } .land .t-sheet:has(.s-build) { --page: 900px; } }
 .land.short .lab-swap .t-card { min-height: 0; } .land.short .lab-swap .t-body { gap: 6px; }
 @container (min-width: 900px) and (min-height: 412px) { .land .s-build .t-set { min-height: 40px; padding-block: 3px; } }
 @container (min-width: 900px) and (min-height: 460px) { .land :is(.lab-swap, .lab-build) .t-opts { gap: 5px; } .land :is(.lab-swap, .lab-build) .t-opts button { min-height: 42px; padding-block: 4px 5px; } }
@@ -177,7 +183,7 @@
 .t-log [data-state=harm] .g-out { color: var(--bad); }
 .t-go .ever { flex-grow: 1.5; }
 .land .g-rules { padding: 0 0 8px; }
-.land .t-page:has(.g-changes) { width: min(1020px, 100%); }
+.land .t-sheet:has(.g-changes) { --page: 1020px; }
 .land.short .lab-gate [data-mode=ask] .t-cap { display: none; }
 .land.short .g-why { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; } .land.short .g-more { margin: 0; }
 @container (min-width: 800px) { .land .g-changes { grid-template-columns: 1fr 1fr; } }
@@ -233,7 +239,7 @@
 .land .c-board { grid-template-columns: repeat(15, 1fr); max-width: 470px; }
 .land.short .c-page { font-size: 14px; line-height: 1.3; } .land.short .c-row { padding-block: 3px; } .land.short .tool .c-value { font-size: 20px; }
 @container (min-width: 600px) { .land .c-lists, .land .c-rules { grid-template-columns: 1fr 1fr; } }
-@container (min-width: 800px) { .land .t-page:has(.c-lists) { width: min(1020px, 100%); } .land .c-lists { grid-template-columns: repeat(3, 1fr); } }
+@container (min-width: 800px) { .land .t-sheet:has(.c-lists) { --page: 1020px; } .land .c-lists { grid-template-columns: repeat(3, 1fr); } }
 @container (min-width: 900px) and (min-height: 460px) { .land .lab-check .t-card { min-height: 236px; } }
 
 /* 6. Conductor */
@@ -278,7 +284,7 @@
 .b-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .b-chips button { min-height: 40px; padding: 5px 13px 6px; border-radius: 10px; background: var(--g2); font-size: 15px; } .b-chips button:hover { background: #303949; }
 .b-ask { display: grid; gap: 12px; }
-@container (min-width: 640px) { .land .b-ask { grid-template-columns: 1fr 1fr; gap: 26px; } .land .t-page:has(.b-ask) { width: min(940px, 100%); } }
+@container (min-width: 640px) { .land .b-ask { grid-template-columns: 1fr 1fr; gap: 26px; } .land .t-sheet:has(.b-ask) { --page: 940px; } }
 .b-link { min-height: 32px; font-weight: 600; color: var(--gi); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gd); }
 .b-face { display: flex; align-items: center; gap: 14px; } .b-face .icon-i { flex: none; width: 60px; height: 60px; border-radius: 16px; font-size: 31px; } .b-face input { min-height: 46px; }
 .b-pick { display: flex; flex-wrap: wrap; gap: 5px; } .b-pick button { width: 45px; height: 45px; border-radius: 11px; font-size: 23px; display: grid; place-items: center; } .b-pick button:hover { background: var(--g1); }
