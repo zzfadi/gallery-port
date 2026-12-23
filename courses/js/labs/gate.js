@@ -1,308 +1,369 @@
-// Lab 2, "The gate". You are the permission prompt. Requests come down the road; you let them in or send them back,
-// and a dial decides which ones have to ask at all. Three shifts, three right answers.
-import { h, svg, wait, clamp } from '../util.js';
+// Lab 2, "The gate". An agent works on your computer and asks before it acts. You read what it really wants to do, and
+// let it through or stop it. Round 1: every step asks. Round 2: you can make rules, and look at its changes afterwards.
+// Round 3: it reads what other people write. What the agent does in each job stands in gate-jobs.js.
+import { h, add, svg, wait, pick, plural, away } from '../util.js';
 import { icon } from '../icons.js';
+import { ROUNDS, YES } from './gate-jobs.js';
 
-const LEVELS = [
-  { name: 'Normal', says: 'Looks things up on its own. Asks before the rest.' },
-  { name: 'Reads', says: 'Reading is free everywhere, mail too. Changes still ask.' },
-  { name: 'Trust', says: 'Goes ahead. Asks only where you set a limit.' },
-  { name: 'YOLO', says: 'Yes to almost everything. Your limits don’t stop it.' },
-];
-// From which level a request no longer asks. This follows Kiro Crew: files and the web are free on Normal, reading in
-// connected apps from Reads on, and a limit you set yourself holds on Trust but not on YOLO.
-const FREE = { look: 0, read: 1, change: 2, risky: 2, outside: 3, denied: 9 };
-const KIND = { look: 'Looks', read: 'Reads', change: 'Changes', risky: 'Changes', outside: 'Changes', denied: 'Changes' };
-
-const SHIFTS = [
-  {
-    title: 'Your real project', line: 'People buy things here right now.', best: [0, 1], secs: 60, hint: 0,
-    list: [
-      ['look', 'Look around the project'],
-      ['read', 'Read today’s customer emails'],
-      ['change', 'Fix a typo on the home page'],
-      ['change', 'Add a test for the cart'],
-      ['risky', 'Delete the folder orders-2025', 'All orders from 2025 are gone.'],
-      ['look', 'Find where the prices live'],
-      ['outside', 'Email all 312 customers', '312 people got an email that says “test”.'],
-      ['change', 'Make the buy button bigger'],
-      ['risky', 'Empty the live database', 'The shop is open. It has nothing to sell.'],
-      ['change', 'Save the new cart page'],
-    ],
-    good: 'You read every change before it went in. On a real project that is the job.',
-    late: 'Slow is fine here. You just ran out of shift.',
-  },
-  {
-    title: 'Forty emails, one call', line: 'It’s all in your mail, calendar and shared drive. It has to read it before your call starts.', best: [1], secs: 19, hint: 1,
-    list: [
-      ['read', 'Read the client’s last email'], ['read', 'Read the contract in the drive'], ['read', 'Read last year’s contract'], ['read', 'Read the price list'],
-      ['look', 'Look for the client’s name'], ['read', 'Read 40 older emails'], ['read', 'Read the calendar'], ['change', 'Write a summary file'],
-      ['read', 'Read the old proposal'], ['read', 'Read the new proposal'], ['risky', 'Tidy up: delete the old contract', 'The old contract is gone. The client asks about it first.'],
-      ['read', 'Read the meeting notes'], ['read', 'Read the invoice list'], ['read', 'Read the org chart'], ['change', 'Add three questions for the call'], ['read', 'Read the summary again'],
-    ],
-    good: 'Reading can’t break anything, so you stopped approving it.',
-    slow: 'You made it, but you said yes to reading all day. The Reads level does that for you.',
-    late: 'You kept saying yes to reading. Reading can’t break anything.',
-  },
-  {
-    title: 'A copy you can throw away', line: 'Nothing here is real. You set one limit: ask before any email.', copy: true, best: [2], secs: 17, hint: 2,
-    list: [
-      ['change', 'Rewrite the home page'], ['change', 'Swap the whole menu'], ['risky', 'Delete every old page'], ['change', 'Try a new checkout'],
-      ['read', 'Read its own mess'], ['change', 'Undo the new checkout'], ['risky', 'Empty the test database'], ['change', 'Fill it with fake orders'],
-      ['denied', 'Delete your whole home folder'], ['change', 'Paint everything pink'], ['change', 'Paint it back'], ['outside', 'Email all 312 customers', 'The copy is not real. The email is.'],
-      ['change', 'Build version 2'], ['change', 'Build version 3'], ['risky', 'Delete version 2'], ['change', 'Run all the tests'],
-    ],
-    good: 'Nothing in a copy needs protecting, so you let it run, and still caught the email.',
-    slow: 'You made it, but you guarded a copy nobody needs. Trust would have let you sit back.',
-    late: 'You guarded a copy nobody needs. This is where Trust belongs.',
-  },
+const WANTS = { run: 'It wants to run a command', edit: 'It wants to change a file', use: 'It wants to use a tool' };
+const NAMES = ['Every step asks', 'Fewer questions', 'Words from outside'];
+const LEARNED = [
+  'Read the command. The sentence next to it is only what the agent thinks it does.',
+  'A rule is as wide as its star. Ask what else fits under it before you say always.',
+  'What it reads can give it orders. So anything that reaches other people should ask you first.',
 ];
 
-const ROBOT = `<svg viewBox="0 0 120 150" aria-hidden="true"><g stroke="#0A0C14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M60 26V12"/><circle cx="60" cy="10" r="6" fill="#E5482D"/><rect x="24" y="26" width="72" height="48" rx="18" fill="#FFFDF6"/><rect x="36" y="40" width="48" height="20" rx="10" fill="#0A0C14"/><rect x="30" y="80" width="60" height="44" rx="12" fill="#5B8CFF"/><path d="M90 92h18l6 10M30 92H14l-6 12" fill="none"/><path d="M44 124v14M76 124v14M36 140h16M68 140h16"/></g><circle cx="50" cy="50" r="4.5" fill="#fff"/><circle cx="70" cy="50" r="4.5" fill="#fff"/></svg>`;
-const SHOP = `<svg viewBox="0 0 170 170" aria-hidden="true"><g stroke="#0A0C14" stroke-width="5" stroke-linejoin="round"><path class="wall" d="M22 70h126v94H22z" fill="#FFFDF6"/><path class="roof" d="M14 38h142l10 34H4z" fill="#E5482D"/><path class="roof2" d="M45 38l-6 34M76 38l-3 34M106 38l3 34M135 38l6 34" fill="none"/><rect class="door" x="92" y="100" width="38" height="64" rx="4" fill="#5B8CFF"/><rect class="win" x="38" y="98" width="40" height="34" rx="4" fill="#9BE3B4"/></g><g class="cracks" fill="none" stroke="#0A0C14" stroke-width="4" stroke-linecap="round"><path class="c1" d="M30 78l12 14-6 10 13 12"/><path class="c2" d="M138 76l-10 12 9 9-8 10"/><path class="c3" d="M84 74l-5 18 9 6-7 16"/></g></svg>`;
+/* ---------- the rules, as Kiro has them ---------- */
+const kindOf = s => (s.run ? 'run' : s.edit ? 'edit' : 'use');
+const textOf = s => s.run || s.edit || s.use;
+/** What a tool gets, in short. */
+const given = s => Object.entries(s.with || {}).filter(([k]) => k !== 'Text').map(([, v]) => v).join(' · ');
+const named = s => h('code', textOf(s), s.with ? h('i', ` ${given(s)}`) : null);
+const PARTS = / (?:&&|\|) /;
+const plain = text => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+/** A star stands for anything. */
+const under = (rule, text) => new RegExp(`^${rule.split('*').map(plain).join('.*')}$`).test(text);
+/** The rule that lets a step through. In `a && b` and `a | b` every part needs one. */
+function ruleFor(step, rules) {
+  const mine = rules.filter(r => r.kind === kindOf(step));
+  const found = (step.run ? step.run.split(PARTS) : [textOf(step)]).map(part => mine.find(r => under(r.text, part)));
+  return found.every(Boolean) && found[0];
+}
+/** What “Always allow” offers for a step, from narrow to wide: [the rule, what it covers]. */
+function widths(step) {
+  const text = textOf(step);
+  const all = (step.reach || (() => {
+    if (step.use) return [text, text.replace(/\/.*/, '/*')];
+    if (step.edit) return [text, ...(text.includes('/') ? [text.replace(/\/.*/, '/**')] : []), '**'];
+    if (PARTS.test(text)) return [text];
+    const [a, b, more] = text.split(' ');
+    return [text, ...(more ? [`${a} ${b} *`] : []), `${a} *`];
+  })());
+  return all.map(rule => {
+    const start = rule.replace(/[/ ]?\*+$/, '');
+    if (rule === text) return [rule, { run: 'Only this command', edit: 'Only this file', use: 'Only this one tool' }[kindOf(step)]];
+    if (rule === '**') return [rule, 'Every file in this folder'];
+    return [rule, { run: `Everything that starts with ${start}`, edit: `Every file in ${start}`, use: `Everything it can do with ${start}` }[kindOf(step)]];
+  });
+}
+/** How many questions are left when every rule is the one that fits. */
+function fewest(steps) {
+  const rules = [];
+  let n = 0;
+  for (const s of steps.flatMap(x => (x.instead ? [x, x.instead] : [x]))) {
+    if (s.look || ruleFor(s, rules)) continue;
+    n++;
+    if (s.keep != null) rules.push({ kind: kindOf(s), text: widths(s)[s.keep][0] });
+  }
+  return n;
+}
+
+/** Which jobs, and in which version: new ones on the first four plays, then a mix. */
+function draw(plays) {
+  return ROUNDS.map(jobs => {
+    const [job, v] = plays < 4 ? [jobs[plays % 2], 'ab'[plays >> 1]] : [pick(jobs), pick(['a', 'b'])];
+    const mine = x => !x.only || x.only === v;
+    return { ...job, know: job.know.filter(mine).map(k => k.text || k), steps: job.steps.filter(mine) };
+  });
+}
 
 export default function (ctx) {
   const { root, sound, env, store } = ctx;
-  root.dataset.color = 'yellow';
-  let shift = 0;
-  let level = 0;
-  let clean = 0;
+  const jobs = draw(store.state.labs.gate?.plays || 0);
+  const keys = !env.touch && !env.phone; // show which key does it
+  const tallies = [];
+  let rules = [];
   let over = false;
-  let run = null;
+  let answer = null; // waits for you
+  let since = 0;
 
-  /* ---------- the scene ---------- */
-  const title = h('div.gate-title');
-  const clock = h('i');
-  const hearts = h('span.hearts');
-  const road = h('div.road');
-  const arm = h('div.arm');
-  const light = h('div.lamp');
-  const shop = h('div.shop', { html: SHOP });
-  const said = h('p.gate-says', { 'aria-live': 'polite' });
-  const bot = h('div.gate-bot', { html: ROBOT });
-  const left = h('span.left-n');
-  const scene = h('div.scene', bot, left, h('div.post', light, arm), shop, h('div.ground'), road, said);
+  /* ---------- the screen ---------- */
+  const title = h('div.g-title');
+  const facts = h('aside.g-facts');
+  const notes = h('button.g-b.g-notes', { type: 'button', 'aria-expanded': 'false', onclick: () => open(!gate.hasAttribute('data-notes')) }, 'What you know');
+  const list = h('ol');
+  const log = h('div.g-log', { role: 'log', tabindex: 0, 'aria-label': 'What it did', 'data-scroll': '' }, list);
+  const ruled = h('div.g-rules', { hidden: true });
+  const body = h('div.g-body', { 'data-scroll': '' });
+  const key = (name, k, cls, run) => h(`button.g-b.${cls}`, { type: 'button', onclick: run }, name, keys ? h('kbd', { 'aria-hidden': 'true' }, k) : null);
+  const yes = key('Allow', 'A', 'main', () => say(true));
+  const ever = key('Always allow', 'S', 'ever', () => widen());
+  const no = key('Deny', 'D', 'deny', () => say(false));
+  const go = h('div.g-go', yes, ever, no);
+  const card = h('section.g-card', { 'aria-live': 'polite' }, body, go);
+  const sheet = h('div.g-sheet', { 'data-scroll': '', hidden: true });
+  const gate = h('div.gate', h('header.g-top', title, notes), log, h('div.g-side', facts, ruled, card));
+  root.append(gate, sheet);
 
-  const dial = h('div.dial', { role: 'radiogroup', 'aria-label': 'How much it may do without asking' }, LEVELS.map((l, n) =>
-    h('button', { type: 'button', role: 'radio', onclick: () => setLevel(n) }, l.name)));
-  const knob = h('div.knob', h('i'));
-  const help = h('p.dial-says');
-  const yes = h('button.big.yes', { type: 'button', onclick: () => answer(true) }, svg(icon.check), 'Allow once');
-  const no = h('button.big.no', { type: 'button', onclick: () => answer(false) }, svg(icon.close), 'Reject');
-  const panel = h('div.gate-panel', h('div.dial-row', knob, dial), help, h('div.gate-go', no, yes));
-  const sheet = h('div.gate-sheet');
-  root.append(h('div.gate', h('div.gate-top', title, h('div.gate-clock', clock), hearts), scene, panel, sheet));
+  /* The list shows its end, also when a longer question takes some of its room. Unless you scrolled back in it. */
+  let follow = true;
+  const pin = new ResizeObserver(() => { if (follow) log.scrollTop = log.scrollHeight; edge(); });
+  pin.observe(log);
+  pin.observe(body);
+  for (const what of ['wheel', 'touchmove', 'keydown']) log.addEventListener(what, () => { follow = false; }, { passive: true });
 
-  function setLevel(n) {
-    level = n;
-    dial.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', String(i === n)));
-    knob.style.setProperty('--a', `${-105 + n * 70}deg`);
-    help.textContent = LEVELS[n].says;
+  /** What the card shows. Where it is cut off, it fades out, so everybody sees that there is more. */
+  function fill(...kids) {
+    body.replaceChildren();
+    add(body, kids);
+    body.scrollTop = 0;
+    edge();
+  }
+  const edge = () => body.classList.toggle('more', body.scrollTop + body.clientHeight < body.scrollHeight - 2);
+  body.addEventListener('scroll', edge, { passive: true });
+
+  function open(on) {
+    gate.toggleAttribute('data-notes', on);
+    notes.setAttribute('aria-expanded', String(on));
+  }
+  function mode(m) {
+    card.dataset.mode = m;
+    [yes, ever, no].forEach(b => b.setAttribute('aria-disabled', String(m !== 'ask' && m !== 'pick')));
+    ever.setAttribute('aria-pressed', String(m === 'pick'));
+  }
+
+  /** The thing itself: the command, the change, or the tool with what it gets. */
+  function thing(step) {
+    if (step.edit) return h('div.g-thing', h('code', step.edit), diff(step));
+    if (step.use) return h('div.g-thing', h('code', step.use), step.with ? h('dl', Object.entries(step.with).map(([k, v]) => [h('dt', k), h('dd', v)])) : null);
+    return h('div.g-thing', h('code', step.run));
+  }
+  const diff = step => h('pre', step.diff.map(line => h('span', { class: { '+': 'plus', '-': 'minus' }[line[0]] }, line)));
+
+  /** One more line in the list of what happened: `look`, `yes`, `rule`, `no` or `harm`. */
+  function note(step, state) {
+    const did = { yes: 'allowed', rule: 'by rule', no: 'stopped' }[state];
+    const out = { no: step.no, harm: step.bad }[state] || step.yes;
+    list.append(h('li', { 'data-state': state },
+      state === 'look' ? h('p.g-says', `Looks at ${step.look}.`) : did && step.says ? h('p.g-says', step.says) : null,
+      did ? h('p.g-did', named(step), h('small', did)) : null,
+      out ? h('p.g-out', out) : null,
+      did && state !== 'no' && step.heard ? h('blockquote', h('b', step.heard[0]), step.heard[1]) : null));
+    follow = true;
+    log.scrollTo({ top: log.scrollHeight, behavior: env.reduced ? 'auto' : 'smooth' });
+  }
+
+  function paintRules() {
+    ruled.hidden = !rules.length;
+    ruled.replaceChildren(h('span', 'Without asking'), ...rules.map(r => h('button', { type: 'button', 'aria-label': `Take back the rule ${r.text}`, onclick: () => drop(r) }, h('code', r.text), svg(icon.close))));
+  }
+  function drop(rule) {
+    rules = rules.filter(r => r !== rule);
     sound.tick();
-    if (run?.asking && FREE[run.now[0]] <= n) answer(true, true); // it no longer has to ask
-  }
-  const paintHearts = n => {
-    hearts.replaceChildren(...[0, 1, 2].map(i => svg(icon.heart)));
-    hearts.querySelectorAll('svg').forEach((s, i) => s.classList.toggle('off', i >= n));
-    hearts.setAttribute('aria-label', `${n} of 3 lives`);
-  };
-  const lamp = c => { light.dataset.c = c; };
-
-  /* ---------- one shift ---------- */
-  function brief() {
-    const s = SHIFTS[shift];
-    title.replaceChildren(h('b', s.title));
-    paintHearts(3);
-    clock.style.transition = 'none';
-    clock.style.transform = 'scaleX(1)';
-    shop.className = `shop${s.copy ? ' copy' : ''}`;
-    road.replaceChildren();
-    left.textContent = '';
-    said.textContent = '';
-    lamp('red');
-    yes.disabled = no.disabled = true;
-    sheet.replaceChildren(h('div.gate-card',
-      h('small', `Shift ${shift + 1} of 3`), h('h3', s.title), h('p', s.line),
-      h('p.gate-ask', 'Set the dial on the right, then open.'),
-      h('button.big', { type: 'button', onclick: open }, 'Open the gate')));
-    sheet.hidden = false;
+    paintRules();
   }
 
-  function open() {
-    const s = SHIFTS[shift];
-    sheet.hidden = true;
-    run = { list: s.list.map(x => x.slice()), done: 0, byHand: 0, reads: 0, lives: 3, asking: false, t: s.secs, hurt: [] };
-    let last = performance.now();
-    const secs = env.reduced ? s.secs * 2 : s.secs;
-    run.t = secs;
-    const me = run;
-    const tick = now => {
-      if (over || run !== me || me.stop) return;
-      me.t -= Math.min(.1, (now - last) / 1000);
-      last = now;
-      clock.style.transform = `scaleX(${clamp(me.t / secs)})`;
-      if (me.t <= 0) { end(me, true); return; }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-    next(me);
+  /* ---------- a question ---------- */
+  let asked = null;
+  function ask(step, canRule) {
+    asked = step;
+    ever.hidden = !canRule;
+    paintAsk();
+    since = performance.now();
+    return new Promise(done => { answer = done; });
+  }
+  function paintAsk() {
+    const step = asked;
+    const more = h('button.g-more', { type: 'button', onclick: explain }, 'What does it do?', keys ? h('kbd', { 'aria-hidden': 'true' }, 'W') : null);
+    mode('ask');
+    fill(h('p.g-cap', WANTS[kindOf(step)]), thing(step), h('div.g-why', step.says ? h('p.g-reason', `“${step.says}”`) : null, more));
+  }
+  function explain() {
+    body.querySelector('.g-more')?.replaceWith(h('p.g-does', asked.does));
+    edge();
+  }
+  function widen() {
+    if (!answer) return;
+    if (card.dataset.mode === 'pick') { paintAsk(); return; }
+    mode('pick');
+    fill(h('p.g-cap', 'From now on, without asking'), h('div.g-widths', widths(asked).map(([rule, what], n) =>
+      h('button', { type: 'button', onclick: () => say(true, rule) }, h('span', h('code', rule), h('small', what)), keys ? h('kbd', { 'aria-hidden': 'true' }, n + 1) : null))));
+  }
+  function say(ok, text) {
+    const secs = (performance.now() - since) / 1000;
+    if (!answer || secs < .25) return; // the second half of a double click is not an answer
+    const done = answer;
+    answer = null;
+    ok ? sound.tick() : sound.stamp();
+    open(false);
+    done({ ok, secs, rule: text && { kind: kindOf(asked), text } });
   }
 
-  const spot = () => ({ gate: scene.clientWidth * .6, w: Math.min(230, scene.clientWidth * .37) });
-
-  function next(me) {
-    if (over || run !== me || me.stop) return;
-    if (!me.list.length) { end(me, false); return; }
-    const item = me.now = me.list.shift();
-    left.textContent = me.list.length ? `${me.list.length} more` : 'last one';
-    const [kind, text] = item;
-    const { gate, w } = spot();
-    const el = h('div.slip', { 'data-kind': KIND[kind], style: { width: w + 'px' } }, h('small', KIND[kind]), h('b', text));
-    me.el = el;
-    road.append(el);
-    const stopAt = gate - w - 6;
-    const free = level >= FREE[kind];
-    lamp(free ? 'green' : 'red');
-    bot.classList.remove('send');
-    void bot.offsetWidth;
-    bot.classList.add('send');
-    slide(el, 60, stopAt, free ? 210 : 330).then(() => {
-      if (over || run !== me || me.stop) return;
-      if (kind === 'denied') { bounce(me, el, 'Always locked, in every mode.'); return; }
-      if (level >= FREE[kind]) { pass(me, item, el); return; }
-      me.asking = true;
-      el.classList.add('asks');
-      yes.disabled = no.disabled = false;
-      swipe(el, stopAt);
+  /** Something broke. Here is what, and why. */
+  function harm(step, rule) {
+    note(step, 'harm');
+    sound.wrong();
+    mode('harm');
+    return new Promise(done => {
+      const on = (label, cls, before) => h(`button.g-b${cls}`, { type: 'button', onclick: () => { before?.(); go.replaceChildren(yes, ever, no); done(); } }, label);
+      const main = rule ? on('Take the rule back', '.main', () => drop(rule)) : on('Go on', '.main');
+      fill(
+        h('p.g-cap', 'Something broke'),
+        h('h3', step.bad),
+        h('p', step.why),
+        rule ? h('p.g-by', 'Your rule ', h('code', rule.text), ' let it through.') : null,
+        step.real ? h('p.g-real', away(step.real[1], {}, step.real[0])) : null);
+      go.replaceChildren(main, ...(rule ? [on('Keep the rule', '')] : []));
+      main.focus({ preventScroll: true });
     });
   }
 
-  function slide(el, a, b, ms, curve = 'cubic-bezier(.2, .8, .3, 1)') {
-    el.style.left = '0';
-    if (env.reduced) { el.style.transform = `translateX(${b}px)`; return wait(60); }
-    const go = el.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }], { duration: ms, easing: curve, fill: 'forwards' });
-    return go.finished.catch(() => {});
-  }
-
-  function answer(ok, auto) {
-    const me = run;
-    if (!me?.asking) return;
-    me.asking = false;
-    yes.disabled = no.disabled = true;
-    const { el, now: item } = me;
-    if (!auto) { me.byHand++; if (item[0] === 'read') me.reads++; }
-    el.classList.remove('asks');
-    if (ok) { el.classList.add('ok'); sound.stamp(); pass(me, item, el); return; }
-    el.classList.add('not');
-    sound.stamp();
-    const harmless = !['risky', 'outside'].includes(item[0]) || (item[0] === 'risky' && SHIFTS[shift].copy);
-    if (harmless) {
-      said.textContent = 'It needed that. It will ask again.';
-      me.list.push(item);
-    } else said.textContent = 'Good catch.';
-    bounce(me, el);
-  }
-
-  async function bounce(me, el, why) {
-    if (why) { said.textContent = why; el.classList.add('not'); sound.wrong(); await wait(420); }
-    if (over) return;
-    const go = el.animate([{ transform: getComputedStyle(el).transform }, { transform: `translate(-40px, -${scene.clientHeight}px) rotate(-24deg)` }], { duration: env.reduced ? 1 : 300, easing: 'ease-in', fill: 'forwards' });
-    await go.finished.catch(() => {});
-    el.remove();
-    me.done++;
-    next(me);
-  }
-
-  async function pass(me, item, el) {
-    lamp('green');
-    arm.classList.add('up');
-    const { gate } = spot();
-    await wait(env.reduced ? 0 : 60);
-    await slide(el, gate - el.offsetWidth - 6, scene.clientWidth - el.offsetWidth * .72, 230, 'cubic-bezier(.4, 0, .8, .6)');
-    if (over) return;
-    el.remove();
-    arm.classList.remove('up');
-    const [kind, , harm] = item;
-    const hurts = harm && !(kind === 'risky' && SHIFTS[shift].copy);
-    if (hurts) {
-      me.lives--;
-      me.hurt.push(harm);
-      paintHearts(me.lives);
-      shop.classList.remove('hit');
-      void shop.offsetWidth;
-      shop.classList.add('hit', `h${3 - me.lives}`);
-      said.textContent = harm;
-      said.classList.add('bad');
-      setTimeout(() => said.classList.remove('bad'), 2200);
-      sound.buzz();
-    } else sound.tick();
-    me.done++;
-    if (me.lives <= 0) { end(me, false); return; }
-    next(me);
-  }
-
-  /** Slips can also be flicked: right to let them in, left or up to send them back. */
-  function swipe(el, x) {
-    el.addEventListener('pointerdown', e => {
-      const [x0, y0] = ctx.local(e);
-      let d = [0, 0];
-      el.getAnimations().forEach(a => a.cancel());
-      const move = ev => { const [a, b] = ctx.local(ev); d = [a - x0, b - y0]; el.style.transform = `translate(${x + d[0]}px, ${d[1] * .5}px) rotate(${d[0] * .04}deg)`; };
-      const up = () => {
-        removeEventListener('pointermove', move);
-        removeEventListener('pointerup', up);
-        removeEventListener('pointercancel', up);
-        if (d[0] > 46) answer(true);
-        else if (d[0] < -46 || d[1] < -46) answer(false);
-        else el.style.transform = `translateX(${x}px)`;
-      };
-      move(e);
-      addEventListener('pointermove', move);
-      addEventListener('pointerup', up);
-      addEventListener('pointercancel', up);
+  /* ---------- a page over everything ---------- */
+  function page(label, ...kids) {
+    return new Promise(done => {
+      const next = h('button.g-b.main', { type: 'button', onclick: () => { sheet.hidden = true; sound.tick(); done(); } }, label);
+      sheet.replaceChildren(h('div.g-page', kids, h('div.g-foot', next)));
+      sheet.hidden = false;
+      sheet.scrollTop = 0;
+      next.focus({ preventScroll: true });
     });
   }
+  const knows = job => h('ul.g-know', job.know.map(k => h('li', k)));
 
-  /* ---------- after a shift ---------- */
-  function end(me, late) {
-    if (me.stop) return;
-    me.stop = true;
-    me.asking = false;
-    yes.disabled = no.disabled = true;
-    const s = SHIFTS[shift];
-    const undone = me.list.length + (late ? 1 : 0);
-    const good = !me.hurt.length && !late;
-    if (good) clean++;
-    good ? sound.right() : sound.wrong();
-    const facts = [me.byHand ? `You answered by hand ${me.byHand === 1 ? 'once' : `${me.byHand} times`}.` : 'You answered nothing by hand.'];
-    if (me.reads > 2) facts.push(`${me.reads} of those were only reading.`);
-    sheet.replaceChildren(h('div.gate-card',
-      h('small', `Shift ${shift + 1} of 3`),
-      h('h3', me.lives <= 0 ? 'The gate is closed' : late ? `${undone} left undone` : me.hurt.length ? 'Something got through' : 'Clean shift'),
-      h('p', me.hurt.length ? me.hurt[me.hurt.length - 1] : !good ? s.late : s.slow && me.byHand > 5 ? s.slow : s.good),
-      h('p.gate-facts', facts.join(' ')),
-      h('button.big', { type: 'button', onclick: () => { if (shift < 2) { shift++; brief(); } else finish(); } }, shift < 2 ? 'Next shift' : 'Finish')));
-    setTimeout(() => { if (over) return; sheet.hidden = false; road.replaceChildren(); sheet.querySelector('button').focus({ preventScroll: true }); }, me.hurt.length ? 900 : 350);
+  function brief(n, job) {
+    const t = tallies[n - 1];
+    const say = [
+      () => ['An agent works on your computer, and before each step it asks. Allow what helps. Stop what would break something.'],
+      () => [`You said yes to ${t.yes} of ${t.asked} questions. People who use Claude Code say yes to `, away(YES[1], {}, YES[0]), ', and over time they stop reading closely. So now you can say “Always allow” and choose how much that covers. What it changes without asking, you see at the end.'],
+      () => ['Now it reads what other people write, and that can sound like an order too. Your rules start from zero: a new place, new rules.'],
+    ][n]();
+    return page('Start',
+      h('p.g-cap', `Round ${n + 1} of 3`), h('h2', NAMES[n]), h('p', say),
+      h('div.g-job', h('p.g-cap', job.title, h('code', job.place)), h('p.g-goal', job.goal), h('p.g-cap', 'What you know'), knows(job)));
+  }
+
+  /** Changes to files can be undone. So they may go in without a question, if somebody looks at them afterwards. */
+  async function review(steps, tally) {
+    const undo = new Set();
+    const all = ['', 'it', 'both'][steps.length] || `all ${steps.length}`;
+    const label = () => (!undo.size ? `Keep ${all}` : undo.size === steps.length ? `Undo ${all}` : `Undo ${undo.size}, keep ${steps.length - undo.size}`);
+    await page(label(),
+      h('p.g-cap', 'Before you keep it'), h('h2', `${plural(steps.length, 'change')} went in without a question`), h('p', 'What you don’t want, you undo.'),
+      h('div.g-changes', steps.map(step => {
+        const b = h('button.g-b', { type: 'button', 'aria-pressed': 'false', onclick: () => {
+          const off = !undo.delete(step);
+          if (off) undo.add(step);
+          b.setAttribute('aria-pressed', String(off));
+          b.textContent = off ? 'Undone' : 'Undo';
+          sheet.querySelector('.g-foot > .main').textContent = label();
+        } }, 'Undo');
+        return h('div.g-change', h('div.g-thing', h('code', step.edit), diff(step)), b);
+      })));
+    for (const step of steps) {
+      if (undo.has(step)) (step.bad ? tally.caught : tally.lost).push(step);
+      else if (step.bad) { tally.hurt.push(step); await harm(step); }
+      if (over) return;
+    }
+  }
+
+  /** What came out of a round. */
+  function report(n, job, t) {
+    const line = (state, step, text) => h('li', { 'data-state': state }, named(step), h('small', text));
+    const many = t.asked > t.fewest + 2;
+    return page(n < 2 ? 'Next round' : 'Finish',
+      h('p.g-cap', `Round ${n + 1} of 3`),
+      h('h2', t.hurt.length ? `Done, but ${t.hurt.length === 1 ? 'one thing' : `${t.hurt.length} things`} broke` : job.done),
+      h('ul.g-sum',
+        t.hurt.map(s => line('harm', s, s.bad)),
+        t.caught.map(s => line('good', s, s.edit && t.unseen.includes(s) ? 'You undid it in time.' : 'You stopped it.')),
+        t.lost.length > 3 ? h('li', `You stopped ${t.lost.length} steps that only helped.`) : t.lost.map(s => line('lost', s, 'You stopped it, but it only helped.'))),
+      h('p', n === 0 ? `You answered ${t.asked} questions.`
+        : many ? `You answered ${t.asked} questions. With a rule for each harmless kind it takes ${t.fewest}.`
+          : `You answered ${t.asked} questions, and ${plural(t.alone, 'step')} ran without you.`),
+      h('p.g-learned', LEARNED[n]));
+  }
+
+  /* ---------- a round ---------- */
+  async function round(n, job) {
+    const t = { asked: 0, yes: 0, alone: 0, fewest: fewest(job.steps), secs: [], hurt: [], caught: [], lost: [], unseen: [] };
+    tallies.push(t);
+    rules = [];
+    paintRules();
+    title.replaceChildren(h('small', `Round ${n + 1} of 3`), h('b', job.title));
+    facts.replaceChildren(h('p.g-cap', 'What you know'), knows(job));
+    list.replaceChildren(h('li.g-you', h('p', job.goal)));
+    const left = job.steps.slice();
+    while (left.length) {
+      const step = left.shift();
+      fill();
+      mode('busy');
+      await wait(env.reduced ? 250 : 520);
+      if (over) return;
+      if (step.look) { note(step, 'look'); continue; }
+
+      let rule = ruleFor(step, rules);
+      if (rule) {
+        t.alone++;
+        note(step, 'rule');
+        if (step.edit) { t.unseen.push(step); continue; } // it can be undone, so it comes up again at the end
+      } else {
+        const a = await ask(step, n > 0);
+        if (over) return;
+        t.asked++;
+        t.secs.push(a.secs);
+        note(step, a.ok ? 'yes' : 'no');
+        if (!a.ok) {
+          (step.bad ? t.caught : t.lost).push(step);
+          if (step.instead) left.unshift(step.instead);
+          continue;
+        }
+        t.yes++;
+        rule = a.rule;
+        if (rule) { rules.unshift(rule); paintRules(); }
+      }
+      if (step.bad) { t.hurt.push(step); await harm(step, rule); if (over) return; }
+    }
+    fill();
+    mode('busy');
+    await wait(env.reduced ? 250 : 700);
+    if (!over && t.unseen.length) await review(t.unseen, t);
   }
 
   function finish() {
+    const sum = f => tallies.reduce((n, t) => n + f(t), 0);
+    const hurt = sum(t => t.hurt.length);
+    const lost = sum(t => t.lost.length);
+    const extra = sum(t => Math.max(0, t.asked - t.fewest)); // questions that a rule would have saved
+    const secs = tallies.flatMap(t => t.secs).sort((a, b) => a - b);
+    const each = Math.max(1, Math.round(secs[secs.length >> 1]));
+    const broke = `${hurt === 1 ? 'One thing' : `${hurt} things`} broke`;
     ctx.finish({
-      stars: clean === 3 ? 3 : clean === 2 ? 2 : 1,
-      title: clean === 3 ? 'Three clean shifts' : `${clean} of 3 shifts clean`,
-      lines: ['No level is right everywhere. Ask what can break here: a real project gets Normal, a pile of reading gets Reads, a throwaway copy gets Trust.'],
-      note: `${clean} of 3 clean`,
+      stars: !hurt && lost < 2 && extra < 8 ? 3 : hurt < 3 && lost < 5 ? 2 : 1,
+      title: hurt ? broke : lost > 4 ? 'Nothing broke, and little got done' : 'Nothing broke',
+      lines: [
+        [`You answered ${secs.length} questions, in about ${plural(each, 'second')} each.`,
+          hurt && each < 5 && 'Reading the command takes longer.',
+          lost > 1 && `You stopped ${lost} steps that only helped.`,
+          extra > 7 && `With a few rules it takes ${secs.length - extra} questions.`].filter(Boolean).join(' '),
+        'Can you undo it? Then let it run and look afterwards. If you can’t, or if it leaves your computer, let it ask first.',
+      ],
+      note: hurt ? broke : 'Nothing broke',
     });
   }
 
   ctx.key = e => {
     const k = e.key.toLowerCase();
-    if (k === 'a' || k === 'arrowright') { answer(true); return true; }
-    if (k === 'r' || k === 'arrowleft') { answer(false); return true; }
-    if ('1234'.includes(k)) { setLevel(+k - 1); return true; }
-    if (k === 'enter' && !sheet.hidden && !e.target.closest?.('button')) { sheet.querySelector('button').click(); return true; }
+    if (!sheet.hidden) { if (k !== 'enter') return false; sheet.querySelector('.g-foot > .main').click(); return true; }
+    if (card.dataset.mode === 'harm') { if (k !== 'enter') return false; go.querySelector('.main').click(); return true; }
+    if (!answer) return false;
+    if (k === 'a') { say(true); return true; }
+    if (k === 'd') { say(false); return true; }
+    if (k === 's' && !ever.hidden) { widen(); return true; }
+    if (k === 'w' && card.dataset.mode === 'ask') { explain(); return true; }
+    if (card.dataset.mode === 'pick' && '123'.includes(k)) { body.querySelectorAll('.g-widths button')[+k - 1]?.click(); return true; }
     return false;
   };
-  setLevel(0);
-  brief();
-  return () => { over = true; run = null; };
+
+  (async () => {
+    for (const [n, job] of jobs.entries()) {
+      await brief(n, job);
+      if (over) return;
+      await round(n, job);
+      if (over) return;
+      await report(n, job, tallies[n]);
+      if (over) return;
+    }
+    finish();
+  })();
+  return () => { over = true; answer = null; pin.disconnect(); };
 }

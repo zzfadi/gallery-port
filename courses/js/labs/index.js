@@ -1,4 +1,5 @@
 // The labs: what each one is called, how the phone is held, and where its code lives.
+// `wide`: always played sideways. `dense`: on a computer its text is as small as in the tool it shows.
 // A lab's module exports one function: (ctx) => stop. See README, "Add a lab".
 
 const wrap = (inner, box = '0 0 360 280') => `<svg viewBox="${box}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
@@ -22,15 +23,17 @@ export const LABS = {
   },
   gate: {
     title: 'The gate',
-    line: 'An agent works on your computer and keeps asking. You decide what gets through, and how much it has to ask.',
-    short: 'You decide what gets through',
-    wide: true,
+    line: 'An agent works for you and asks before each step. Allow what helps. Stop what would break something.',
+    short: 'What may an agent do?',
+    wide: false,
+    dense: true,
     load: () => import('./gate.js'),
-    art: wrap(`<path d="M0 226h360" stroke="#0A0C14" stroke-width="6"/><path d="M0 246h360" stroke="#0A0C14" stroke-width="6" stroke-dasharray="16 14" opacity=".35"/>
-      ${slip(14, 160, 92, -4, '', '#5B8CFF')}${slip(92, 120, 96, 7, '', '#E5482D')}
-      <g stroke="#0A0C14" stroke-width="5"><rect x="226" y="120" width="44" height="106" rx="8" fill="#0A0C14"/><g transform="rotate(-38 248 128)"><rect x="92" y="117" width="160" height="22" rx="11" fill="#FFFDF6"/><path d="M116 118h20l-10 20h-20zM156 118h20l-10 20h-20zM196 118h20l-10 20h-20z" fill="#E5482D" stroke="none"/></g><circle cx="248" cy="96" r="24" fill="#3DDC84"/></g>
-      <path d="m238 96 7 8 14-16" stroke="#0A0C14" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="318" cy="170" r="30" fill="#0A0C14"/><path d="M296 188a30 30 0 0 1 12-46" stroke="#3DDC84" stroke-width="6" fill="none"/><path d="M318 170l14-18" stroke="#FFD43B" stroke-width="6" stroke-linecap="round"/>`),
+    art: wrap(`<rect x="22" y="26" width="316" height="226" rx="20" fill="#0F1219"/>
+      <g fill="#F1EFE9"><rect x="44" y="50" width="96" height="8" rx="4" opacity=".55"/><rect x="44" y="70" width="168" height="8" rx="4" opacity=".28"/><rect x="44" y="90" width="132" height="8" rx="4" opacity=".28"/></g>
+      <rect x="38" y="116" width="284" height="120" rx="14" fill="#1B202D" stroke="#F1EFE9" stroke-opacity=".16" stroke-width="2"/>
+      <rect x="52" y="130" width="256" height="42" rx="9" fill="#0F1219"/><text x="66" y="157" font-family="JetBrains Mono, monospace" font-size="16" fill="#F1EFE9">mv Contracts /tmp/</text>
+      <g font-family="Figtree, sans-serif" font-weight="600" font-size="15" text-anchor="middle"><rect x="52" y="184" width="76" height="38" rx="9" fill="#F1EFE9"/><text x="90" y="208" fill="#0F1219">Allow</text>
+      <g fill="none" stroke="#F1EFE9" stroke-opacity=".4" stroke-width="2"><rect x="137" y="185" width="98" height="36" rx="9"/><rect x="245" y="185" width="62" height="36" rx="9"/></g><text x="186" y="208" fill="#F1EFE9">Always</text><text x="276" y="208" fill="#F1EFE9">Deny</text></g>`),
   },
   sort: {
     title: 'Skill, plugin or app?',

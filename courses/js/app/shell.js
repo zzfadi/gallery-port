@@ -371,7 +371,9 @@ export function createApp({ root, content, store, sound, env, view }) {
     tabs.inert = panes.inert = up.inert = true;
     status.classList.add('away');
 
-    await app.turn(lies(meta, view) ? 'land' : 'port', { auto: true });
+    const way = lies(meta, view) ? 'land' : 'port';
+    view.setDense(!!meta.dense);
+    await app.turn(way, { auto: true });
     if (app.lab !== session) return;
 
     let stop = null;
@@ -425,6 +427,7 @@ export function createApp({ root, content, store, sound, env, view }) {
       labHost.replaceChildren();
       tabs.inert = panes.inert = up.inert = false;
       status.classList.remove('away');
+      view.setDense(false);
       if (quiet) { getUp(); return; }
       if (now !== 'feed') { await getUp(); app.repaint(); return; }
       if (view.sideways) getUp(); // a real phone: the feed is upright

@@ -675,7 +675,7 @@
        "goes ahead, rarely asks"
       ]
      ],
-     "text": "Same choice, other names. You start on Normal. A fifth one, YOLO, waits in the settings and asks almost nothing. Next, you try them out.",
+     "text": "Same choice, other names. You start on Normal. A fifth one, YOLO, waits in the settings and asks almost nothing. Next, you answer the questions that Normal asks.",
      "credit": {
       "by": "Fadi Zuabi",
       "source": "https://github.com/kirodotdev/KiroCrew/blob/main/src/kiro_crew/docs/security-model.md",

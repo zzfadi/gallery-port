@@ -122,7 +122,7 @@ A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with 
 
 ## Add a lab
 
-1. Describe it in `js/labs/index.js`: `title`, `line`, `short`, `wide`, `art` (an SVG) and `load`. A lab with `wide: true` is always played sideways. Any other lab stays upright on a phone, and lies down on a computer, where that makes it much bigger. So lay it out both ways: the phone has the class `land` when it lies on its side.
+1. Describe it in `js/labs/index.js`: `title`, `line`, `short`, `wide`, `dense`, `art` (an SVG) and `load`. A lab with `wide: true` is always played sideways. Any other lab stays upright on a phone, and lies down on a computer, where that makes it much bigger. So lay it out both ways: the phone has the class `land` when it lies on its side. `dense: true` is for a lab that looks like a real tool: on a computer it gets more room, so its text is as small as it is there.
 2. Write the module it loads. It exports one function that gets `ctx` and returns a function that stops it:
 
 ```js
@@ -139,6 +139,8 @@ export default function (ctx) {
 3. Put `{ "type": "lab", "id": "lab-yours", "lab": "yours", "uses": ["an-idea"] }` in a lesson.
 
 `js/labs/sort.js` is the shortest one to copy from.
+
+**More jobs for “The gate”:** `js/labs/gate-jobs.js` holds two jobs for each of its three rounds, in two versions each, and its first lines explain how a job is written. The first four times somebody plays, every job is new or comes in its other version. A step that breaks something needs three things: a reason why it looks fine, one line on what was wrong, and if there is one, a link to a case where it really happened.
 
 ## Real Claude in the lab “Build version 1”
 
@@ -172,7 +174,7 @@ js/view.js   the phone's size and which way it lies
 js/content.js  what comes next: lessons, ideas, old questions (the code calls a lesson a topic)
 js/store.js  what the phone remembers about one learner
 js/app/      the phone's software: home page, feed, cards, video, the other pages, stickers (awards.js), studio, and trail.js for the Back button
-js/labs/     the labs. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
+js/labs/     the labs. gate.js plays the jobs in gate-jobs.js. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
 js/stage/    the room: phone body, physics, wafer
 tools/       check-course.mjs, the checker
 media/       vv/ and v/ hold clips (9:16 and 16:9), p/ the stills, fun/ three original fun clips, apps/ the icons of the apps, share.jpg the picture in link previews

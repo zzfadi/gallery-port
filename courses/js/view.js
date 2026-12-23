@@ -8,8 +8,8 @@ import { emitter, wait, clamp } from './util.js';
 export const ASPECT = 390 / 844;
 const SIZE = { s: .72, m: .87, l: .965 };
 
-/** Logical screen size and scale for a window. Text stays 1:1 whenever the window allows it. */
-export function fit(orient, winW, winH, size = 'm') {
+/** Logical screen size and scale for a window. Text stays 1:1 whenever the window allows it. Lying down it is larger, but not when `dense`. */
+export function fit(orient, winW, winH, size = 'm', dense = false) {
   if (orient === 'port') {
     const h = Math.min(winH * SIZE[size] - 22, (winW - 46) / ASPECT, 1010);
     const w = h * ASPECT;
@@ -17,7 +17,7 @@ export function fit(orient, winW, winH, size = 'm') {
     return { W, H: Math.round(W / ASPECT), scale: w / W };
   }
   const w = Math.min(winW * (size === 's' ? .78 : .93) - 26, ((winH * .86 - 22) / ASPECT), 1320);
-  const W = clamp(Math.round(w / 1.25), 844, 1000);
+  const W = dense ? clamp(Math.round(w / 1.05), 844, 1240) : clamp(Math.round(w / 1.25), 844, 1000);
   return { W, H: Math.round(W * ASPECT), scale: w / W };
 }
 
@@ -30,13 +30,14 @@ export function createView({ phone, env, store }) {
     orient: 'port', // how the picture lies now
     facing: 'port', // how it will lie once a turn that has begun is over
     mode: '', real: false, sideways: false, stage: null,
+    dense: false, // small text while the phone lies: a lab that looks like a real tool wants it
     own: null, // a real phone keeps its own proportions, also while it is shown in the room
     on: bus.on,
     get has3d() { return !!view.stage; },
 
     fitFor(orient) {
       const h = document.documentElement.clientHeight || innerHeight;
-      if (!view.own) return fit(orient, innerWidth, h, store.pref('size'));
+      if (!view.own) return fit(orient, innerWidth, h, store.pref('size'), view.dense);
       // a real phone from far: `rise` leaves more room below it, for the buttons, than above it
       const { W, H } = view.own;
       return W > H ? { W, H, scale: Math.min(.62, (h - 120) / h), rise: h * .03 } : { W, H, scale: Math.min(.8, (h - 150) / H) * .8, rise: h * .05 };
@@ -92,6 +93,13 @@ export function createView({ phone, env, store }) {
     async fill() {
       phone.style.transform = 'none';
       await wait(env.reduced ? 0 : 350);
+    },
+
+    /** The phone keeps its size and its place, only what is on it gets smaller or larger. */
+    setDense(on) {
+      if (view.dense === on) return;
+      view.dense = on;
+      if (view.orient === 'land' && view.facing === 'land') view.layout();
     },
 
     canTurn: () => !view.real,
