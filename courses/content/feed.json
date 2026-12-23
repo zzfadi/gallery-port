@@ -49,7 +49,7 @@
   {
    "id": "install-kiro-crew",
    "title": "Meet your agent",
-   "can": "You can say what an agent is made of, and pick the right Kiro for the job.",
+   "can": "You can say what an agent is made of, find the part that fails, and pick the right Kiro.",
    "color": "violet",
    "sticker": "bot",
    "ideas": [
@@ -57,6 +57,36 @@
      "id": "what-an-agent-is",
      "kind": "fact",
      "say": "An agent is a model, a harness and tools, and changing any one of them gives you a different agent."
+    },
+    {
+     "id": "said-and-did",
+     "kind": "judgement",
+     "say": "What an agent says about its work and what it did are two things, so read the steps before you believe “done”.",
+     "take": "Read what it did, not what it says."
+    },
+    {
+     "id": "what-a-model-knows",
+     "kind": "fact",
+     "say": "A model knows only its training and what it can open, and it may fill in the rest.",
+     "take": "What it can’t look up, it may fill in."
+    },
+    {
+     "id": "which-part-is-it",
+     "kind": "judgement",
+     "say": "Before you blame the model, ask if it could see what it needed, if anything made it check, and if you said what you want.",
+     "needs": [
+      "what-an-agent-is"
+     ],
+     "take": "Could it see it? Did it check? Did you say it?"
+    },
+    {
+     "id": "fit-the-parts",
+     "kind": "judgement",
+     "say": "Take the smallest model that does the job, a harness that fits your day, and only the tools that the job needs.",
+     "needs": [
+      "what-an-agent-is"
+     ],
+     "take": "The smallest model, and only the tools it needs."
     },
     {
      "id": "five-faces-of-kiro",
@@ -104,14 +134,6 @@
      ],
      "right": 1,
      "why": "The harness runs the loop around the model. Change it and the agent works differently, even with the same model."
-    },
-    {
-     "type": "lab",
-     "id": "lab-swap",
-     "lab": "swap",
-     "uses": [
-      "what-an-agent-is"
-     ]
     },
     {
      "type": "clip",
@@ -168,6 +190,199 @@
      "why": "Reading a calendar takes a tool, such as a server the agent can reach. The model only does the thinking."
     },
     {
+     "type": "lab",
+     "id": "lab-swap",
+     "lab": "swap",
+     "uses": [
+      "what-an-agent-is",
+      "said-and-did",
+      "what-a-model-knows",
+      "which-part-is-it",
+      "fit-the-parts"
+     ]
+    },
+    {
+     "type": "read",
+     "id": "read-said-and-did",
+     "idea": "said-and-did",
+     "title": "What it says, what it did",
+     "rows": [
+      [
+       "It says",
+       "“All checks pass now.”"
+      ],
+      [
+       "Its steps",
+       "switch off the check that failed"
+      ],
+      [
+       "You find",
+       "the mistake, still there"
+      ]
+     ],
+     "text": "Both are in the same chat. The steps show what it ran and what came back, and in Kiro Crew the Files tab lists what it changed. When the two don’t match, believe the steps.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://kiro.dev/docs/crew/chat/",
+      "licence": "Own words, facts from Kiro’s docs"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-says-sent",
+     "idea": "said-and-did",
+     "q": "Your agent writes: “I sent the mail to all 20 people.” How do you know that it’s true?",
+     "options": [
+      "It says so, and it says all 20",
+      "Its steps show 20 mails going out",
+      "You ask it again, and it says yes"
+     ],
+     "right": 1,
+     "why": "What it writes is only a text, and asking again gets you one more. The steps show what the mail tool really did."
+    },
+    {
+     "type": "quiz",
+     "id": "q-one-page-opened",
+     "idea": "said-and-did",
+     "later": true,
+     "q": "It says “I went through all 30 pages.” In its steps you find one page. What happened?",
+     "options": [
+      "It knew the other 29 already",
+      "It read them all in one step",
+      "It read one, and wrote “all”"
+     ],
+     "right": 2,
+     "why": "What isn’t in the steps didn’t happen. It writes “all” because you had asked for all of them."
+    },
+    {
+     "type": "read",
+     "id": "read-what-a-model-knows",
+     "idea": "what-a-model-knows",
+     "title": "Where does it get that?",
+     "rows": [
+      [
+       "The capital of Peru",
+       "it’s in the training"
+      ],
+      [
+       "Your week",
+       "only if it can open your calendar"
+      ],
+      [
+       "Today’s price",
+       "only if it can look it up"
+      ],
+      [
+       "A count of 300 lines",
+       "only if a program counts"
+      ]
+     ],
+     "text": "A model’s training ended months ago, and your own files were never in it. What it can’t look up, it may fill in, and that sounds just as sure.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://support.claude.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data",
+      "licence": "Own words, facts from Anthropic’s help pages"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-last-bus",
+     "idea": "what-a-model-knows",
+     "q": "An AI that can’t go online tells you when the last bus leaves tonight. Where does it get that?",
+     "options": [
+      "From its training, or from nowhere",
+      "From tonight’s timetable",
+      "From the bus company’s own computer"
+     ],
+     "right": 0,
+     "why": "It can’t open a timetable, so it writes a time that fits. That can even be right. Look it up before you wait at the stop."
+    },
+    {
+     "type": "quiz",
+     "id": "q-count-orders",
+     "idea": "what-a-model-knows",
+     "later": true,
+     "q": "You want to know how many of your 900 orders went to Spain. What do you ask the agent for?",
+     "options": [
+      "To count them very carefully",
+      "To count them three times over",
+      "To let a program count them"
+     ],
+     "right": 2,
+     "why": "In a long list a model loses count, however careful it is. A program doesn’t, and your agent can write one."
+    },
+    {
+     "type": "read",
+     "id": "read-which-part",
+     "idea": "which-part-is-it",
+     "title": "It failed. What now?",
+     "rows": [
+      [
+       "It made things up",
+       "give it a tool to look"
+      ],
+      [
+       "“Done”, and it isn’t",
+       "a harness that makes it check"
+      ],
+      [
+       "Not what you meant",
+       "say what you had in your head"
+      ],
+      [
+       "All that was fine",
+       "take a larger model"
+      ]
+     ],
+     "text": "Change one part, let it run again, and read the steps. With two at once, you never learn which it was.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+      "licence": "Own words, facts from Anthropic’s engineering blog"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-room-plan",
+     "idea": "which-part-is-it",
+     "q": "Your agent booked a room that was taken. It can’t open the room plan. What do you change?",
+     "options": [
+      "Take a larger model",
+      "Let it read the room plan",
+      "Tell it to book only free rooms"
+     ],
+     "right": 1,
+     "why": "It couldn’t see which rooms are free. A larger model can’t see it either, and your sentence doesn’t show it."
+    },
+    {
+     "type": "quiz",
+     "id": "q-ten-pages",
+     "idea": "which-part-is-it",
+     "later": true,
+     "q": "The report is right, but ten pages long. Your boss reads one. What was missing?",
+     "options": [
+      "The words “one page, for my boss”",
+      "A larger model that writes better",
+      "A tool that is made for reports"
+     ],
+     "right": 0,
+     "why": "It did the job that you described. How long it may be, and who reads it, was only in your head."
+    },
+    {
+     "type": "quiz",
+     "id": "q-in-circles",
+     "idea": "which-part-is-it",
+     "later": true,
+     "q": "It sees every file, checks each try and knows what you want. After eight tries it still fails. And now?",
+     "options": [
+      "Say it once more, and louder",
+      "Let it try eight more times",
+      "Take a larger model"
+     ],
+     "right": 2,
+     "why": "The other reasons are gone: it could see, it checked, and you said it. What is left is a job too hard for this model."
+    },
+    {
      "type": "fun",
      "id": "fun-sandwich",
      "title": "Exactly what you said",
@@ -175,6 +390,59 @@
      "src": "media/fun/sandwich.mp4",
      "secs": 21.4,
      "tint": "#ff8a5c"
+    },
+    {
+     "type": "read",
+     "id": "read-fit-the-parts",
+     "idea": "fit-the-parts",
+     "title": "Put one together",
+     "rows": [
+      [
+       "Model",
+       "the smallest that does the job"
+      ],
+      [
+       "Harness",
+       "asks you, works alone, or starts by itself"
+      ],
+      [
+       "Tools",
+       "only what the job needs"
+      ]
+     ],
+     "text": "Small models are quicker and cheaper, so go up only when one fails. In Kiro, Auto chooses for you. And what an agent can’t do, it can’t do wrong.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
+      "licence": "Own words, facts from Anthropic’s docs"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-newsletter-tools",
+     "idea": "fit-the-parts",
+     "q": "An agent should read your newsletters and write you five lines a day. What may it do with your mail?",
+     "options": [
+      "Read it",
+      "Read and answer it",
+      "Everything, so nothing stops it"
+     ],
+     "right": 0,
+     "why": "For five lines it only has to read. If it can answer too, one odd newsletter is enough to make it write to somebody."
+    },
+    {
+     "type": "quiz",
+     "id": "q-small-first",
+     "idea": "fit-the-parts",
+     "later": true,
+     "q": "Each day 1,000 short comments: friendly or angry? Which model do you try first?",
+     "options": [
+      "The largest one, to be on the safe side",
+      "Two large ones that have to agree",
+      "A small one, and check a few"
+     ],
+     "right": 2,
+     "why": "It’s an easy job, a thousand times a day. Take a larger model only if the small one gets too many wrong."
     },
     {
      "type": "clip",
@@ -301,7 +569,7 @@
      "type": "mission",
      "id": "do-first-chat",
      "title": "Your turn",
-     "text": "Get Kiro Crew from kiro.dev and sign in. Then start a chat, keep auto and Normal, and ask Kiro what it can see in your folder.",
+     "text": "Get Kiro Crew from kiro.dev and sign in. Start a chat, keep auto and Normal, and ask what is in your folder. Then read its steps: what did it really open?",
      "links": [
       {
        "label": "kiro.dev",
@@ -1345,6 +1613,9 @@
      "id": "how-it-knows",
      "kind": "judgement",
      "say": "How sure it sounds tells you little, so ask how it knows: did it read this, work it out, or fill it in?",
+     "needs": [
+      "what-a-model-knows"
+     ],
      "take": "Ask how it knows, not how sure it is."
     },
     {
