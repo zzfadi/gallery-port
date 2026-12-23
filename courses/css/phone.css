@@ -46,6 +46,19 @@
 .land .homebar { width: 200px; margin-left: -134px; height: 18px; }
 .real .homebar, .in-lab .homebar { display: none; }
 
+/* the arrow: out of a real phone, or back to the screen before this one */
+.up { position: absolute; left: calc(12px + var(--side)); top: calc(var(--top) + 12px); z-index: 12; transition: opacity .12s; }
+.up svg { margin-left: -2px; }
+#phone:not([data-page=feed]) .up { background: rgba(38, 45, 66, .92); }
+#phone[data-ink=dark] .up { background: rgba(10, 12, 20, .13); color: var(--night); }
+.in-lab .up { display: none; }
+/* whatever a page starts with flows around it */
+[data-up] .pane:not(.pane-feed):not(.pane-creator)::before { content: ""; float: left; width: 46px; height: 46px; }
+[data-up].port .pane-home::before { height: 58px; }
+[data-up].land .pane-home::before { content: none; }
+[data-up] .pane > section:first-child { padding-top: 0; }
+[data-up].port .page-top h2 { font-size: min(37px, 8.2cqw); line-height: 1.12; }
+
 /* shared bits */
 .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 12, 20, .42); color: #fff; }
 .round:hover { background: rgba(10, 12, 20, .62); }
@@ -64,6 +77,7 @@
 .sheet { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; }
 .sheet-shade { position: absolute; inset: 0; background: rgba(4, 6, 12, .6); opacity: 0; transition: opacity .25s; }
 .sheet-card { position: relative; width: 100%; max-height: 78%; display: flex; flex-direction: column; background: #F4F0E6; color: #171A24; border-radius: 26px 26px 0 0; padding-bottom: var(--home); transform: translateY(100%); transition: transform .28s cubic-bezier(.2, .8, .2, 1); --line: rgba(23, 26, 36, .22); --soft: #4c4a43; }
+.sheet:not(.on) { pointer-events: none; }
 .sheet.on .sheet-shade { opacity: 1; }
 .sheet.on .sheet-card { transform: none; }
 .sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 16px 6px 24px; }

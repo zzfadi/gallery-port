@@ -29,6 +29,16 @@ This folder is `courses/` in the site's repository, so a merge to `main` puts it
 - **Stickers are earned.** A lesson gives its sticker once every idea in it was answered right and its lab was played. The sticker turns gold when every idea was right three times in a row, each time after its rest. Nothing is ever taken back.
 - **Each course keeps its place,** and all of it stays in the visitor's browser.
 
+## Getting around
+
+Where you are is a path, such as `room`, `feed`, `you`, `prefs`. Every step on it is one press of the browser's Back button.
+
+- **On a real phone** the path starts in the room: the phone seen from far, with a link to zuabi.dev and a button back in. The arrow at the top left of every main screen goes there, and so does Back from the feed.
+- **On a computer** you are in the room already, so the path starts at the feed.
+- Settings, Studio and About have the arrow everywhere. It goes one step back.
+
+`js/app/shell.js` keeps the path and `js/app/trail.js` keeps the browser's history equal to it. A new screen only needs `app.show('its-name')`, then the way back works by itself. On a real phone the arrow covers the top left 56 by 56 pixels, so keep text out of that corner.
+
 ## Add things
 
 A course is one file, like `content/feed.json`. After every change, run the checker:
@@ -130,7 +140,7 @@ js/main.js   start here: loads the course, brings the phone in, keys and wheel
 js/view.js   the phone's size and which way it lies
 js/content.js  what comes next: lessons, ideas, old questions (the code calls a lesson a topic)
 js/store.js  what the phone remembers about one learner
-js/app/      the phone's software: feed, cards, video, pages, stickers (awards.js), studio
+js/app/      the phone's software: feed, cards, video, pages, stickers (awards.js), studio, and trail.js for the Back button
 js/labs/     the labs. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
 js/stage/    the room: phone body, physics, wafer
 tools/       check-course.mjs, the checker

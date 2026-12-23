@@ -114,19 +114,18 @@ export function appIcon(a, app, fresh) {
 function home(app, arg) {
   const { content, store } = app;
   const { state } = store;
-  const total = content.total(state);
   const at = content.topic(state.at?.topic) || content.topics[0];
   const p = content.progress(at, state);
   const ic = (name, label, color, ink, onclick) => h('button.icon-b', { type: 'button', onclick }, h('span.icon-i', { style: { background: color, color: ink } }, svg(icon[name])), h('small', label));
   return h('div',
     h('button.widget', { type: 'button', 'data-color': at.color, onclick: () => app.show('feed') },
       h('span.widget-s', { html: sticker(at.sticker, { size: 86 }) }),
-      h('small', total.done ? 'Keep going' : 'Start here'),
+      h('small', !state.started ? 'Start here' : p.part < 1 ? 'Keep going' : 'Finished'),
       h('b', at.title),
       h('span.widget-p', h('i', { style: { transform: `scaleX(${Math.max(.03, p.part)})` } }))),
     h('div.icons',
       ic('feed', 'Learn', '#F7AC08', '#0A0C14', () => app.show('feed')),
-      ic('topics', 'Topics', '#6D4AE8', '#fff', () => app.show('topics')),
+      ic('topics', 'Lessons', '#6D4AE8', '#fff', () => app.show('topics')),
       ic('labs', 'Labs', '#FF7A59', '#2A0E1E', () => app.show('labs')),
       ic('you', 'You', '#17362E', '#9BE3B4', () => app.show('you')),
       ic('studio', 'Studio', '#F5F3EE', '#C2410C', () => app.show('studio')),
@@ -162,18 +161,19 @@ function prefs(app) {
     if (!sure) { sure = true; wipe.textContent = 'Tap again to erase everything'; setTimeout(() => { sure = false; wipe.textContent = 'Start over'; }, 4000); return; }
     store.reset(content.courses.map(c => c.classicDone).filter(Boolean));
     app.light();
+    app.show('feed');
     app.openTopic(app.content.topics[0].id);
   } }, 'Start over');
   return h('div',
     h('header.page-top', h('h2', 'Settings')),
     h('section', h('div.rows',
-      toggle('fun', 'Fun clips', 'Short breaks between lessons'),
+      toggle('fun', 'Fun clips', 'Short breaks between ideas'),
       toggle('auto', 'Hands free', 'Go to the next card when a clip ends'),
       toggle('sound', 'Sound', 'Clips and small phone sounds'),
       view.has3d ? toggle('calm', 'Calm room', 'No dust, no drifting light around the phone') : null)),
     view.has3d && !env.phone ? h('section', h('h3', 'The phone'), chips('finish', Object.entries(FINISHES).map(([id, f]) => [id, f.name, f.chip]))) : null,
     view.has3d && !env.phone ? h('section', h('h3', 'Size'), chips('size', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']])) : null,
-    env.phone && app.enterRoom && !env.reduced ? h('section', h('div.rows', row('phone', 'Step back', 'See the phone in its room, and turn it around', () => app.enterRoom()))) : null,
+    env.phone ? h('section', h('div.rows', row('phone', 'Step back', 'See the phone from far', () => app.stepOut()))) : null,
     h('section', h('h3', 'Your data'), h('p.page-note', `Progress stays in this browser. There is no account.${asksClaude ? ' What you type in the app builder goes to Claude, and nothing else does.' : ''}`), wipe));
 }
 
@@ -181,7 +181,7 @@ function prefs(app) {
 function app_(app, a) {
   const frame = appFrame(a.html, { title: a.name, saved: a.data, onSave: d => { a.data = d; app.store.touch('apps'); } });
   const page = h('div',
-    h('div.app-bar', h('button.round', { type: 'button', 'aria-label': 'Back to the home screen', onclick: () => app.show('home') }, svg(icon.back)), h('b', a.name),
+    h('div.app-bar', h('button.round', { type: 'button', 'aria-label': 'Back', onclick: () => app.back() }, svg(icon.back)), h('b', a.name),
       h('button.round', { type: 'button', 'aria-label': 'About this app', onclick: () => about() }, svg(icon.dots))),
     frame.el);
   const about = () => app.sheet(a.name,
