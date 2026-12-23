@@ -2,6 +2,7 @@
 //   stage: a 3D phone in the room (computers, tablets)
 //   full:  the page itself is the screen (real phones, narrow windows)
 //   flat:  a drawn phone, for browsers without WebGL
+// A real phone can step back out of its screen. Then it is shown from far, in 3D or drawn, the way it is held.
 import { emitter, wait, clamp } from './util.js';
 
 export const ASPECT = 390 / 844;
@@ -35,8 +36,10 @@ export function createView({ phone, env, store }) {
 
     fitFor(orient) {
       const h = document.documentElement.clientHeight || innerHeight;
-      if (view.own) return { ...view.own, scale: Math.min(.8, (h - 150) / view.own.H) };
-      return fit(orient, innerWidth, h, store.pref('size'));
+      if (!view.own) return fit(orient, innerWidth, h, store.pref('size'));
+      // a real phone from far: `rise` leaves more room below it, for the buttons, than above it
+      const { W, H } = view.own;
+      return W > H ? { W, H, scale: Math.min(.62, (h - 120) / h), rise: h * .03 } : { W, H, scale: Math.min(.8, (h - 150) / H) * .8, rise: h * .05 };
     },
 
     /** Pick the way of showing the phone and lay it out. */
@@ -46,7 +49,7 @@ export function createView({ phone, env, store }) {
       view.real = env.phone;
       phone.classList.toggle('real', view.real);
       document.body.classList.toggle('inside', mode === 'full');
-      document.body.classList.toggle('room', view.real && mode === 'stage');
+      document.body.classList.toggle('room', view.real && mode !== 'full');
       document.body.classList.toggle('no-stage', mode === 'flat');
       phone.classList.toggle('flat', mode === 'flat');
       if (mode !== 'full') { view.sideways = false; phone.classList.remove('sideways'); phone.style.visibility = ''; }
@@ -69,7 +72,7 @@ export function createView({ phone, env, store }) {
         phone.style.visibility = '';
       } else {
         view.own = view.real ? { W: w, H: h } : null;
-        view.orient = view.real ? 'port' : view.facing;
+        view.orient = !view.real ? view.facing : w > h * 1.05 ? 'land' : 'port';
         turns++;
         const f = view.fitFor(view.orient);
         Object.assign(view, f);
@@ -77,12 +80,18 @@ export function createView({ phone, env, store }) {
         if (view.mode === 'stage') view.stage?.layout(view);
         else {
           const x = (w - f.W * f.scale) / 2;
-          const y = (h - f.H * f.scale) / 2;
+          const y = (h - f.H * f.scale) / 2 - (f.rise || 0);
           phone.style.transform = `translate(${x}px, ${y}px) scale(${f.scale})`;
         }
       }
       view.facing = view.orient;
       bus.emit('layout');
+    },
+
+    /** The drawn phone comes so close that its screen fills the window. In 3D the stage does this. */
+    async fill() {
+      phone.style.transform = 'none';
+      await wait(env.reduced ? 0 : 350);
     },
 
     canTurn: () => !view.real,

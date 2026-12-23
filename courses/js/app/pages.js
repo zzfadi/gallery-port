@@ -145,6 +145,7 @@ function prefs(app) {
     if (!sure) { sure = true; wipe.textContent = 'Tap again to erase everything'; setTimeout(() => { sure = false; wipe.textContent = 'Start over'; }, 4000); return; }
     store.reset(content.courses.map(c => c.classicDone).filter(Boolean));
     app.light();
+    app.show('feed');
     app.openTopic(app.content.topics[0].id);
   } }, 'Start over');
   return h('div',
@@ -156,7 +157,7 @@ function prefs(app) {
       view.has3d ? toggle('calm', 'Calm room', 'No dust, no drifting light around the phone') : null)),
     view.has3d && !env.phone ? h('section', h('h3', 'The phone'), chips('finish', Object.entries(FINISHES).map(([id, f]) => [id, f.name, f.chip]))) : null,
     view.has3d && !env.phone ? h('section', h('h3', 'Size'), chips('size', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']])) : null,
-    env.phone && app.enterRoom && !env.reduced ? h('section', h('div.rows', row('phone', 'Step back', 'See the phone in its room, and turn it around', () => app.enterRoom()))) : null,
+    env.phone ? h('section', h('div.rows', row('phone', 'Step back', 'See the phone from far', () => app.stepOut()))) : null,
     h('section', h('h3', 'Your data'), h('p.page-note', `Progress stays in this browser. There is no account.${asksClaude ? ' What you type in the app builder goes to Claude, and nothing else does.' : ''}`), wipe));
 }
 
@@ -164,7 +165,7 @@ function prefs(app) {
 function app_(app, a) {
   const frame = appFrame(a.html, { title: a.name, saved: a.data, onSave: d => { a.data = d; app.store.touch('apps'); } });
   const page = h('div',
-    h('div.app-bar', h('button.round', { type: 'button', 'aria-label': 'Back to the home screen', onclick: () => app.show('home') }, svg(icon.back)), h('b', a.name),
+    h('div.app-bar', h('button.round', { type: 'button', 'aria-label': 'Back', onclick: () => app.back() }, svg(icon.back)), h('b', a.name),
       h('button.round', { type: 'button', 'aria-label': 'About this app', onclick: () => about() }, svg(icon.dots))),
     frame.el);
   const about = () => app.sheet(a.name,

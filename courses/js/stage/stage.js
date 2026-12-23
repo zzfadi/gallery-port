@@ -48,21 +48,24 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
   const rigid = new PhoneBody(body.w, body.h);
 
   const calm = () => env.reduced || store.pref('calm');
+  const gone = new AbortController(); // everything outside of this room that has to stop listening when the room is lost
+  const { signal } = gone;
 
   /* ---------- where the phone wants to be ---------- */
   const at = { orient: view.orient, near: false, inside: false, flip: false, home: { x: 0, y: 0 }, tilt: { x: 0, y: 0 }, drag: null };
   const goalQ = new T.Quaternion();
   const euler = new T.Euler();
-  let fitNow = { W: view.W, H: view.H, scale: view.scale };
+  let fitNow = { W: view.W, H: view.H, scale: view.scale, rise: view.rise };
 
   function aim() {
     const land = at.orient === 'land';
     const long = SW * real;
     let px = fitNow.W * fitNow.scale / (land ? long : SW); // screen pixels per room unit
     let { x, y } = at.home;
-    if (at.inside) { px = Math.max(win.w / SW, win.h / long); x = y = 0; }
-    else if (!at.near) { px *= win.w < 560 ? .8 : .76; y -= win.h * .05; x = 0; }
+    if (at.inside) { px = land ? Math.max(win.w / long, win.h / SW) : Math.max(win.w / SW, win.h / long); x = y = 0; }
+    else if (!at.near && !view.own) { px *= win.w < 560 ? .8 : .76; y -= win.h * .05; x = 0; }
     if (land) { x = 0; y = 0; }
+    if (view.own && !at.inside) y = -fitNow.rise;
     const dist = win.h / (px * TAN);
     rigid.goal.p.set(x / px, -y / px, CAM - dist - DEPTH / 2);
     goalQ.identity();
@@ -289,7 +292,7 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
       document.body.classList.add('holding');
     } else at.drag = { x: at.flip ? 0 : at.tilt.x, y: at.tilt.y, sx: e.clientX, sy: e.clientY };
     wake();
-  });
+  }, { signal });
   space.addEventListener('pointermove', e => {
     if (rigid.hold) {
       pointRay(e).intersectPlane(holdPlane, rigid.hold.at);
@@ -303,7 +306,7 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
       aim();
     } else canvas.dataset.over = touches(e) ? 'phone' : '';
     if (!e.buttons) space.style.cursor = canvas.dataset.over ? 'grab' : '';
-  });
+  }, { signal });
   const letGo = e => {
     const [x0, , t0] = trail[0] || [0, 0, 0];
     const dt = Math.max(16, e.timeStamp - t0) / 1000;
@@ -330,9 +333,9 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
     }
     aim();
   };
-  space.addEventListener('pointerup', letGo);
-  space.addEventListener('pointercancel', letGo);
-  space.addEventListener('dblclick', e => { if (!touches(e)) { at.flip = false; park(0, 0); api.onFlip?.(false); } });
+  space.addEventListener('pointerup', letGo, { signal });
+  space.addEventListener('pointercancel', letGo, { signal });
+  space.addEventListener('dblclick', e => { if (!touches(e)) { at.flip = false; park(0, 0); api.onFlip?.(false); } }, { signal });
 
   /** The phone stays where you put it, as long as all of it is still on the page. */
   function park(x, y) {
@@ -361,7 +364,7 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
     at.tilt.y = ty;
     aim();
     still = setTimeout(() => { at.tilt.x = at.tilt.y = 0; aim(); }, 1700);
-  }, { passive: true });
+  }, { passive: true, signal });
 
   /* ---------- what the rest of the app may ask for ---------- */
   let turns = 0;
@@ -377,8 +380,8 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
       camera.updateMatrixWorld();
       renderer.setPixelRatio(dpr);
       renderer.setSize(win.w, win.h, false);
-      fitNow = { W: v.W, H: v.H, scale: v.scale };
-      const shape = v.own ? v.own.H / v.own.W : 844 / 390;
+      fitNow = { W: v.W, H: v.H, scale: v.scale, rise: v.rise };
+      const shape = v.own ? Math.max(v.own.W, v.own.H) / Math.min(v.own.W, v.own.H) : 844 / 390;
       if (Math.abs(shape - real) > .01) rebuild(shape);
       at.orient = v.orient;
       park(at.home.x, at.home.y);
@@ -414,13 +417,21 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
     async dive() {
       at.near = at.inside = true;
       at.flip = false;
+      api.onFlip?.(false);
       at.home.x = at.home.y = 0;
       rigid.stiff = .36;
       aim();
       await until(() => rigid.v.length() < .5 && rigid.angle() < .02 && rigid.p.distanceTo(rigid.goal.p) < .05, 2600);
       rigid.stiff = 1;
     },
-    surface() { at.inside = false; at.near = false; aim(); },
+    /** And out again. `glass`: from right behind the glass, wherever the phone was before. */
+    surface(glass) {
+      if (glass) { at.inside = true; aim(); rigid.settle(); rigid.stiff = 1; power = 1; }
+      at.inside = at.near = false;
+      aim();
+    },
+    /** Be where the phone belongs at once. `near`: on a computer, in front of you. */
+    place(near = at.near) { at.near = near; at.inside = false; aim(); rigid.settle(); power = 1; },
 
     flip() { at.flip = !at.flip; aim(); sound?.turn(); api.onFlip?.(at.flip); },
     center() { park(0, 0); },
@@ -474,13 +485,18 @@ export async function createStage({ canvas, phone, space, view, store, env, soun
     wake();
   }
 
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); asleep = true; api.onLost?.(); });
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    asleep = true;
+    gone.abort();
+    api.onLost?.();
+  });
 
   /* ---------- first look ---------- */
   await body.setFinish(store.pref('finish'));
   await body.setStickers(stickers());
-  store.on('pref:finish', n => api.setFinish(n));
-  store.on('pref:calm', () => { at.tilt.x = at.tilt.y = 0; aim(); });
+  const deaf = [store.on('pref:finish', n => api.setFinish(n)), store.on('pref:calm', () => { at.tilt.x = at.tilt.y = 0; aim(); })];
+  signal.addEventListener('abort', () => deaf.forEach(off => off()));
   api.layout(view);
   rigid.jump(new T.Vector3(0, -9.5, -3), new T.Quaternion().setFromEuler(new T.Euler(.5, -3.6, .1, 'YXZ')));
   rigid.stiff = .16;

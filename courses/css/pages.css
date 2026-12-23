@@ -34,6 +34,7 @@
 .meter i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #a87406, #ffd166); transform-origin: 0 50%; }
 .stickers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; justify-items: center; }
 .st { border-radius: 22px; padding: 6px; }
+.st svg { width: 100%; max-width: 84px; height: auto; }
 .st:not(.got) { filter: grayscale(1) brightness(.42) contrast(.75); opacity: .6; }
 .st.got:nth-child(odd) { transform: rotate(-6deg); } .st.got:nth-child(even) { transform: rotate(5deg); }
 .rows { display: grid; border-radius: 20px; background: rgba(245, 243, 238, .07); overflow: hidden; }
