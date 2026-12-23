@@ -1860,6 +1860,34 @@
      "why": "It takes ten seconds, and only the page can show it. If you ask again, the worker will most likely say yes once more."
     },
     {
+     "type": "quiz",
+     "id": "q-board-done",
+     "idea": "what-counts-as-done",
+     "later": true,
+     "q": "Kiro’s board says “Done”, and below it: “Some milestones were not done.” What do you do?",
+     "options": [
+      "I look at which ones, and why",
+      "Nothing, “Done” is the last word",
+      "I let the whole job run again"
+     ],
+     "right": 0,
+     "why": "“Done” is the headline. On my own board two checks had been dropped, and you only see that in the list."
+    },
+    {
+     "type": "quiz",
+     "id": "q-who-checks",
+     "idea": "what-counts-as-done",
+     "later": true,
+     "q": "One worker wrote your slides. Who checks if the facts in them are right?",
+     "options": [
+      "The same worker, it knows them best",
+      "Another one, that didn’t write them",
+      "Nobody, it has read them already"
+     ],
+     "right": 1,
+     "why": "It sees what is there, not what was meant. On my own board such a check said “no” twice before it said “yes”."
+    },
+    {
      "type": "fun",
      "id": "fun-waves",
      "title": "82 workers, one beat",
