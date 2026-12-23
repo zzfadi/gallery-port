@@ -4,7 +4,6 @@
 
 const wrap = (inner, box = '0 0 360 280') => `<svg viewBox="${box}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
 const face = (x, y, r, fill, look = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/><circle cx="${x - r * .32 + look}" cy="${y - r * .06}" r="${r * .15}" fill="#0A0C14"/><circle cx="${x + r * .32 + look}" cy="${y - r * .06}" r="${r * .15}" fill="#0A0C14"/>`;
-const slip = (x, y, w, rot, mark, color) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect width="${w}" height="${w * .62}" rx="7" fill="#FFFDF6" stroke="#0A0C14" stroke-width="4"/><rect x="10" y="11" width="15" height="15" rx="4" fill="${color}"/><path d="M33 15h${w - 48}M33 23h${w - 62}M11 37h${w - 24}" stroke="#0A0C14" stroke-width="4" stroke-linecap="round" opacity=".8"/>${mark}</g>`;
 
 export const LABS = {
   swap: {
@@ -37,14 +36,16 @@ export const LABS = {
   },
   sort: {
     title: 'Skill, plugin or app?',
-    line: 'Throw each thing where it belongs. It gets faster.',
-    short: 'Throw it where it belongs',
+    line: 'People ask you for things, and often for the wrong one. Decide what they need, make it work, and pack it for others.',
+    short: 'What do they really need?',
     wide: false,
+    dense: true,
     load: () => import('./sort.js'),
-    art: wrap(`${slip(132, 18, 104, -9, '', '#F0B429')}
-      <path d="M92 110c-14 22-24 34-30 56M184 104v58M266 108c16 20 26 34 32 58" stroke="#9BE3B4" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" fill="none"/>
-      <g stroke="#06140F" stroke-width="5" stroke-linejoin="round"><path d="M18 182h88l-9 82H27z" fill="#FFD43B"/><path d="M136 182h88l-9 82h-70z" fill="#9BE3B4"/><path d="M254 182h88l-9 82h-70z" fill="#FF7A59"/></g>
-      <g stroke="#06140F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 208h24M50 222h24M50 236h14"/><path d="M168 212h24v24h-24zM174 206v-6M186 206v-6"/><rect x="286" y="204" width="24" height="38" rx="5"/><path d="M294 234h8"/></g>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/>
+      <g font-family="Figtree, sans-serif" font-size="16" fill="#F1EFE9"><text x="44" y="58">“I need a skill that tells the</text><text x="44" y="80">five of us who hasn’t paid yet.”</text></g>
+      <g fill="#1B202D"><rect x="38" y="104" width="284" height="38" rx="10"/><rect x="38" y="149" width="284" height="38" rx="10" fill="#FFE07F"/><rect x="38" y="194" width="284" height="38" rx="10"/></g>
+      <g font-family="Figtree, sans-serif" font-size="15"><g font-weight="600" fill="#F1EFE9"><text x="52" y="128">A skill</text><text x="52" y="173" fill="#0F1219">A plugin</text><text x="52" y="218">An app</text></g>
+      <g fill="#A9AEBD"><text x="116" y="128">a page of know-how</text><text x="124" y="173" fill="#5E4E12">a box with tools</text><text x="112" y="218">a place with a screen</text></g></g>`),
   },
   check: {
     title: 'Accept or reject',
