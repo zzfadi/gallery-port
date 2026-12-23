@@ -179,17 +179,17 @@ export function report(data, found, limit = 4) {
   return lines.join('\n');
 }
 
-/** Names that point at nothing: a picture that is not in this folder, a lab or a sticker nobody made. */
+/** Names that point at nothing: a picture that is not in this folder, a lab or a sticker nobody made. Only beside the page itself. */
 async function loose(data) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const known = async (file, name) => { try { return (await import(pathToFileURL(resolve(root, file))))[name]; } catch { return null; } };
-  const labs = await known('js/labs/index.js', 'LABS');
-  const stickers = await known('js/art.js', 'STICKERS');
+  if (!existsSync(resolve(root, 'js/labs/index.js'))) return [];
+  const { LABS: labs } = await import(pathToFileURL(resolve(root, 'js/labs/index.js')));
+  const { STICKERS: stickers } = await import(pathToFileURL(resolve(root, 'js/art.js')));
   const notes = [];
   for (const lesson of lessonsOf(data)) {
-    if (stickers && !stickers[lesson.sticker]) notes.push(`${lesson.id}: there is no sticker “${lesson.sticker}” in js/art.js`);
+    if (!stickers[lesson.sticker]) notes.push(`${lesson.id}: there is no sticker “${lesson.sticker}” in js/art.js`);
     for (const c of shown(lesson)) {
-      if (labs && c.type === 'lab' && !labs[c.lab]) notes.push(`${c.id}: there is no lab “${c.lab}” in js/labs/index.js`);
+      if (c.type === 'lab' && !labs[c.lab]) notes.push(`${c.id}: there is no lab “${c.lab}” in js/labs/index.js`);
       for (const path of [c.src, c.poster, c.wide, c.picture]) if (path?.startsWith('media/') && !existsSync(resolve(root, path))) notes.push(`${c.id}: ${path} is missing`);
     }
   }

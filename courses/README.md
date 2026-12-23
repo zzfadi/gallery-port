@@ -1,6 +1,6 @@
 # Course phone
 
-A course you scroll. On a computer a phone hovers over a silicon wafer and runs a vertical feed. On a real phone you fall into the screen and it is just the feed. Each topic mixes short clips, questions, recommended videos, fun breaks, one lab you play, the full lesson and a small job to do for real.
+A course you scroll. On a computer a phone hovers over a silicon wafer and runs a vertical feed. On a real phone you fall into the screen and it is just the feed. Short clips teach one idea at a time, questions ask about it right away and again days later, and every lesson has a lab you play, a fun break and a small job to do for real.
 
 Plain ES modules, no build step. three.js is the only library, and only the room uses it. Without WebGL, and with reduced motion, everything still works.
 
@@ -16,29 +16,68 @@ Then open <http://127.0.0.1:4180>. Your clips stream from the media bucket, whic
 
 This folder is `courses/` in the site's repository, so a merge to `main` puts it live at zuabi.dev/courses/. Your clips stream from the bucket, YouTube plays in its own player, and links people share start with `share` in `content/config.json`.
 
+## How a course works
+
+| | What it is |
+| --- | --- |
+| Course | 3 to 8 lessons that build on each other |
+| Lesson | One promise that starts with "You can", 2 to 6 ideas, one lab that uses them. It earns a sticker |
+| Idea | One thing worth knowing, in one sentence. 1 to 3 cards teach it, and two different questions ask about it |
+| Card | One screen: a clip, a short text, a question, a lab, a break, a job |
+
+- **Questions come back.** After a right answer an idea rests for 2 days, then 7, 30 and 120. After a wrong one the question comes back before the end of the lesson, and the idea again the next day. Old questions are mixed in between the ideas of whatever lesson somebody is in, and always ask the one they haven't seen for longest.
+- **Stickers are earned.** A lesson gives its sticker once every idea in it was answered right and its lab was played. The sticker turns gold when every idea was right three times in a row, each time after its rest. Nothing is ever taken back.
+- **Each course keeps its place,** and all of it stays in the visitor's browser.
+
 ## Add things
 
-Everything the feed shows is in `content/feed.json`. A topic has an `id`, a number `n`, a `title`, what you `can` do after it, a `color` (`violet`, `yellow`, `forest`, `paper`, `coral`, `blue`), a `sticker` (see `js/art.js`) and its `cards`, in the order they are shown.
+A course is one file, like `content/feed.json`. After every change, run the checker:
+
+```sh
+node tools/check-course.mjs content/feed.json
+```
+
+It says what is missing or too long, in words, and which card it means. Before a change goes live, compare it with the live version too, so nobody loses progress:
+
+```sh
+git show origin/main:courses/content/feed.json > /tmp/live.json
+node tools/check-course.mjs content/feed.json --before /tmp/live.json
+```
+
+**`course`** has a `title`, a `pitch`, what you `can` do after it, `by` (a first name, for the line about the voice), and three things that count for every card unless the card says otherwise: `credit` (`by`, `source`, `licence`), `filmed` (the month, like `2026-11`) and `checked` (the day somebody last made sure it is all still true, at most six months ago).
+
+**`lessons`** are shown in the order of the file. Each has an `id`, a `title`, what you `can` do after it, a `color` (`violet`, `yellow`, `forest`, `paper`, `coral`, `blue`), a `sticker` (see `js/art.js`), its `ideas` and its `cards`.
+
+**`ideas`** have an `id`, the sentence they `say`, a `kind` (`fact`, `difference`, `step`, `judgement`) and `needs`, the ideas somebody should have met before.
+
+**`cards`** all have an `id` and a `type`. What teaches or asks also names its `idea`. All cards of one idea stand together, and only its lab or a job may come in between.
 
 | Card | What it is |
 | --- | --- |
-| `clip` | A short lesson: `src` (9:16 file), `secs`, `title`, `hook`. Optional: `poster` (a 9:16 still, shown until the clip plays), `wide` (the same cut in 16:9, used when the phone lies on its side), `frame` (see below), `more` (paragraphs behind "Read this"), `take` (one line to remember) |
-| `fun` | The same fields. Marked "Just for fun", and people can turn these off |
-| `quiz` | `q`, `options`, `right` (counting from 0), `why`. A wrong answer comes back later in the topic, a right one after two days |
-| `embed` | Somebody else's video: `site` (`youtube`, `tiktok`, `vimeo`), `video` (its id), `title`, `by`, `hook` |
-| `lab` | `lab`: the name of a lab |
-| `full` | The whole lesson: `src`, `poster`, `secs`, and `steps` with `t` (second), `title`, `text` |
-| `mission` | Something to do off the phone: `text`, `links` |
+| `clip` | Teaches one idea in up to 60 seconds: `src` (9:16 file), `secs`, `title`, `hook`. Optional: `poster` (a 9:16 still, shown until the clip plays), `wide` (the same cut in 16:9, used when the phone lies on its side), `frame` (see below), `more` (paragraphs behind "Read this"), `take` (one line to remember), `voice: "clone"` (the card then says that the voice is an AI copy), `since` (what has changed since it was filmed) |
+| `read` | A short text: `title`, `text` (up to 40 words) and one of `rows` (a table of up to 5 lines), `code` or `picture` with `alt` |
+| `quiz` | `q` (up to 110 letters), three `options` (up to 65 each), `right` (counting from 0), `why`. The page shuffles the options. `later: true` keeps a question for another day |
+| `embed` | Somebody else's video: `site` (`youtube`, `tiktok`, `vimeo`), `video` (its id), `title`, `by`, `hook`, `credit`, and `start` and `end` in seconds for the part that counts, up to 2 minutes |
+| `lab` | `lab`: the name of a lab, `uses`: the ideas it practices |
+| `mission` | A job off the phone: `text`, `links`, `where` ("on your Mac") |
+| `fun` | A break, between two ideas. The same fields as a clip. Marked "Just for fun", and people can turn these off |
+| `full` | A long lesson in 16:9: `src`, `poster`, `secs`, and `steps` with `t` (second), `title`, `text` |
 
 A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with `media/` lies in this folder.
 
-**Clips with their own title and captions** have a `frame`, so nothing of the feed lies on them. `clear` says where the clip's title starts and where its picture ends, from 0 at the top to 1 at the bottom. `back` is the clip's background color. `titled` leaves out the feed's own title. The clips here come from two templates: copy the `frame` of one that looks the same.
+**More, for those who want it:** a card with `"extra": true` is an offer. Nobody needs it for the sticker, and it may be long.
 
-**Not ready yet:** a card with `"soon": true` stays out of the feed. The six full lessons have it, because their videos are not on the bucket. Upload `v/lesson-1.mp4` to `v/lesson-6.mp4` and `p/lesson-1.jpg` to `p/lesson-6.jpg`, then delete those six lines.
+**An id stays forever,** because progress is saved under it. Fix the words of a card as often as you like. When the right answer or the job itself changes, write a new card with a new id, and list the old id under `retired` with the reason.
+
+**Out of date or not ready:** a card with `"soon": true` stays out of the feed. A clip with `"hold": "why"` does too, but if it also has a `text`, that is shown in its place until the new cut is there.
+
+**Clips with their own title and captions** have a `frame`, so nothing of the feed lies on them. `clear` says where the clip's title starts and where its picture ends, from 0 at the top to 1 at the bottom. `back` is the clip's background color. `titled` leaves out the feed's own title, and `voiced` the line about the voice, for clips that show it themselves. The clips here come from two templates: copy the `frame` of one that looks the same.
+
+**Clips that fit:** one idea, up to 60 seconds, with the result or the request in the first second. Export it tall (1080 by 1920) and wide (1280 by 720). Show the whole window with a close-up of it below, hold every zoom long enough to read it twice, and teach the way of working more than the button, because buttons move. Nothing private in any frame: no sign-ins, email addresses, account names or names of private repos.
 
 **The quick way:** open **You, Studio** on the phone. Paste a link or pick a video, choose where it goes, and it is in your feed on that device. "Copy the lines for feed.json" gives you what to paste so everyone sees it.
 
-**Another course:** write a second file like `feed.json` and list it under `courses` in `content/config.json`. Its topics follow the first course's. The `course` block at the top holds its `title` and `pitch`. If the course also has a normal page, put its address in `classic`, and in `classicDone` the name of the localStorage entry where that page keeps finished lessons, so a topic finished here is ticked there too.
+**Another course:** write a second file like `feed.json` and list it under `courses` in `content/config.json`. Its lessons follow the first course's, and an idea that both courses teach is asked about only once. If the course also has a normal page, put its address in `classic`, and in `classicDone` the name of the localStorage entry where that page keeps finished lessons, so a lesson finished here is ticked there too.
 
 ## Add a lab
 
@@ -56,13 +95,13 @@ export default function (ctx) {
 }
 ```
 
-3. Put `{ "type": "lab", "id": "lab-yours", "lab": "yours" }` in a topic.
+3. Put `{ "type": "lab", "id": "lab-yours", "lab": "yours", "uses": ["an-idea"] }` in a lesson.
 
 `js/labs/sort.js` is the shortest one to copy from.
 
-## Real Claude in the last lab
+## Real Claude in the lab “Build version 1”
 
-"Build version 1" makes an app from what you say, runs checks on it, fixes what fails and puts it on the phone. Who writes the app depends on where the page runs:
+The lab makes an app from what you say, runs checks on it, fixes what fails and puts it on the phone. Who writes the app depends on where the page runs:
 
 - **Inside claude.ai:** Claude, on the account of the person who is looking.
 - **On your site, as it is now:** practice mode. Ready-made parts with your words in them, and one real mistake to find. It costs nothing and says that it is practice.
@@ -89,13 +128,16 @@ Apps run in a sealed frame: no network, no access to the page, and what they sav
 content/     config.json (settings) and feed.json (the course)
 js/main.js   start here: loads the course, brings the phone in, keys and wheel
 js/view.js   the phone's size and which way it lies
-js/app/      the phone's software: feed, cards, video, pages, studio
+js/content.js  what comes next: lessons, ideas, old questions (the code calls a lesson a topic)
+js/store.js  what the phone remembers about one learner
+js/app/      the phone's software: feed, cards, video, pages, stickers (awards.js), studio
 js/labs/     the labs. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
 js/stage/    the room: phone body, physics, wafer
+tools/       check-course.mjs, the checker
 media/       fun/ holds three original fun clips, p/ the stills, share.jpg the picture in link previews
-_server/     the optional server for the last lab
+_server/     the optional server for the lab “Build version 1”
 vendor/      three.js, with its license
 fonts/       the site's fonts, with their licenses
 ```
 
-Progress is kept in the browser under `zd-courses.v1`. A finished topic is also ticked on the rebuilt course page at zuabi.dev/kiro, once that version is live.
+Progress is kept in the browser under `zd-courses.v1`. A finished lesson is also ticked on the rebuilt course page at zuabi.dev/kiro, once that version is live.
