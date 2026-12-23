@@ -282,15 +282,16 @@
 .land .card-read h3 { font-size: clamp(20px, 7.2cqh, 28px); } .land .read-text { font-size: clamp(15px, 4.35cqh, 17px); }
 .land .read-rows div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: clamp(5px, 2.1cqh, 9px) 14px; } .land .read-rows dt { font-size: clamp(14.5px, 4.1cqh, 16px); } .land .read-rows dd { margin: 0; font-size: clamp(14px, 3.9cqh, 15px); }
 .land .mission-body { padding-right: 30%; } .land .card-mission h3 { font-size: clamp(26px, 9.7cqh, 38px); margin-top: 5px; } .land .mission-text { font-size: clamp(15.5px, 4.6cqh, 18px); }
-.land .end-body { inset: calc(var(--top) + 46px) 0 0 var(--side); padding: 0 28px 14px; display: grid; grid-template: auto auto / minmax(0, .85fr) minmax(0, 1.15fr); column-gap: 30px; align-content: safe center; text-align: left; }
-.land .end-head { grid-area: 1 / 1; align-self: end; justify-items: start; }
+.land .end-body { inset: calc(var(--top) + 46px) 0 0 var(--side); padding: 0 28px 14px; display: grid; grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) / minmax(0, .85fr) minmax(0, 1.15fr); column-gap: 30px; text-align: left; }
+.land .end-head { grid-area: 2 / 1; justify-items: start; }
 .land .end-head:has(.end-sticker) { grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
 .land .end-sticker svg { width: clamp(56px, 19cqh, 74px); height: clamp(56px, 19cqh, 74px); }
+@container (max-width: 700px) { .land .end-head:has(.end-sticker) { gap: 6px 12px; } .land .end-head:has(.end-sticker) > div:last-child { display: contents; } .land .end-head :is(.end-line, .end-score) { grid-column: 1 / -1; } }
 .land .card-end h3 { font-size: clamp(24px, 7.6cqh, 30px); }
 .land .end-line, .land .end-score { font-size: 15px; line-height: 1.35; text-wrap: pretty; }
-.land .end-steps { grid-area: 1 / 2 / 3; align-self: center; min-height: 0; max-height: 100%; margin: 0; }
+.land .end-steps { grid-area: 1 / 2 / 5; align-self: center; min-height: 0; max-height: 100%; margin: 0; }
 .land .end-steps li { --p: clamp(5px, 2.1cqh, 9px); font-size: clamp(13.5px, 3.8cqh, 15px); }
-.land .end-go { grid-area: 2 / 1; align-self: start; margin-top: clamp(10px, 4cqh, 16px); }
+.land .end-go { grid-area: 3 / 1; margin-top: clamp(10px, 4cqh, 16px); }
 
 /* ---------- what somebody knows, on the lessons, labs and you screens ---------- */
 .page-top .known { color: var(--amber); font-weight: 600; }
