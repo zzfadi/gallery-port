@@ -48,15 +48,16 @@ export const LABS = {
   },
   check: {
     title: 'Accept or reject',
-    line: 'The AI read a picture and marked five things. It sounds sure about all of them. It should not be.',
-    short: 'The AI sounds sure. Is it right?',
+    line: 'An AI reads invoices and calls for you, and it always sounds sure. Decide what goes out, and what it should remember.',
+    short: 'It sounds sure. Is it right?',
     wide: false,
+    dense: true,
     load: () => import('./check.js'),
-    art: wrap(`<rect x="22" y="26" width="316" height="210" rx="22" fill="#0B1220" stroke="#171A24" stroke-width="6"/>
-      <g fill="#CFE3F7" opacity=".92"><path d="M54 60c10-6 18 0 26 0s16-6 26 0c11 7 9 22 5 34-4 10-3 34-13 36-7 1-8-20-18-20s-11 21-18 20c-10-2-9-26-13-36-4-12-6-27 5-34z"/><path d="M144 56c10-6 18 0 26 0s16-6 26 0c11 7 9 22 5 34-4 10-3 40-13 42-7 1-8-24-18-24s-11 25-18 24c-10-2-9-32-13-42-4-12-6-27 5-34z"/><path d="M234 60c10-6 18 0 26 0s16-6 26 0c11 7 9 22 5 34-4 10-3 34-13 36-7 1-8-20-18-20s-11 21-18 20c-10-2-9-26-13-36-4-12-6-27 5-34z"/></g>
-      <g fill="#CFE3F7" opacity=".7"><path d="M60 224c-8-6-8-24-2-34 8-12 32-12 40 0 6 10 6 28-2 34zM150 224c-8-6-8-24-2-34 8-12 32-12 40 0 6 10 6 28-2 34zM240 224c-8-6-8-24-2-34 8-12 32-12 40 0 6 10 6 28-2 34z"/></g>
-      <circle cx="80" cy="82" r="22" fill="none" stroke="#3DDC84" stroke-width="5"/><circle cx="178" cy="78" r="22" fill="none" stroke="#FF5D3A" stroke-width="5"/><circle cx="258" cy="200" r="20" fill="none" stroke="#FFD43B" stroke-width="5"/>
-      <g transform="translate(212 176) rotate(-10)"><rect width="118" height="74" rx="12" fill="#FFFDF6" stroke="#171A24" stroke-width="5"/><path d="M16 22h64M16 38h40" stroke="#171A24" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="50" r="15" fill="#E2571E"/><path d="m85 50 5 6 9-11" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/><rect x="38" y="38" width="284" height="94" rx="11" fill="#F6F2E8"/><rect x="46" y="72" width="268" height="26" rx="6" fill="#FFE07F"/>
+      <g font-family="Figtree, sans-serif" font-size="15" fill="#1B2030"><text x="56" y="62">VAT 20%</text><text x="304" y="62" text-anchor="end">£440.00</text><g font-weight="600"><text x="56" y="90">Total</text><text x="304" y="90" text-anchor="end">£2,640.00</text></g><text x="56" y="119">Still to pay</text><text x="304" y="119" text-anchor="end">£1,840.00</text></g>
+      <rect x="38" y="142" width="284" height="102" rx="14" fill="#1B202D" stroke="#F1EFE9" stroke-opacity=".16" stroke-width="2"/>
+      <text x="54" y="175" font-family="Bricolage Grotesque, sans-serif" font-weight="650" font-size="20" fill="#F1EFE9">£2,640.00</text><text x="306" y="174" font-family="Figtree, sans-serif" font-size="15" text-anchor="end" fill="#A9AEBD">98% sure</text>
+      <g font-family="Figtree, sans-serif" font-weight="600" font-size="15" text-anchor="middle"><rect x="52" y="192" width="124" height="38" rx="9" fill="#F1EFE9"/><text x="114" y="216" fill="#0F1219">Accept</text><rect x="185" y="193" width="122" height="36" rx="9" fill="none" stroke="#F1EFE9" stroke-opacity=".4" stroke-width="2"/><text x="246" y="216" fill="#F1EFE9">Reject</text></g>`),
   },
   build: {
     title: 'Build version 1',

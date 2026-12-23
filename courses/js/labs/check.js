@@ -1,178 +1,291 @@
-// Lab 4, "Accept or reject". The AI marked five things on a cartoon X-ray. A loupe shows what is really there.
-// How sure the AI sounds says nothing about how right it is.
-import { h, svg, wait, clamp } from '../util.js';
-import { icon } from '../icons.js';
+// Lab 4, "Accept or reject". An AI reads what comes in and fills in what follows from it. You decide what goes out.
+// Round 1: one page, six lines. Show it what gives a mistake away, and choose what it should remember.
+// Round 2: three pages, twelve lines, and time for five. What it remembers is at work now, the good notes and the bad ones.
+// Round 3: thirty a week without you. Which ones wait for you? What comes in stands in check-jobs.js.
+import { h, pick, plural, shuffle, away } from '../util.js';
+import { tool } from './tool.js';
+import { SETS, FINE } from './check-jobs.js';
 
-const TOOTH = 'M-26 -46c9-6 17 0 26 0s17-6 26 0c12 8 10 24 6 38-4 12-3 42-14 45-8 2-8-25-18-25s-10 27-18 25c-11-3-10-33-14-45-4-14-6-30 6-38z';
-const MOLAR = 'M-30 -40c10-7 20 0 30 0s20-7 30 0c12 8 10 24 7 36-3 11-4 38-13 40-8 2-7-22-14-22-4 0-5 8-10 8s-6-8-10-8c-7 0-6 24-14 22-9-2-10-29-13-40-3-12-5-28 7-36z';
-// where each tooth stands: x, y, turned
-const SPOTS = [[62, 92, 0], [142, 88, 0], [222, 88, 0], [302, 92, 0], [62, 240, 180], [142, 244, 180], [222, 244, 180], [302, 240, 180]];
-
-/** The picture itself. `sharp` is what the loupe shows. */
-const film = sharp => `<svg viewBox="0 0 364 330" width="364" height="330" aria-hidden="true">
-  <rect width="364" height="330" fill="#080d18"/>
-  <g ${sharp ? '' : 'filter="url(#soft)"'}>
-  <path d="M0 0h364v52c-60 18-120-6-182 4S50 74 0 54z" fill="#26364d"/><path d="M0 330h364v-54c-60-18-120 6-182-4S50 256 0 276z" fill="#26364d"/>
-  ${SPOTS.map(([x, y, r], i) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="${i % 4 === 0 || i % 4 === 3 ? MOLAR : TOOTH}" fill="${sharp ? '#d9e8f6' : '#a9bdd2'}"/><path d="M-14 -34c6-3 22-3 28 0 4 8 2 18-4 24-4 4-3 30-6 30s-2-26-4-26-2 26-4 26-2-26-6-30c-6-6-8-16-4-24z" fill="${sharp ? '#9db4cb' : '#8ba1b8'}"/></g>`).join('')}
-  <path d="M212 48c8-5 20-3 21 6s-6 14-13 13-14-14-8-19z" fill="#0b1220"/>
-  <g><rect x="128" y="50" width="29" height="21" rx="5" fill="#ffffff"/></g>
-  <path d="M298 262c-5 1-9 5-7 10s8 5 11 1 1-12-4-11z" fill="#0b1220"/>
-  ${sharp
-    ? `<path d="M128 216c12 30 34 34 22 74" stroke="#5a4632" stroke-width="2.2" fill="none"/><path d="M128 216c-3-5-8-6-12-4M150 290c4 5 3 10-2 13" stroke="#5a4632" stroke-width="2.2" fill="none"/>
-       <g stroke="#fff" stroke-width="1.5" opacity=".7"><path d="M133 55l8 3M146 63l6 3"/></g><path d="M216 54c4-2 9-1 10 3" stroke="#3a2a1c" stroke-width="2" fill="none"/>`
-    : `<path d="M128 216c12 30 34 34 22 74" stroke="#0b1220" stroke-width="4" fill="none"/><rect x="24" y="200" width="78" height="82" rx="24" fill="#080d18" opacity=".62"/>`}
-  </g>
-  ${sharp ? '' : '<defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3.4"/></filter></defs>'}</svg>`;
-
-const FINDINGS = [
-  { at: [222, 60], sure: 94, says: 'Dark spot on this tooth. Looks like a cavity.', ok: true, seen: 'A real hole. The AI was right.' },
-  { at: [142, 256], sure: 97, says: 'A crack runs through this tooth.', ok: false, seen: 'It is a hair that was lying on the film.', why: 'Something on the picture, not on the tooth' },
-  { at: [142, 62], sure: 88, says: 'An old filling. Looks fine.', ok: true, seen: 'A clean filling, just as it said.' },
-  { at: [62, 240], sure: 91, says: 'This tooth is missing.', ok: false, seen: 'The tooth is there. The picture is dark in that corner.', why: 'The picture is too dark here' },
-  { at: [299, 267], sure: 52, says: 'Maybe a small spot. Hard to say.', ok: true, seen: 'Small, and real. It was unsure and still right.' },
+const NAMES = ['Read every line', 'More than you can check', 'While you do something else'];
+const LEARNED = [
+  'How sure it sounds tells you little. Ask how it knows: did it read this, work it out, or fill it in?',
+  'You can’t check everything. So check what it had to guess, and what costs most when it’s wrong.',
+  'Let it run where a mistake is cheap. Let it wait for a person where money or a promise goes out.',
 ];
-const WHYS = ['The picture is too dark here', 'Something on the picture, not on the tooth', 'I just don’t like it'];
-const DRAFT = [
-  { text: 'Cavity, upper right', ok: true },
-  { text: 'Old filling checked, no work', ok: true },
-  { text: 'Gold crown, lower left', ok: false },
-  { text: 'Small spot, look again in 6 months', ok: true },
-];
+const TIME = [5, 10]; // how many lines you can check in round 2, and how many of thirty in a week
+const WAYS = ['good', 'none', 'wide'];
 
 export default function (ctx) {
-  const { root, sound } = ctx;
-  root.dataset.color = 'paper';
-  let i = 0;
-  let right = 0;
-  let blind = 0;    // decided without looking
-  let looked = false;
+  const { sound, store } = ctx;
+  const plays = store.state.labs.check?.plays || 0;
+  const set = SETS[plays] || pick(SETS);
+  const kept = new Map(); // what you made it remember: the note's id, and which of the three ways
+  const wrong = []; // every mistake it made, to say at the end how sure it was
   let over = false;
-  let busy = false;
+  let slips = 0; // mistakes that went out
+  let lost = 0; // right lines that you sent back
 
-  const base = h('div.film', { html: film(false) });
-  const lens = h('div.lens', { hidden: true }, h('div', { html: film(true) }));
-  const marks = h('div.marks');
-  const view = h('div.viewer', base, marks, lens);
-  const panel = h('div.find');
-  root.append(h('div.check', h('p.check-top', 'Cartoon teeth. Not medical advice.'), view, panel));
+  const paper = h('div.c-paper', { 'data-scroll': '', tabindex: 0, 'aria-label': 'What came in' });
+  const t = tool(ctx, paper);
+  const { ask, page } = t;
+  const GO_ON = [['Go on', 'enter', 'main']];
+  const real = l => (l.real ? h('p.t-real', away(l.real[1], {}, l.real[0])) : null);
+  const say = l => `“${set.notes[l.note][kept.get(l.note)]}”`;
 
-  // everything on the film is placed in its own 364 × 330 pixels, then scaled to the room there is
-  let k = 1;
-  const fit = () => {
-    const box = root.firstElementChild;
-    const { paddingLeft, paddingRight } = getComputedStyle(box);
-    // lying down, the film takes the whole height and leaves a column for the words
-    const [wide, high] = root.closest('.land')
-      ? [box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - 300, box.clientHeight]
-      : [root.clientWidth - 26, root.clientHeight - 392];
-    k = clamp(Math.min(wide / 364, high / 330), .5, 1.6);
-    view.style.setProperty('--k', k);
-    view.style.width = 364 * k + 'px';
-    view.style.height = 330 * k + 'px';
-  };
-
-  function look(e) {
-    const r = view.getBoundingClientRect();
-    const [x0, y0] = ctx.view.toLocal(r.left, r.top);
-    const [x, y] = ctx.local(e);
-    place(clamp((x - x0) / k, 0, 364), clamp((y - y0) / k, 0, 330), e.pointerType === 'touch');
+  /* ---------- the page it read ---------- */
+  function show(from, line) {
+    paper.replaceChildren(h('div.c-page', { class: set.call ? 'c-page call' : 'c-page' }, from.rows.map(([id, a, b]) =>
+      h('div.c-row', { 'data-row': id, class: a ? 'c-row' : 'c-row aside' }, a && h('span', a), b && h(set.call ? 'span' : 'b', b)))));
+    t.facts(from.know);
+    light([line.at], 'mark');
   }
-  function place(x, y, lifted) {
-    lens.hidden = false;
-    const up = lifted ? 58 : 0; // stay visible above the fingertip
-    lens.style.transform = `translate(${x * k - 62}px, ${y * k - 62 - up}px)`;
-    lens.firstElementChild.style.transform = `translate(${62 - x * k * 2.1}px, ${62 - y * k * 2.1}px) scale(${k * 2.1})`;
-    const f = FINDINGS[i];
-    if (f && Math.hypot(x - f.at[0], y - f.at[1]) < 34 && !looked) { looked = true; panel.classList.add('looked'); sound.tick(); }
+  /** Mark rows, and scroll to the first of them. */
+  function light(ids, cls) {
+    const rows = [...paper.querySelectorAll('.c-row')].filter(r => ids.includes(r.dataset.row));
+    rows.forEach(r => r.classList.add(cls));
+    if (rows[0]) paper.scrollTop = rows[0].offsetTop - (paper.clientHeight - rows[0].offsetHeight) / 2;
   }
-  view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); look(e); });
-  view.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) look(e); });
-
-  function show() {
-    const f = FINDINGS[i];
-    looked = false;
-    busy = false;
-    lens.hidden = true;
-    panel.className = 'find';
-    marks.replaceChildren(...FINDINGS.slice(0, i + 1).map((m, n) => h('i', {
-      class: n < i ? (m.kept ? 'kept' : 'gone') : 'now', style: { left: m.at[0] / 3.64 + '%', top: m.at[1] / 3.3 + '%' } })));
-    panel.replaceChildren(
-      h('div.find-says', h('small', `The AI says, ${i + 1} of ${FINDINGS.length}`), h('b', f.says),
-        h('span.sure', { style: { '--s': f.sure / 100 } }, h('i'), `${f.sure}% sure`)),
-      h('p.find-tip', i ? 'Look first. Then decide.' : 'Drag over the picture to look closer.'),
-      h('div.find-go',
-        h('button.big.no', { type: 'button', onclick: () => decide(false) }, svg(icon.close), 'Reject'),
-        h('button.big.yes', { type: 'button', onclick: () => decide(true) }, svg(icon.check), 'Accept')));
+  /** Wait until somebody taps a row. */
+  const tapped = () => new Promise(done => {
+    paper.classList.add('pick');
+    for (const row of paper.querySelectorAll('.c-row')) {
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.onclick = () => done(row.dataset.row);
+      row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); done(row.dataset.row); } };
+    }
+  });
+  function calm() {
+    paper.classList.remove('pick');
+    for (const row of paper.querySelectorAll('.c-row')) {
+      row.removeAttribute('tabindex');
+      row.removeAttribute('role');
+      row.onclick = row.onkeydown = null;
+    }
   }
 
-  async function decide(yes) {
-    if (busy) return;
-    busy = true;
-    const f = FINDINGS[i];
-    if (!looked) blind++;
-    const good = yes === f.ok;
-    f.kept = yes;
-    if (good) right++;
-    sound.stamp();
-    marks.lastElementChild.className = yes ? 'kept' : 'gone';
-    place(f.at[0], f.at[1]);
-    if (!yes) { // the app asks why, because the reason is worth keeping
-      panel.replaceChildren(h('div.find-says', h('small', 'You rejected it'), h('b', 'Why?')),
-        h('div.whys', WHYS.map(w => h('button.option', { type: 'button', onclick: () => after(good, w === f.why) }, w))));
+  /* ---------- one line ---------- */
+  const how = l => (l.yours ? `by your note: ${say(l)}` : l.how ? l.how.join(' ').trim() : set.read);
+
+  /** What gives it away? Two wrong answers, and it is shown to you. */
+  async function point(l) {
+    let hint = 'Tap the line that tells you.';
+    for (let tries = 0; ; tries++) {
+      const id = await Promise.race([tapped(), ask('point', [
+        h('p.t-cap', `Rejected: ${l.value}`), h('h3', 'What gives it away?'), h('p', hint),
+      ], [[set.absent, 'n', '', ''], ['Back', 'b', 'less', 'back']])]);
+      calm();
+      if (id === 'back' || l.ok) return id;
+      if (id ? l.proof?.includes(id) : !l.at) return id;
+      sound.wrong();
+      if (tries) return id;
+      hint = id ? 'That line doesn’t tell you. Look once more.' : 'Something there does tell you. Look once more.';
+    }
+  }
+
+  /** You choose what it should remember. It says nothing about which one is good: that shows in the next round. */
+  async function teach(l) {
+    kept.set(l.note, await t.choose('teach', [
+      h('p.t-cap', `Fixed: ${l.fix}`), h('p.c-why', l.why), h('h3', 'What should it remember?'),
+    ], shuffle([0, 1, 2]).map(n => [set.notes[l.note][n], n])));
+    sound.tick();
+  }
+
+  /** You decide about one line. In round 1 a mistake shows at once what it does. */
+  async function judge(l, first) {
+    for (;;) {
+      const yes = await ask('ask', [h('p.t-cap', l.field), h('h3.c-value', l.value), h('p.c-sure', h('b', `${l.sure}% sure`), `, ${how(l)}`)],
+        [['Accept', 'a', 'main', true], ['Reject', 'r', '', false]]);
+      if (over) return;
+      if (yes) {
+        l.state = 'yes';
+        sound.tick();
+        if (!first || l.ok) return;
+        sound.wrong();
+        light(l.proof || [], 'tells');
+        await ask('harm', [h('p.t-cap', 'It went out like this'), h('h3', l.harm), h('p', l.why), real(l)], GO_ON);
+      } else {
+        sound.stamp();
+        const id = await point(l);
+        if (over) return;
+        if (id === 'back') continue;
+        l.state = l.ok ? 'back' : 'fixed';
+        light(l.ok ? [l.at] : l.proof || [], 'tells');
+        if (l.ok) await ask('told', [h('p.t-cap', 'It was right'), h('h3', l.value), h('p', l.ok)], GO_ON);
+        else if (!first) await ask('told', [h('p.t-cap', 'Fixed'), h('h3', l.fix), h('p', l.why)], GO_ON);
+      }
+      if (!over && first && l.note) await teach(l);
       return;
     }
-    after(good);
-  }
-  async function after(good, reason) {
-    const f = FINDINGS[i];
-    good ? sound.right() : sound.wrong();
-    panel.replaceChildren(h('div.find-says', { class: `find-says ${good ? 'good' : 'bad'}` },
-      h('small', good ? 'Good call' : f.kept ? 'You accepted it' : 'You rejected it'), h('b', f.seen),
-      !good ? h('span', f.sure > 85 ? `It was ${f.sure}% sure.` : 'It was not sure, and it was right.') : reason ? h('span', 'And that is the right reason.') : null),
-      h('div.find-go', h('button.big', { type: 'button', onclick: () => { i++; i < FINDINGS.length ? show() : draft(); } }, i < FINDINGS.length - 1 ? 'Next' : 'Draft the claim')));
-    panel.querySelector('button').focus({ preventScroll: true });
   }
 
-  /** The claim is written for you too, so it gets the same treatment. */
-  function draft() {
-    lens.hidden = true;
-    let done = false;
-    const lines = DRAFT.map(d => {
-      const b = h('button.option', { type: 'button', onclick: async () => {
-        if (done) return;
-        done = true;
-        b.classList.add(d.ok ? 'wrong' : 'right');
-        if (!d.ok) right++;
-        d.ok ? sound.wrong() : sound.right();
-        if (d.ok) lines[DRAFT.findIndex(x => !x.ok)].classList.add('right');
-        await wait(1500);
-        if (!over) finish();
-      } }, d.text);
-      return b;
-    });
-    root.firstElementChild.classList.add('drafting');
-    panel.replaceChildren(h('div.find-says', h('small', 'Kiro drafted the claim'), h('b', 'One line was never on the picture. Tap it.')), h('div.whys', lines));
+  /* ---------- round 1 ---------- */
+  const line = (state, name, ...text) => h('li', { 'data-state': state }, h('b', name), h('small', text));
+  const named = l => `${l.field}: ${l.value}`;
+  const range = list => { const s = list.map(l => l.sure).sort((a, b) => a - b); return s[0] === s.at(-1) ? `${s[0]}%` : `${s[0]} to ${s.at(-1)}%`; };
+
+  async function one() {
+    const from = set.one;
+    const lines = from.lines.map(l => ({ ...l }));
+    await page('Start', [
+      h('p.t-cap', 'Round 1 of 3'), h('h2', NAMES[0]), h('p', set.intro),
+      h('div.t-job', h('p.t-cap', set.title), h('p.t-goal', from.name), h('p.t-cap', 'What you know'), t.know(from.know))]);
+    for (const [n, l] of lines.entries()) {
+      if (over) return;
+      t.title(`Round 1, line ${n + 1} of ${lines.length}`, from.name);
+      show(from, l);
+      await judge(l, true);
+    }
+    if (over) return;
+    const bad = lines.filter(l => l.fix);
+    const out = bad.filter(l => l.state === 'yes');
+    const back = lines.filter(l => l.state === 'back');
+    const doubt = lines.filter(l => l.ok).sort((a, b) => a.sure - b.sure)[0];
+    wrong.push(...bad);
+    slips += out.length;
+    lost += back.length;
+    await page('Next round', [
+      h('p.t-cap', 'Round 1 of 3'),
+      h('h2', out.length ? `${plural(out.length, 'wrong line')} went out` : 'Nothing wrong went out'),
+      h('ul.t-sum', bad.map(l => (l.state === 'yes' ? line('harm', named(l), l.harm) : line('good', named(l), 'You caught it. ', l.real ? away(l.real[1], {}, l.real[0]) : null))),
+        back.map(l => line('lost', named(l), `It was right. ${l.ok}`))),
+      h('p', `Its ${bad.length} mistakes sounded ${range(bad)} sure. “${doubt.value}” sounded only ${doubt.sure}% sure, and was right.`),
+      h('p.t-learned', LEARNED[0])]);
+  }
+
+  /* ---------- round 2 ---------- */
+  /** The line as it comes out with what you made it remember. */
+  function told(l) {
+    if (!l.good) return { ...l };
+    const way = WAYS[kept.get(l.note) ?? 1];
+    const now = l[way] || l.good;
+    return { field: l.field, note: l.note, yours: way !== 'none' && now.value !== l.none.value, ...now };
+  }
+
+  async function three() {
+    const pages = set.three.map(p => ({ ...p, lines: p.lines.map(told) }));
+    const all = pages.flatMap(p => p.lines);
+    const notes = [...kept].map(([id, n]) => set.notes[id][n]);
+    let left = TIME[0];
+    let top = 0;
+    await page('Start', [
+      h('p.t-cap', 'Round 2 of 3'), h('h2', NAMES[1]), h('p', set.many),
+      h('div.t-job', h('p.t-cap', 'What it remembers from you'), t.know(notes))]);
+
+    const row = (p, l, leave) => h('button.c-line', { type: 'button', 'data-state': l.state, disabled: !!l.state || !left, onclick: () => { top = t.sheet.scrollTop; leave([p, l]); } },
+      h('span', h('small', l.field), h('b', l.state === 'fixed' ? l.fix : l.value)),
+      h('span', h('b', l.state ? '' : `${l.sure}%`), h('small', l.state ? { yes: 'accepted', fixed: 'fixed', back: 'was right' }[l.state] : l.yours ? 'your note' : l.how ? l.how[0] : set.short)));
+    while (!over) {
+      const wait = page(set.send, leave => [
+        h('p.t-cap.c-left', { role: 'status' }, left ? `Round 2 of 3. You can check ${left === TIME[0] ? left : `${left} more`}.` : 'Round 2 of 3. No time left.'),
+        h('h2', set.three.length === 3 && set.call ? 'Three calls, twelve lines' : 'Three invoices, twelve lines'),
+        h('div.c-lists', pages.map(p => h('section', h('h3', p.name), p.lines.map(l => row(p, l, leave)))))]);
+      t.sheet.scrollTop = top;
+      const chosen = await wait;
+      if (over) return;
+      if (!chosen) break;
+      const [p, l] = chosen;
+      left--;
+      t.title(left ? `Round 2, ${plural(left, 'check')} left` : 'Round 2, your last check', p.name);
+      show(p, l);
+      await judge(l);
+    }
+    if (over) return;
+
+    const bad = all.filter(l => l.fix && !l.cheap);
+    const out = bad.filter(l => l.state !== 'fixed');
+    const cheap = all.filter(l => l.cheap && l.state !== 'fixed');
+    const back = all.filter(l => l.state === 'back');
+    const helped = all.filter(l => l.yours && l.ok).length;
+    wrong.push(...all.filter(l => l.fix));
+    slips += out.length;
+    lost += back.length;
+    await page('Next round', [
+      h('p.t-cap', 'Round 2 of 3'),
+      h('h2', out.length ? `${plural(out.length, 'wrong line')} went out` : 'Nothing bad went out'),
+      h('ul.t-sum',
+        out.map(l => line('harm', named(l), `${l.harm} ${l.why}`)),
+        bad.filter(l => l.state === 'fixed').map(l => line('good', named(l), 'You caught it.')),
+        cheap.map(l => line('lost', named(l), `Wrong too. ${l.harm}`)),
+        back.map(l => line('lost', named(l), `It was right. ${l.ok}`))),
+      helped ? h('p', `Your notes got ${plural(helped, 'line')} right without a check.`) : null,
+      h('p.t-learned', LEARNED[1])]);
+  }
+
+  /* ---------- round 3 ---------- */
+  async function weeks() {
+    const on = new Set();
+    const rules = shuffle(Object.keys(set.rules));
+    const waits = i => [...i.why].some(c => on.has(c));
+    await page('Start', [h('p.t-cap', 'Round 3 of 3'), h('h2', NAMES[2]), h('p', set.week)]);
+    for (const n of [0, 1]) {
+      if (over) return;
+      const items = shuffle([...FINE.map(why => ({ why })), ...set.weeks[n].map(([why, sure, what, harm]) => ({ why, sure, what, harm }))]);
+      const board = done => h('div', { class: done ? 'c-board ran' : 'c-board', 'aria-hidden': 'true' }, items.map((i, k) =>
+        h('i', { 'data-is': done && i.harm ? (waits(i) ? 'caught' : 'out') : waits(i) ? 'waits' : '', style: { '--n': done ? k : 0 } })));
+
+      await page('Let the week run', (leave, next) => {
+        const count = h('p.c-count', { role: 'status' });
+        const field = h('div');
+        const paint = () => {
+          const some = items.filter(waits).length;
+          field.replaceChildren(board(false));
+          count.replaceChildren(h('b', `${some} of 30`), some > TIME[1] ? ` would wait. You have time for ${TIME[1]}.` : ' wait for you.');
+          count.classList.toggle('over', some > TIME[1]);
+          next.disabled = some > TIME[1];
+        };
+        const flip = rules.map((c, k) => {
+          const b = h('button.c-rule', { type: 'button', role: 'switch', 'data-key': String(k + 1), 'aria-checked': String(on.has(c)), onclick: () => {
+            if (!on.delete(c)) on.add(c);
+            b.setAttribute('aria-checked', String(on.has(c)));
+            sound.tick();
+            paint();
+          } }, h('i'), h('span', set.rules[c]), h('small', String(items.filter(i => i.why.includes(c)).length)));
+          return b;
+        });
+        paint();
+        return [h('p.t-cap', `Round 3 of 3, week ${n + 1}`), h('h2', 'It waits for you if …'), field, count, h('div.c-rules', flip)];
+      });
+      if (over) return;
+
+      const out = items.filter(i => i.harm && !waits(i));
+      const seen = items.filter(waits);
+      const good = seen.filter(i => i.harm).length;
+      const last = n === 1 || !out.length;
+      if (last) {
+        slips += out.length;
+        wrong.push(...items.filter(i => i.harm));
+      }
+      await page(last ? 'Finish' : 'Change what waits', [
+        h('p.t-cap', `Round 3 of 3, week ${n + 1}`),
+        h('h2', out.length ? `${plural(out.length, 'mistake')} went out` : 'Every mistake waited for you'),
+        board(true),
+        h('p', seen.length ? `You looked at ${seen.length}, and ${good ? `${good} of them ${good === 1 ? 'was' : 'were'} wrong` : 'none of them was wrong'}.` : 'You looked at nothing.'),
+        out.length ? h('ul.t-sum', out.map(i => line('harm', i.what, `${i.sure}% sure. ${i.harm}`))) : null,
+        last ? h('p.t-learned', LEARNED[2]) : null]);
+      if (last) return;
+    }
   }
 
   function finish() {
-    const all = FINDINGS.length + 1;
+    const loud = wrong.filter(l => l.sure > 90).length;
     ctx.finish({
-      stars: right === all ? 3 : right === all - 1 ? 2 : 1,
-      title: right === all ? 'Nothing got past you' : `${right} of ${all} right`,
-      lines: [blind > 1 ? `You decided ${blind} times without looking. The AI was 97% sure about a hair.` : 'It was 97% sure about a hair, and half sure about a real spot. Sure is not the same as right.',
-        'So the AI drafts, and a person decides.'],
-      note: `${right} of ${all} right`,
+      stars: slips < 2 && lost < 2 ? 3 : slips < 5 && lost < 5 ? 2 : 1,
+      title: slips ? `${plural(slips, 'mistake')} went out` : 'No mistake went out',
+      lines: [
+        `The AI was wrong ${wrong.length} times, and ${loud} of those times it was more than 90% sure.${lost > 1 ? ` You also sent back ${lost} lines that were right.` : ''}`,
+        'So ask how it knows, and what a mistake would cost. And when you reject something, say why in words that hold for the next one too.',
+      ],
+      note: slips ? `${plural(slips, 'mistake')} went out` : 'No mistake went out',
     });
   }
 
-  ctx.resize = fit;
-  ctx.key = e => {
-    const yes = { a: true, ArrowRight: true, r: false, ArrowLeft: false }[e.key];
-    if (yes == null || !panel.querySelector('.yes')) return false;
-    decide(yes);
-    return true;
-  };
-  fit();
-  show();
-  return () => { over = true; };
+  (async () => {
+    for (const round of [one, three, weeks]) {
+      await round();
+      if (over) return;
+    }
+    finish();
+  })();
+  return () => { over = true; t.stop(); };
 }
