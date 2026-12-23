@@ -80,9 +80,10 @@ export function createView({ phone, env, store }) {
         size(f.W, f.H);
         if (view.mode === 'stage') view.stage?.layout(view);
         else {
-          const x = (w - f.W * f.scale) / 2;
-          const y = (h - f.H * f.scale) / 2 - (f.rise || 0);
-          phone.style.transform = `translate(${x}px, ${y}px) scale(${f.scale})`;
+          // Its edges lie on whole pixels. Otherwise a line of what is underneath shows around a sheet.
+          const wide = Math.round(f.W * f.scale), high = Math.round(f.H * f.scale);
+          const x = Math.round((w - wide) / 2), y = Math.round((h - high) / 2 - (f.rise || 0));
+          phone.style.transform = `translate(${x}px, ${y}px) scale(${wide / f.W}, ${high / f.H})`;
         }
       }
       view.facing = view.orient;

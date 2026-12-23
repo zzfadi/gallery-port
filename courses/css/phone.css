@@ -66,6 +66,8 @@
 #phone:not([data-page=feed]) .up { background: rgba(38, 45, 66, .92); }
 #phone[data-ink=dark] .up { background: rgba(10, 12, 20, .13); color: var(--night); }
 .in-lab .up { display: none; }
+/* a lab lies over everything; without this, a line of what is underneath shows at the edge of a scaled phone */
+.in-lab > .panes, .in-lab > .tabs { visibility: hidden; }
 /* whatever a page starts with flows around it */
 .pane[data-up]:not(.pane-creator)::before { content: ""; float: left; width: 46px; height: 46px; }
 .land .pane-home[data-up]::before { content: none; }
