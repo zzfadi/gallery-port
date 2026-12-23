@@ -211,19 +211,19 @@
       ],
       [
        "Kiro CLI",
-       "in a terminal, or from a script"
+       "in a terminal or a script"
       ],
       [
        "Kiro Web",
-       "only a browser, nothing to install"
+       "just a browser, no install"
       ],
       [
        "Kiro mobile",
-       "start, approve and check from your phone"
+       "start and approve on your phone"
       ],
       [
        "Kiro Crew",
-       "several agents, and jobs that repeat"
+       "several agents, repeating jobs"
       ]
      ],
      "text": "Go where you already work. Take Kiro Crew when a job repeats, or needs more than one agent.",
@@ -635,19 +635,19 @@
      "rows": [
       [
        "Normal",
-       "looks around, asks before the rest"
+       "looks, and asks before the rest"
       ],
       [
        "Reads",
-       "reads freely, asks before changes"
+       "reads freely, asks to change"
       ],
       [
        "Approve for me",
-       "a model says yes to routine steps"
+       "a model okays routine steps"
       ],
       [
        "Trust",
-       "goes ahead, and rarely asks"
+       "goes ahead, rarely asks"
       ]
      ],
      "text": "Same choice, other names. You start on Normal. A fifth one, YOLO, waits in the settings and asks almost nothing. Next, you try them out.",
@@ -819,7 +819,6 @@
      "idea": "conductor-mode",
      "title": "Conductor mode",
      "hook": "One chat. 82 tasks done.",
-     "text": "Give one chat a goal. It splits the work into tasks, runs a worker on each, and lists them on a board. My board ended at 82 of 84 done. Every task is a chat you can open.",
      "src": "vv/m2-sb1n.mp4",
      "secs": 16.2,
      "poster": "media/p/m2-sb1n.webp",
@@ -1584,7 +1583,6 @@
      "idea": "blank-mac-one-link",
      "title": "One file, all the gotchas",
      "hook": "The page I wrote so any agent can install my app.",
-     "text": "I gave a brand new Mac one link: my install file. It holds only what an agent can’t find out by itself, like a package name that is a trap, or the step where a person has to say yes.",
      "src": "vv/m1-t4-03.mp4",
      "secs": 39.9,
      "poster": "media/p/m1-t4-03.webp",

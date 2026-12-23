@@ -23,7 +23,7 @@ export async function loadContent() {
 function asShown(card) {
   if (card.soon) return null;
   if (!card.hold) return card;
-  return card.text ? { ...card, type: 'read' } : null;
+  return card.text ? { ...card, type: 'read', frame: null } : null; // the frame belongs to the picture
 }
 
 export class Content {

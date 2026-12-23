@@ -212,8 +212,9 @@ function read(card, app) {
     card.code ? h('pre.read-code', h('code', card.code)) : null,
     card.picture ? h('img.read-picture', { src: app.content.media(card.picture), alt: card.alt || '' }) : null,
     h('p.read-text', card.text),
-    source ? h('p.read-from', away(source, {}, from, svg(icon.out))) : null,
-    rail(card, app)));
+    h('div.read-foot',
+      source ? h('p.read-from', away(source, {}, from, svg(icon.out))) : null,
+      rail(card, app))));
   let timer = 0;
   const view = {
     el,
@@ -249,6 +250,7 @@ function quiz(card, app) {
       h('b', right ? 'Yes.' : 'Not this time.'), ' ', card.why,
       right ? '' : h('span.quiz-later', card.retry ? ' It comes back another day.' : ' It comes back before the end.'));
     if (right) app.view.pulse?.();
+    body.scrollTop = body.scrollHeight; // on a very small phone the answer is further down
     app.feed.complete(view);
     if (!right && !card.retry) app.feed.askAgain(card);
     app.feed.nudge();
@@ -256,8 +258,9 @@ function quiz(card, app) {
 
   order.forEach((i, n) => list.append(
     h('button.option', { type: 'button', onclick: () => choose(i) }, h('span.key', { 'aria-hidden': 'true' }, 'ABCD'[n]), h('span', card.options[i]))));
+  const body = h('div.quiz-body', { 'data-scroll': '' });
   add(el,
-    h('div.quiz-body',
+    add(body,
       h('p.kicker', card.retry ? 'Once more' : card.back ? `From “${card.back}”` : 'Quick question'),
       h('h3', card.q), list, why));
   const view = {
@@ -413,7 +416,7 @@ function mission(card, app) {
     if (now) { app.sound.right(); app.view.pulse?.(); app.feed.nudge(); }
   });
   show();
-  add(el, h('div.mission-body',
+  add(el, h('div.mission-body', { 'data-scroll': '' },
     h('p.kicker', card.where ? `Off the phone, ${card.where}` : 'Off the phone'),
     h('h3', card.title),
     h('p.mission-text', card.text),
@@ -440,15 +443,17 @@ function end(card, app) {
     const kept = steps.filter(s => s.kept).length;
     el.classList.toggle('not-yet', !got);
     el.replaceChildren(h('div.end-body', { 'data-scroll': '' },
-      h('div.end-sticker', { html: sticker(topic.sticker + (state.gold[topic.id] ? ':gold' : ''), { size: 132 }) }),
-      h('h3', got ? 'Lesson done' : open.length < steps.length ? 'Almost' : 'Still open'),
-      h('p.end-line', got
-        ? app.view.canFlip?.() ? 'The sticker is on the back of your phone.' : 'The sticker is yours.'
-        : 'The sticker needs a right answer about every idea, and the lab.'),
-      h('ul.end-steps', steps.map(s => h('li', { class: s.done ? 'done' : '' },
+      h('div.end-head',
+        h('div.end-sticker', { html: sticker(topic.sticker + (state.gold[topic.id] ? ':gold' : ''), { size: 132 }) }),
+        h('div',
+          h('h3', got ? 'Lesson done' : open.length < steps.length ? 'Almost' : 'Still open'),
+          h('p.end-line', got
+            ? app.view.canFlip?.() ? 'The sticker is on the back of your phone.' : 'The sticker is yours.'
+            : 'The sticker needs a right answer about every idea, and the lab.'),
+          kept ? h('p.end-score', `${plural(kept, 'idea has', 'ideas have')} stuck for good.`) : null)),
+      fades(h('ul.end-steps', { 'data-scroll': '' }, steps.map(s => h('li', { class: s.done ? 'done' : '' },
         svg(s.done ? icon.check : icon.next),
-        s.done ? h('span', named(s)) : h('button', { type: 'button', onclick: () => back(s) }, named(s))))),
-      kept ? h('p.end-score', `${plural(kept, 'idea has', 'ideas have')} stuck for good.`) : null,
+        s.done ? h('span', named(s)) : h('button', { type: 'button', onclick: () => back(s) }, named(s)))))),
       h('div.end-go',
         got ? null : h('button.big', { type: 'button', onclick: () => back(open[0]) }, 'Back to what is open'),
         next
@@ -472,12 +477,21 @@ function end(card, app) {
   };
 }
 
+/** A list that is cut off fades out at its lower edge, so everybody sees that there is more. */
+function fades(list) {
+  const look = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 2);
+  list.addEventListener('scroll', look, { passive: true });
+  new ResizeObserver(look).observe(list);
+  return list;
+}
+
 /** The end of a round of old questions. A real stop: nothing new waits below. */
 function stop(card, app) {
   const el = shellCard(card, 'end');
-  const paint = () => el.replaceChildren(h('div.end-body',
-    h('h3', 'That is it for today'),
-    h('p.end-line', 'What you knew can rest for longer now. What you missed comes back tomorrow.'),
+  const paint = () => el.replaceChildren(h('div.end-body', { 'data-scroll': '' },
+    h('div.end-head', h('div',
+      h('h3', 'That is it for today'),
+      h('p.end-line', 'What you knew can rest for longer now. What you missed comes back tomorrow.'))),
     h('div.end-go',
       h('button.big', { type: 'button', onclick: () => app.show('home') }, 'Stop here for today'),
       app.content.due(app.store).length ? h('button.ghost', { type: 'button', onclick: () => app.openTopic(card.topic.id) }, 'A few more') : null,

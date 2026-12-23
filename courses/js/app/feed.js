@@ -243,7 +243,8 @@ export class Feed {
     for (const type of ['touchstart', 'touchend', 'touchcancel']) list.addEventListener(type, e => { this.held = e.touches.length > 0; this.still(); }, { passive: true });
     list.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input,textarea,iframe,.scrub,a')) return;
-      if (e.target.closest('[data-scroll]') !== list) return;
+      const box = e.target.closest('[data-scroll]');
+      if (box !== list && box.scrollHeight > box.clientHeight + 1) return; // a list that can move keeps the mouse for itself
       const [, y] = app.view.toLocal(e.clientX, e.clientY);
       start = { y, spot: list.scrollTop / this.height, t: performance.now(), moved: false };
       this.held = true;
