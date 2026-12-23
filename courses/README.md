@@ -31,13 +31,33 @@ This folder is `courses/` in the site's repository, so a merge to `main` puts it
 
 ## Getting around
 
-Where you are is a path, such as `room`, `feed`, `you`, `prefs`. Every step on it is one press of the browser's Back button.
+Where you are is a path, such as `room`, `home`, `feed`. Every step on it is one press of the browser's Back button, and the arrow at the top left does the same.
 
-- **On a real phone** the path starts in the room: the phone seen from far, with a link to zuabi.dev and a button back in. The arrow at the top left of every main screen goes there, and so does Back from the feed.
-- **On a computer** you are in the room already, so the path starts at the feed.
-- Settings, Studio and About have the arrow everywhere. It goes one step back.
+- **Home** is the phone's home page, with one icon for every course. Every path goes through it, and the Home tab leads there from everywhere.
+- **On a real phone** there is one step before home: the room, where you see the phone from far, with a link to zuabi.dev and a button back in.
+- **On a computer** you are in the room already, so the path starts at home.
 
-`js/app/shell.js` keeps the path and `js/app/trail.js` keeps the browser's history equal to it. A new screen only needs `app.show('its-name')`, then the way back works by itself. On a real phone the arrow covers the top left 56 by 56 pixels, so keep text out of that corner.
+A first visit opens the feed right away, and home is one step back. An app opens out of its icon and shrinks back into it (`js/app/zoom.js`).
+
+`js/app/shell.js` keeps the path and `js/app/trail.js` keeps the browser's history equal to it. A new screen only needs `app.show('its-name')`, then the way back works by itself. The arrow covers the top left 56 by 56 pixels, so keep text out of that corner.
+
+## The home page
+
+`home` in `content/config.json` lists its rows and icons:
+
+```json
+{ "title": "Tools", "icons": [
+  { "name": "Kiro", "icon": "bot", "color": "violet", "opens": "kiro", "line": "Describe an app, let Kiro build it, and stay in charge." },
+  { "name": "Claude", "icon": "chat", "color": "coral", "line": "Your first real job with Claude, from the question to the finished work." }
+] }
+```
+
+- **`opens`** is the id of a course, or of one lesson. Without it the icon says "Soon", and a tap shows its `line`.
+- **An icon can stand for anything:** a tool, a project, a way of working. To move one, move its line. A row of one or two icons takes half the width, so two short rows stand next to each other. A course without an icon gets one by itself, at the end.
+- **`icon`** is one of our own drawings in `js/art.js` (`bot`, `chat`, `prompt`, `apple`, `chip`, `crew`) or any emoji. **`color`** is one of the lesson colors, or `night`.
+- **`follow`** names the links from `creator` in the course file that a "coming soon" icon offers.
+
+**A draft** has a `draft` line under `courses` in the same file. Its icon and its labs then say "Draft", and its lists of lessons and labs show the line. Delete it when the course is finished.
 
 ## Add things
 
@@ -87,7 +107,7 @@ A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with 
 
 **The quick way:** open **You, Studio** on the phone. Paste a link or pick a video, choose where it goes, and it is in your feed on that device. "Copy the lines for feed.json" gives you what to paste so everyone sees it.
 
-**Another course:** write a second file like `feed.json` and list it under `courses` in `content/config.json`. Its lessons follow the first course's, and an idea that both courses teach is asked about only once. If the course also has a normal page, put its address in `classic`, and in `classicDone` the name of the localStorage entry where that page keeps finished lessons, so a lesson finished here is ticked there too.
+**Another course:** write a second file like `feed.json` and list it under `courses` in `content/config.json`. Its lessons follow the first course's, and an idea that both courses teach is asked about only once. Then put its id in `opens` of an icon on the home page. If the course also has a normal page, put its address in `classic`, and in `classicDone` the name of the localStorage entry where that page keeps finished lessons, so a lesson finished here is ticked there too.
 
 ## Add a lab
 
@@ -135,12 +155,12 @@ Apps run in a sealed frame: no network, no access to the page, and what they sav
 ## Where things live
 
 ```
-content/     config.json (settings) and feed.json (the course)
+content/     config.json (settings, the icons on the home page) and feed.json (the course)
 js/main.js   start here: loads the course, brings the phone in, keys and wheel
 js/view.js   the phone's size and which way it lies
 js/content.js  what comes next: lessons, ideas, old questions (the code calls a lesson a topic)
 js/store.js  what the phone remembers about one learner
-js/app/      the phone's software: feed, cards, video, pages, stickers (awards.js), studio, and trail.js for the Back button
+js/app/      the phone's software: home page, feed, cards, video, the other pages, stickers (awards.js), studio, and trail.js for the Back button
 js/labs/     the labs. build.js uses harness.js (the robot), sandbox.js (the sealed frame) and claude.js
 js/stage/    the room: phone body, physics, wafer
 tools/       check-course.mjs, the checker

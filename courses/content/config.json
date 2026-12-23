@@ -5,6 +5,27 @@
   "share": "https://zuabi.dev/courses/",
   "claude": { "endpoint": "" },
   "courses": [
-    { "id": "kiro", "file": "feed.json" }
+    { "id": "kiro", "file": "feed.json", "draft": "The videos, the questions and the labs will get better." }
+  ],
+  "follow": ["LinkedIn", "X"],
+  "home": [
+    { "title": "Tools", "icons": [
+      { "name": "Kiro", "icon": "bot", "color": "violet", "opens": "kiro",
+        "line": "Describe an app, let Kiro build it, and stay in charge." },
+      { "name": "Claude", "icon": "chat", "color": "coral",
+        "line": "Your first real job with Claude, from the question to the finished work." },
+      { "name": "Codex", "icon": "prompt", "color": "night",
+        "line": "Your first real job with Codex, from the question to the finished work." },
+      { "name": "Antigravity", "icon": "apple", "color": "blue",
+        "line": "Your first real job with Antigravity, from the question to the finished work." }
+    ] },
+    { "title": "Projects", "icons": [
+      { "name": "ESP32", "icon": "chip", "color": "forest",
+        "line": "Put your own app on a small board with a screen." }
+    ] },
+    { "title": "Ways of working", "icons": [
+      { "name": "Patterns", "icon": "crew", "color": "yellow",
+        "line": "Run several agents at once and stay in charge of all of them." }
+    ] }
   ]
 }

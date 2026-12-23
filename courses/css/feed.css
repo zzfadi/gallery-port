@@ -303,8 +303,8 @@
 @container (max-width: 345px) {
   .tap-sound .long { display: none; } .tap-sound .brief { display: inline; } [data-up].want-sound .feed-title span { max-width: calc(100cqw - 210px); }
   .port .read-body .rail { display: none; }
-  .port .quiz-body:has(.quiz-why:not(:empty)) .kicker { display: none; }
 }
+@container (max-width: 345px) or (max-height: 590px) { .port .quiz-body:has(.quiz-why:not(:empty)) .kicker { display: none; } }
 @container (max-height: 345px) { .land .read-body .rail { display: none; } }
 @container (max-height: 385px) {
   .land .reader { top: calc(var(--top) + 52px); } .land .reader p.r-big { font-size: 36px; } .land .reader p.r-mid { font-size: 26px; } .land .reader p.r-small { font-size: 21px; }
@@ -321,6 +321,6 @@
 }
 @container (max-width: 620px) {
   .land .cover-text { right: 40%; } .land .cover-sticker svg { width: 130px; height: 130px; } .land .quiz-body { column-gap: 20px; padding-right: 16px; }
-  .land .card-quiz h3 { font-size: 20px; } .land .quiz-why { margin-top: 7px; line-height: 1.32; }
+  .land .card-quiz h3 { font-size: 20px; } .land .quiz-why { margin-top: 7px; line-height: 1.32; } .land .read-rows div { display: block; }
   .land .lab-text { right: 47%; } .land .card-lab .lab-art { left: 55%; } .land .embed-box:not(.tall) { max-width: 54%; } .land .embed-text h3 { font-size: 18px; }
 }

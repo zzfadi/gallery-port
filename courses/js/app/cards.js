@@ -292,7 +292,7 @@ function lab(card, app) {
   add(el,
     h('div.lab-art', { html: meta.art, 'aria-hidden': 'true' }),
     h('div.lab-text',
-      h('p.kicker', meta.wide ? 'Lab, played sideways' : 'Lab'),
+      h('p.kicker', meta.wide ? 'Lab, played sideways' : 'Lab', card.topic.course.draft ? h('span.badge', 'Draft') : null),
       h('h3', meta.title),
       h('p', meta.line),
       best,

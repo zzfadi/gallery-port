@@ -14,7 +14,7 @@ export async function loadContent() {
   for (const entry of config.courses) {
     const data = await (await fetch(at('content/' + entry.file))).json();
     const topics = data.lessons.map((t, i) => ({ ideas: [], ...t, n: i + 1, cards: t.cards.map(asShown).filter(Boolean) }));
-    courses.push({ ...data.course, creator: data.creator, topics, id: entry.id });
+    courses.push({ ...data.course, creator: data.creator, topics, id: entry.id, draft: entry.draft });
   }
   return new Content(config, courses);
 }
@@ -133,6 +133,15 @@ export class Content {
     if (topic?.course !== course) return null;
     const next = place.card === `end-${topic.id}` && stickers[topic.id] && this.nextTopic(topic.id);
     return next ? { topic: next } : { topic, card: place.card };
+  }
+
+  /** What lies behind an icon on the home page: a course, where somebody left off, or one lesson. Nothing yet: null. */
+  behind(opens, state) {
+    const topic = this.topics.find(t => t.id === opens);
+    const course = topic?.course || this.courses.find(c => c.id === opens);
+    if (!course) return null;
+    const at = this.resume(course, state);
+    return topic ? (at?.topic === topic ? at : { topic }) : at || { topic: this.topics.find(t => t.course === course) };
   }
 
   /** What a lesson asks for: a right answer about every idea, and its lab played. */

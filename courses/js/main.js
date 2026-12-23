@@ -156,7 +156,7 @@ async function swap() {
   paintTools();
 }
 
-$('keep').addEventListener('click', () => app.stepIn());
+$('keep').addEventListener('click', () => app.stepIn('feed'));
 $('space').addEventListener('click', e => { // the drawn phone has no hands of its own
   const box = phone.getBoundingClientRect();
   if (app.out && view.mode === 'flat' && e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom) app.stepIn();

@@ -3,12 +3,13 @@ import { h, svg, away, emitter, wait } from '../util.js';
 import { icon } from '../icons.js';
 import { Feed, placeOf } from './feed.js';
 import { createTrail } from './trail.js';
+import { createZoom } from './zoom.js';
 import { stars, cloned } from './cards.js';
 import { PAGES } from './pages.js';
 import { awards } from './awards.js';
 import { LABS, lies } from '../labs/index.js';
 
-const TABS = [['feed', 'Feed', 'feed'], ['topics', 'Lessons', 'topics'], ['labs', 'Labs', 'labs'], ['you', 'You', 'you']];
+const TABS = [['home', 'Home', 'home'], ['feed', 'Feed', 'feed'], ['topics', 'Lessons', 'topics'], ['labs', 'Labs', 'labs'], ['you', 'You', 'you']];
 const LIGHT = new Set(['yellow', 'paper', 'coral']); // topic colours that carry dark text
 
 export function createApp({ root, content, store, sound, env, view }) {
@@ -29,7 +30,7 @@ export function createApp({ root, content, store, sound, env, view }) {
   const titleB = h('button.feed-title', { type: 'button', onclick: () => app.show('topics') });
   const soundB = h('button.round.sound', { type: 'button', onclick: () => app.setSound(!store.pref('sound')) });
   const chrome = h('div.feed-chrome', titleB, soundB);
-  const up = h('button.round.up', { type: 'button', onclick: () => (leads() === 'room' ? app.stepOut() : app.back()) }, svg(icon.back));
+  const up = h('button.round.up', { type: 'button', onclick: () => app.back() }, svg(icon.back));
   const hint = h('button.tap-sound', { type: 'button', onclick: () => app.setSound(true) }, svg(icon.soundOff), h('span.long', 'Tap for sound'), h('span.brief', 'Sound'));
 
   const tabs = h('nav.tabs', { 'aria-label': 'Phone' }, TABS.map(([id, label, ic]) =>
@@ -45,18 +46,21 @@ export function createApp({ root, content, store, sound, env, view }) {
   app.belowTop = () => chrome.offsetTop + 46;
 
   /* ---------- moving around ---------- */
-  // Where you are is a path, such as room, feed, you, prefs. Every step on it is one press of the browser's Back
-  // button. On a real phone it starts in the room, where you see the phone from far. A computer is always there.
-  const MAIN = ['feed', 'topics', 'labs', 'you', 'home'];
-  const base = () => (env.phone ? ['room', 'feed'] : ['feed']);
-  const fitting = way => { const w = way.filter(s => s !== 'room'); return env.phone ? ['room', ...w] : w.length ? w : ['feed']; };
+  // Where you are is a path, such as room, home, feed. Every step on it is one press of the browser's Back button.
+  // It starts on the phone's home page. On a real phone the room comes before that, where you see the phone from
+  // far. A computer is always there.
+  const MAIN = TABS.map(([id]) => id);
+  const base = () => (env.phone ? ['room', 'home'] : ['home']);
+  const main = id => (id === 'home' ? base() : [...base(), id]);
+  const fitting = way => (env.phone && way.at(-1) === 'room' ? ['room'] : [...base(), ...way.filter(s => s !== 'room' && s !== 'home')]);
   const screens = way => way.filter(s => s !== 'sheet' && !s.startsWith('lab:')); // those two lie over a screen
-  let path = base();
+  let path = main('feed');
   let inner = path; // the way to the screen you left when you stepped out into the room
-  let now = '';     // the screen that shows: feed, topics, … app
+  let now = '';     // the screen that shows: home, feed, topics, … app
   let page = null;
   const scrolls = {};
   const trail = createTrail({ go, name });
+  const zoom = createZoom({ feed: feedPane, panes, env });
 
   app.page = () => now;
   /** Has a real phone been left, so that you see it from far? */
@@ -105,42 +109,47 @@ export function createApp({ root, content, store, sound, env, view }) {
     const way = here();
     const step = id === 'app' ? `app:${arg.id}` : id;
     const at = way.indexOf(step);
+    const closes = now === 'feed' && id === 'home' && !arg && !laid();
     put(id, arg);
-    if (MAIN.includes(id)) walked(id === 'feed' ? base() : [...base(), id]);
+    if (closes) zoom.into(iconOf(app.feed.topic), page);
+    if (MAIN.includes(id)) walked(main(id));
     else walked(at < 0 ? [...way, step] : way.slice(0, at + 1));
   };
+  /** The icon on the home page behind which a lesson lies. */
+  const iconOf = topic => [topic.id, topic.course.id].map(id => page.querySelector(`[data-opens="${id}"] .icon-i`)).find(Boolean);
 
-  /** Go to any place on a path. Back and Forward do this. Returns where it ended. */
-  function go(next) {
+  /** Go to any place on a path. Back and Forward do this. `closes`: not the browser, which moves the page in its own way. Returns where it ended. */
+  function go(next, closes) {
     const lab = next.find(s => s.startsWith('lab:'))?.slice(4);
     let way = fitting(screens(next));
     let [id, key] = way.at(-1).replace('+', '').split(':');
     const arg = id === 'app' ? store.state.apps.find(a => a.id === key) : undefined;
     closeSheet();
     if (id === 'room') { app.lab?.close(); walked(way); return path; }
-    if (id === 'app' ? !arg : id !== 'feed' && !PAGES[id]) { id = 'home'; way = [...base(), id]; } // an app that was deleted meanwhile
+    if (id === 'app' ? !arg : id !== 'feed' && !PAGES[id]) { id = 'home'; way = base(); } // an app that was deleted meanwhile
     const moves = id !== now || (arg && page.arg !== arg);
     if (app.lab && app.lab.id !== lab) app.lab.close({ quiet: moves });
+    closes &&= now === 'feed' && id === 'home' && !laid();
     if (moves) put(id, arg, true);
+    if (closes) zoom.into(iconOf(app.feed.topic), page);
     walked(app.lab ? [...way, `lab:${lab}`] : way);
     if (lab && !app.lab) app.playLab(lab, { from: id === 'feed' && app.feed.current?.card.lab === lab ? app.feed.current : null });
     return path;
   }
-  app.back = () => { if (path.length > 1) go(path.slice(0, -1)); };
+  app.back = () => { if (path.length > 1) go(path.slice(0, -1), true); };
   app.stepOut = () => { if (env.phone && !app.out) go(['room']); };
-  app.stepIn = () => { if (app.out) go(inner); };
+  /** Into the phone again: to the screen it shows, or to the one you name. */
+  app.stepIn = to => { if (app.out) go(to ? main(to) : inner); };
 
-  /** The arrow at the top. From a main screen it leads out of a real phone, from any other one back to where you came from. */
-  const leads = () => {
-    const last = here().at(-1);
-    return last.startsWith('app:') ? '' : !MAIN.includes(last) ? 'back' : env.phone ? 'room' : '';
-  };
+  /** The arrow at the top goes one step back, like the browser's button. An app from the lab has an arrow of its own. */
   function paintWay() {
-    const to = leads();
+    const way = here();
+    const to = now === 'app' ? '' : way.at(-2);
     up.hidden = !to;
-    up.setAttribute('aria-label', to === 'room' ? 'Step back and see the phone from far' : 'Back');
+    up.setAttribute('aria-label', { room: 'Step back and see the phone from far', home: 'Back to the home page' }[to] || 'Back');
     root.toggleAttribute('data-up', !!to);
-    const lit = now === 'prefs' || now === 'studio' ? 'you' : here().map(s => s.replace('+', '')).filter(s => TABS.some(([id]) => id === s)).at(-1);
+    page?.toggleAttribute('data-up', !!to);
+    const lit = way.map(s => s.replace('+', '')).filter(s => MAIN.includes(s)).at(-1);
     tabs.querySelectorAll('button').forEach(b => {
       const on = b.dataset.tab === lit;
       b.classList.toggle('on', on);
@@ -158,16 +167,27 @@ export function createApp({ root, content, store, sound, env, view }) {
     page.replaceWith(fresh);
     page = fresh;
     page.scrollTop = scrollTop;
+    paintWay();
   };
 
-  /** From a list the feed is one step further: Back leads to that list again. */
+  /** Opened from a list, the feed is one step further than usual: Back leads to that list again. */
   app.openTopic = (id, cardId) => {
     app.lab?.close({ quiet: now !== 'feed' });
     closeSheet();
     const way = here();
-    if (now !== 'feed') { put('feed'); way.push('feed+'); }
+    if (now !== 'feed') { put('feed'); way.push(way.at(-1) === 'home' ? 'feed' : 'feed+'); }
     walked(way);
     app.feed.open(id, cardId);
+  };
+  /** From the home page into what an icon stands for: a course, where somebody left off, or one lesson. It opens out of `from`. */
+  app.openApp = (opens, from) => {
+    const at = content.behind(opens, store.state);
+    if (!at) return;
+    const { topic, current } = app.feed;
+    const there = topic === at.topic && placeOf(current.card) === (at.card || `cover-${topic.id}`);
+    const open = zoom.from(from || iconOf(at.topic), page);
+    if (there) app.show('feed'); else app.openTopic(at.topic.id, at.card);
+    open?.();
   };
   app.openCard = id => {
     const mine = store.state.mine.find(m => m.id === id);
@@ -259,8 +279,9 @@ export function createApp({ root, content, store, sound, env, view }) {
     }
     return view.turn(next);
   };
-  /** Up again, unless somebody holds a real phone that way. */
-  const getUp = () => (view.facing === 'land' && (view.sideways || !view.real) ? app.turn('port') : null);
+  /** Has the phone been laid on its side? Holding a real one that way does not count. */
+  const laid = () => view.facing === 'land' && (view.sideways || !view.real);
+  const getUp = () => (laid() ? app.turn('port') : null);
   /** The feed calls this when it stands still on a card. */
   app.rest = v => { if (lyingFor && lyingFor !== v.card.id && !app.lab) getUp(); };
   const layout = () => {
@@ -425,7 +446,7 @@ export function createApp({ root, content, store, sound, env, view }) {
       return !!app.lab.key?.(e);
     }
     if (!sheet.hidden) { if (e.key === 'Escape') { closeSheet(); return true; } return false; }
-    if (e.key === 'Escape') { path.length > base().length ? app.back() : env.phone ? app.stepOut() : app.show('home'); return true; }
+    if (e.key === 'Escape') { app.back(); return true; }
     if (now === 'feed') return app.feed.key(e);
     const d = { ArrowDown: 90, ArrowUp: -90, PageDown: 400, PageUp: -400 }[e.key];
     if (d && page) { page.scrollBy({ top: d, behavior: env.reduced ? 'auto' : 'smooth' }); return true; }
@@ -449,7 +470,7 @@ export function createApp({ root, content, store, sound, env, view }) {
   };
   awards(app);
 
-  const wayTo = id => (MAIN.includes(id) ? [...base(), id] : [...base(), 'you', id]);
+  const wayTo = id => (MAIN.includes(id) ? main(id) : [...main('you'), id]);
   const isScreen = id => !!PAGES[id] && id !== 'app';
   const typed = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 
@@ -463,7 +484,7 @@ export function createApp({ root, content, store, sound, env, view }) {
     // The address of a card is a wish, unless it is only where this phone left off.
     const wish = want && !isScreen(want) && want !== store.state.at?.card;
     if (!(wish && app.openCard(want))) app.feed.open(...content.start(store), { quiet: true });
-    let way = base();
+    let way = main('feed');
     if (isScreen(want)) { put(want); way = wayTo(want); }
     if (old && old[0] === way[0]) {
       const last = screens(old).at(-1);
@@ -475,7 +496,7 @@ export function createApp({ root, content, store, sound, env, view }) {
   addEventListener('hashchange', () => {
     const want = typed();
     if (!want || want === name()) return;
-    if (isScreen(want)) { closeSheet(); app.lab?.close({ quiet: true }); put(want); walked(wayTo(want)); } else if (app.openCard(want)) walked(base());
+    if (isScreen(want)) { closeSheet(); app.lab?.close({ quiet: true }); put(want); walked(wayTo(want)); } else if (app.openCard(want)) walked(main('feed'));
   });
   return app;
 }

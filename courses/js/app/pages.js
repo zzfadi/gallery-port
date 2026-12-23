@@ -1,9 +1,11 @@
-// The other screens of the phone: home, lessons (called topics in the code), labs, you, the creator, settings, and apps built in the lab.
-import { h, svg, away, plural, mmss, inkOn } from '../util.js';
+// The other screens of the phone: lessons (called topics in the code), labs, you, the creator, settings, and apps built in the lab.
+// The home page has a file of its own.
+import { h, svg, away, plural, mmss } from '../util.js';
 import { icon } from '../icons.js';
 import { sticker, waferMark } from '../art.js';
 import { LABS, labList } from '../labs/index.js';
 import { stars } from './cards.js';
+import { home, appIcon, draftNote } from './home.js';
 import { studio } from './studio.js';
 import { appFrame } from '../labs/sandbox.js';
 import { FINISHES } from '../stage/finishes.js';
@@ -25,7 +27,7 @@ function topics(app) {
     const all = content.total(state, list);
     const at = state.started && list.some(t => !state.stickers[t.id]) && content.resume(course, state);
     return h('section.course',
-      h('header.page-top', h('h2', course.title), h('p', course.pitch), all.got ? h('p.known', `${known(all)}.`) : null),
+      h('header.page-top', h('h2', course.title), h('p', course.pitch), all.got ? h('p.known', `${known(all)}.`) : null, draftNote(course)),
       at ? h('button.big.wide', { type: 'button', onclick: () => app.openTopic(at.topic.id, at.card) }, svg(icon.play), `${at.card ? 'Continue' : 'Next'}: ${at.topic.title}`) : null,
       !i && old ? h('button.ghost.wide.old-ones', { type: 'button', onclick: () => app.openTopic(content.round.id) }, svg(icon.retry), 'A few old questions') : null,
       h('ol.topics', list.map(t => {
@@ -48,6 +50,7 @@ function labs(app) {
     h('header.page-top', h('h2', 'Labs'), h('p', `${word(all.length)} small games. In each one you try the thing itself.`)),
     content.courses.map(course => [
       content.courses.length > 1 ? h('h3.labs-of', course.title) : null,
+      draftNote(course),
       h('div.labs', all.filter(l => l.topic.course === course).map(({ id, topic }) => {
         const meta = LABS[id];
         const r = store.state.labs[id];
@@ -103,36 +106,6 @@ function creator(app) {
       return h('button.clip-tile', { type: 'button', 'data-color': k.topic.color, onclick: () => app.openCard(k.id), class: store.state.seen[k.id] ? 'clip-tile seen' : 'clip-tile' },
         img, h('span', k.title), h('small', mmss(k.secs)));
     })));
-}
-
-export function appIcon(a, app, fresh) {
-  const b = h('button', { type: 'button', class: fresh ? 'icon-b fresh' : 'icon-b', onclick: () => app.show('app', a) },
-    h('span.icon-i', { style: { background: a.color, color: inkOn(a.color) } }, a.icon), h('small', a.name));
-  return b;
-}
-
-function home(app, arg) {
-  const { content, store } = app;
-  const { state } = store;
-  const at = content.topic(state.at?.topic) || content.topics[0];
-  const p = content.progress(at, state);
-  const ic = (name, label, color, ink, onclick) => h('button.icon-b', { type: 'button', onclick }, h('span.icon-i', { style: { background: color, color: ink } }, svg(icon[name])), h('small', label));
-  return h('div',
-    h('button.widget', { type: 'button', 'data-color': at.color, onclick: () => app.show('feed') },
-      h('span.widget-s', { html: sticker(at.sticker, { size: 86 }) }),
-      h('small', !state.started ? 'Start here' : p.part < 1 ? 'Keep going' : 'Finished'),
-      h('b', at.title),
-      h('span.widget-p', h('i', { style: { transform: `scaleX(${Math.max(.03, p.part)})` } }))),
-    h('div.icons',
-      ic('feed', 'Learn', '#F7AC08', '#0A0C14', () => app.show('feed')),
-      ic('topics', 'Lessons', '#6D4AE8', '#fff', () => app.show('topics')),
-      ic('labs', 'Labs', '#FF7A59', '#2A0E1E', () => app.show('labs')),
-      ic('you', 'You', '#17362E', '#9BE3B4', () => app.show('you')),
-      ic('studio', 'Studio', '#F5F3EE', '#C2410C', () => app.show('studio')),
-      ic('gear', 'Settings', '#3A4058', '#F5F3EE', () => app.show('prefs')),
-      h('a.icon-b', { href: 'https://zuabi.dev/' }, h('span.icon-i.wafer', svg(waferMark(60))), h('small', 'zuabi.dev')),
-      state.apps.map(a => appIcon(a, app, a.id === arg?.fresh)),
-      h('button.icon-b.ghosted', { type: 'button', onclick: () => app.playLab('build') }, h('span.icon-i', svg(icon.plus)), h('small', 'Build one'))));
 }
 
 function prefs(app) {
