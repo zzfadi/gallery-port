@@ -1,6 +1,7 @@
 // Loads the course files and turns them into the list of cards a feed shows.
 // What people see as a lesson is called a topic in the code. A topic lists its ideas, and most of its cards
 // teach or ask one of them. Progress, old questions and stickers all count ideas, never cards.
+import { LABS } from './labs/index.js';
 import { KEPT, inDays } from './store.js';
 
 const here = new URL('../', import.meta.url);
@@ -171,7 +172,7 @@ export class Content {
 
   /** What somebody meets the first time through. */
   minutes(topic) {
-    const secs = c => ({ quiz: 15, read: 15, lab: 150 }[c.type] || (c.end ? c.end - (c.start || 0) : c.secs) || 0);
+    const secs = c => ({ quiz: 15, read: 15, lab: 60 * LABS[c.lab]?.mins }[c.type] || (c.end ? c.end - (c.start || 0) : c.secs) || 0);
     return Math.max(1, Math.round(topic.cards.filter(c => !c.later && !c.extra).reduce((sum, c) => sum + secs(c), 0) / 60));
   }
 }

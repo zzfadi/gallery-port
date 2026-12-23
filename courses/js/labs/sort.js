@@ -14,7 +14,7 @@ const KNOW = [
 ];
 const LEARNED = [
   'It happens once: just ask. You explain it each time: a skill. The agent lacks a tool, and others want the same: a plugin. People look and decide on a screen: an app.',
-  'The agent reads only the description, and decides by it. Say when it’s needed, in general words, and what it isn’t for. A word out of one message only fits that one.',
+  'The agent decides by the name and the description alone. Say which tasks it’s for, and which not. Too wide, and it comes all the time. A word out of one message, and it fits only that one.',
   'Into the box goes what others need and can’t guess. What stays out: keys, folders that only you have, and other people’s data.',
 ];
 const RANK = ['Round 1 of 3', 'Round 2 of 3', 'Round 3 of 3'];
@@ -41,7 +41,7 @@ export default function (ctx) {
   async function one() {
     const six = people();
     await page('Start', [h('p.t-cap', RANK[0]), h('h2', 'What do they need?'),
-      h('p', 'Six people want something from you, and some of them think they know what it’s called. Decide what you build, or if you build anything at all.'),
+      h('p', 'Six people want something from you, and some of them think they know what it’s called. Decide what you build, or if you build anything at all. The smallest thing that does it is the right one.'),
       h('div.t-job', h('p.t-cap', 'What you know'), t.know(KNOW))]);
     const wrong = [];
     for (const [i, a] of six.entries()) {
@@ -72,12 +72,12 @@ export default function (ctx) {
     const w = WAKES[plays] || pick(WAKES);
     const on = new Set();
     const has = (m, tag) => m[2].split(' ').includes(tag);
-    const why = m => [...on].find(p => !p[2] && has(m, p[1]));
+    const why = m => [...on].find(p => !p[2] && has(m, p[1]))?.[0] || (has(m, 'name') && 'name');
     const came = m => !!why(m) && ![...on].some(p => p[2] && has(m, p[1]));
     const missed = m => m[1] !== came(m);
     const text = () => w.parts.filter(p => on.has(p)).map(p => p[0]).join(' ');
     const says = m => (came(m)
-      ? (m[1] ? 'It came.' : `It came, because of: ${why(m)[0]}`)
+      ? (m[1] ? 'It came.' : why(m) === 'name' ? 'It came, because of its name.' : `It came, because of: ${why(m)}`)
       : m[1] ? 'It stayed away. Nothing in the description fits.' : 'It stayed away.');
     const results = (all, two) => h(two ? 'ul.t-sum.two' : 'ul.t-sum', [...all.filter(missed), ...all.filter(m => !missed(m))].map(m => li(missed(m) ? 'harm' : 'good', `“${m[0]}”`, says(m))));
 
@@ -98,8 +98,8 @@ export default function (ctx) {
         return b;
       });
       paint();
-      return h('div.o-desk', h('div.o-head', h('p.t-cap', cap), h('h2', title), shown), h('div.t-sets.o-parts', rows),
-        tested?.length ? h('div.o-tested', h('p.t-cap', 'What went wrong in the test'), results(tested)) : null);
+      return h('div.t-desk', h('div.t-desk-a', h('p.t-cap', cap), h('h2', title), shown), h('div.t-sets.o-parts', rows),
+        tested?.length ? h('div.t-desk-b', h('p.t-cap', 'What went wrong in the test'), results(tested)) : null);
     });
 
     await page('Start', [h('p.t-cap', RANK[1]), h('h2', 'When does it wake up?'), h('p', w.brief),

@@ -1,5 +1,5 @@
 // The labs: what each one is called, how the phone is held, and where its code lives.
-// `wide`: always played sideways. `dense`: on a computer its text is as small as in the tool it shows.
+// `mins`: how long it takes. `wide`: always played sideways. `dense`: on a computer its text is as small as in the tool it shows.
 // A lab's module exports one function: (ctx) => stop. See README, "Add a lab".
 
 const wrap = (inner, box = '0 0 360 280') => `<svg viewBox="${box}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
@@ -10,6 +10,7 @@ export const LABS = {
     title: 'One swap',
     line: 'These agents fail at their job, each one because of a single part. Read what they did, and change that part.',
     short: 'Find the part that is wrong',
+    mins: 7,
     wide: false,
     dense: true,
     load: () => import('./swap.js'),
@@ -24,6 +25,7 @@ export const LABS = {
     title: 'The gate',
     line: 'An agent works for you and asks before each step. Allow what helps. Stop what would break something.',
     short: 'What may an agent do?',
+    mins: 6,
     wide: false,
     dense: true,
     load: () => import('./gate.js'),
@@ -38,6 +40,7 @@ export const LABS = {
     title: 'Skill, plugin or app?',
     line: 'People ask you for things, and often for the wrong one. Decide what they need, make it work, and pack it for others.',
     short: 'What do they really need?',
+    mins: 6,
     wide: false,
     dense: true,
     load: () => import('./sort.js'),
@@ -51,6 +54,7 @@ export const LABS = {
     title: 'Accept or reject',
     line: 'An AI reads invoices and calls for you, and it always sounds sure. Decide what goes out, and what it should remember.',
     short: 'It sounds sure. Is it right?',
+    mins: 6,
     wide: false,
     dense: true,
     load: () => import('./check.js'),
@@ -64,6 +68,7 @@ export const LABS = {
     title: 'Build version 1',
     line: 'Say what you want. Watch it get built, tested and fixed. Then it is an app on this phone.',
     short: 'Describe an app, get an app',
+    mins: 5,
     wide: false,
     load: () => import('./build.js'),
     art: wrap(`<g stroke="#2A0E1E" stroke-width="5" stroke-linejoin="round"><rect x="116" y="18" width="136" height="244" rx="26" fill="#3A1638"/><rect x="128" y="32" width="112" height="216" rx="16" fill="#FFFDF6"/>
@@ -78,6 +83,7 @@ export const LABS = {
     title: 'Conductor',
     line: 'One goal, twelve tasks, a few workers. Keep them busy, keep them apart, and answer the bell.',
     short: 'Run a crew without the mess',
+    mins: 6,
     wide: true,
     load: () => import('./conductor.js'),
     art: wrap(`<g stroke="#050A1C" stroke-width="5" stroke-linejoin="round"><rect x="28" y="24" width="304" height="190" rx="18" fill="#0B1A45"/>

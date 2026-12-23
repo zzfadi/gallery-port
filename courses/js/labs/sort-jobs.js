@@ -4,14 +4,14 @@
 //   fits     what they need: ask (nothing to build), skill, plugin or app. What they call it themselves is often wrong.
 //   the rest what comes of it if you do that instead
 // WAKES: { name, brief, parts, test, week }
-//   parts    [sentence, tag] of a description. A sentence that begins with “Not” has its tag in `not`, and keeps the skill asleep.
-//   test, week  [message, should the skill wake up, tags of what is in the message]
+//   parts    [sentence, tag] of a description. A third entry, 'not', means that it keeps the skill asleep. No tag: it says how, and not when.
+//   test, week  [message, should the skill wake up, tags of what is in the message]. `name`: the name of the skill alone is enough
 // BOXES: { brief, name, files }
 //   files    { file, shows, do, bad, why, real }. `do` is what fits: in, fix or out. `bad` says what the others would lead to;
 //            what is missing there does no harm.
 
 export const REAL = {
-  keys: ['It happens: in 2025, 24,008 keys lay in such files on public GitHub.', 'https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/'],
+  keys: ['A report from 2026 counted 24,008 keys in such files on public GitHub.', 'https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/'],
   length: ['The open standard for skills recommends less than 500 lines, and more files for the rest.', 'https://agentskills.io/specification'],
 };
 
@@ -54,7 +54,7 @@ export const ASKS = [
   },
   {
     who: 'Priya, support',
-    says: 'All 30 of us answer complaints. We want the same steps, and our help center at hand, in whatever agent each of us uses.',
+    says: 'All 30 of us answer complaints. We want the same steps, and a way into our help center, in whatever agent each of us uses.',
     fits: 'plugin',
     why: 'Steps, and a way into the help center, for 30 people with different agents: that’s a box with both in it.',
     ask: 'Thirty people explain the same thing thirty times.',
@@ -129,65 +129,65 @@ export const ASKS = [
 export const WAKES = [
   {
     name: 'release-notes',
-    brief: 'Mia’s skill is written. It lies next to 40 others. The agent sees only their descriptions, and by them it decides which one to fetch.',
+    brief: 'Mia’s skill is written. It lies next to 40 others. The agent sees only their names and descriptions, and by them it decides which one to fetch.',
     parts: [
       ['Helps with texts.', 'text'],
-      ['Writes release notes.', 'word'],
+      ['Short, friendly, the fixes at the end.', ''],
       ['Use it when somebody wants to tell customers what is new.', 'news'],
       ['Use it for all files in docs/.', 'docs'],
       ['Use it for “the thing for Thursday”.', 'copied'],
       ['Not for messages inside the team.', 'team', 'not'],
     ],
     test: [
-      ['Write the release notes for version 2.4.', true, 'text word news'],
+      ['Write the release notes for version 2.4.', true, 'text name news'],
       ['What do we tell customers about the new checkout?', true, 'text news'],
       ['Can you do the thing for Thursday? Like last time.', true, 'copied'],
-      ['What did we ship this month? Customers keep asking.', true, 'news'],
-      ['Release notes just for us: what broke in 2.4?', false, 'text word team'],
+      ['What did we ship this month? I want to tell our customers.', true, 'news'],
+      ['Release notes just for us: what broke in 2.4?', false, 'text name team'],
       ['Fix the typo in docs/setup.md.', false, 'text docs'],
       ['Make this mail to my landlord shorter.', false, 'text'],
       ['Which version are we on?', false, ''],
     ],
     week: [
       ['We’re live with 2.5. Write it up for our customers.', true, 'text news'],
-      ['Release notes, please. Same as always.', true, 'text word news'],
+      ['Release notes, please. Same as always.', true, 'text name news'],
       ['Two sentences for the newsletter: what’s new in 2.5?', true, 'text news'],
       ['I need the text for the app store, for the new version.', true, 'text news'],
       ['Can you move the thing for Thursday to Friday?', false, 'copied'],
-      ['Release notes for the team: what do we have to watch in 2.5?', false, 'text word team'],
+      ['Release notes for the team: what do we have to watch in 2.5?', false, 'text name team'],
       ['Rewrite docs/install.md, nobody understands it.', false, 'text docs'],
       ['Who is working on the thing for Thursday?', false, 'copied'],
     ],
   },
   {
     name: 'contract-check',
-    brief: 'Nora’s eleven steps are a skill now. It lies next to 40 others. The agent sees only their descriptions, and by them it decides which one to fetch.',
+    brief: 'Nora’s eleven steps are a skill now. It lies next to 40 others. The agent sees only their names and descriptions, and by them it decides which one to fetch.',
     parts: [
       ['Helps with legal questions.', 'legal'],
-      ['Checks contracts.', 'word'],
+      ['Eleven steps, always in the same order.', ''],
       ['Use it before somebody signs or agrees to something.', 'sign'],
       ['Use it for all PDFs.', 'pdf'],
       ['Use it for a “quick look”.', 'copied'],
       ['Not for contracts that are signed already.', 'old', 'not'],
     ],
     test: [
-      ['Check this contract before I sign it on Monday.', true, 'legal word sign'],
+      ['Check this contract before I sign it on Monday.', true, 'legal name sign'],
       ['Our new supplier sent their terms. Can I say yes?', true, 'legal sign'],
-      ['Quick look at this one? The landlord is waiting.', true, 'copied'],
+      ['Quick look, please? The landlord is waiting.', true, 'copied'],
       ['The freelancer wants my signature today. Anything odd in here?', true, 'legal sign'],
-      ['When does our contract with the gym end?', false, 'legal word old'],
+      ['Check when our contract with the gym ends.', false, 'legal name old'],
       ['Put the pages of this PDF in the right order.', false, 'pdf'],
       ['What does “liability” mean?', false, 'legal'],
       ['Which room is free at three?', false, ''],
     ],
     week: [
       ['They want an answer to this offer by noon. Can I agree?', true, 'legal sign'],
-      ['Check the contract with the printer, we want to sign on Tuesday.', true, 'legal word sign'],
+      ['Check the contract with the printer, we want to sign on Tuesday.', true, 'legal name sign'],
       ['Is there anything in this lease that I’ll regret?', true, 'legal sign'],
       ['The bank sent the papers for the loan. What do I have to know before I sign?', true, 'legal sign'],
       ['A quick look at my slides, please?', false, 'copied'],
-      ['Which of our contracts end this year?', false, 'legal word old'],
-      ['Quick look at the calendar: when are we all free?', false, 'copied'],
+      ['Check which of our contracts end this year.', false, 'legal name old'],
+      ['Make a picture out of this PDF.', false, 'pdf'],
       ['Do I have to pay this parking ticket?', false, 'legal'],
     ],
   },
@@ -199,11 +199,11 @@ export const BOXES = [
     brief: 'Priya’s plugin for complaints works on her computer. Now it goes to 30 colleagues. Look at each file that lies in her folder: does it go into the box?',
     done: '30 colleagues installed it',
     files: [
-      { file: 'plugin.json', shows: ['"name": "complaints",', '"keywords": ["complaint", "refund", "angry"]'], do: 'in', bad: { out: 'Without this file no agent can install the box.' }, why: 'It says what is in the box, and at which words the agent opens it.' },
+      { file: 'plugin.json', shows: ['"name": "complaints",', '"keywords": ["complaint", "refund", "angry"]'], do: 'in', bad: { out: 'Without this file Kiro can’t install the box.' }, why: 'It says what is in the box, and at which words the agent opens it.' },
       { file: 'skills/complaints/SKILL.md', shows: ['# A complaint, step by step', '1. Say what went wrong, in one sentence.'], do: 'in', bad: { out: 'The steps are missing. That’s what they wanted.' }, why: 'The steps are what they asked for.' },
       { file: 'mcp.json', shows: ['"url": "https://help.example.com/mcp",', '"HELP_CENTER_KEY": "hc_live_8Fk29xQm"'], do: 'fix', bad: { in: 'Priya’s key is with 30 people now, and with everybody who finds the box.', out: 'Not one agent gets into the help center.' }, why: 'The tool has to go in, and the key has to go out. “${HELP_CENTER_KEY}” stands there now, and each one puts in their own.', real: REAL.keys },
       { file: 'skills/complaints-old/SKILL.md', shows: ['# A complaint, step by step', '1. Apologize three times.'], do: 'out', bad: { in: 'Two skills for the same thing. Every other complaint gets the old steps.', fix: 'Two skills for the same thing, however good the old one is.' }, why: 'One thing, one skill. Otherwise the agent has to guess.' },
-      { file: 'scripts/report.sh', shows: ['cd /Users/priya/Desktop/support', 'python3 count.py > report.txt'], do: 'fix', bad: { in: 'On 30 computers: “No such folder”.', out: 'The report on Mondays is missing.' }, why: 'The folder is only on Priya’s computer. Now the script works from where it lies.' },
+      { file: 'scripts/report.sh', shows: ['# every Monday, for the team', 'cd /Users/priya/Desktop/support'], do: 'fix', bad: { in: 'On 30 computers: “No such folder”.', out: 'The report on Mondays is missing.' }, why: 'The folder is only on Priya’s computer. Now the script works from where it lies.' },
       { file: 'examples/complaints-2026.csv', shows: ['Maria Keller, 14 Elm Street, "Still no refund"', 'Jan Novak, 3 Mill Road, "Wrong size again"'], do: 'out', also: 'fix', bad: { in: '412 customers are in there, with their names and addresses.' }, why: 'Those are real people. Made-up examples do the same.' },
       { file: 'skills/our-tone/SKILL.md', shows: ['# How we sound', 'Short. Never “unfortunately”. No jokes.'], do: 'in', bad: { out: 'The answers have the right steps, and sound like a machine.' }, why: 'No agent can guess how you sound.' },
       { file: 'notes.md', shows: ['ask Tim why he hates the new form', 'talk to boss about raise (May?)'], do: 'out', bad: { in: '30 people know now that Priya wants a raise.', fix: 'You tidied up her notes. Nobody needs them.' }, why: 'Those are notes to herself.' },
@@ -214,10 +214,10 @@ export const BOXES = [
     brief: 'Two other law offices want to check contracts like Nora, so her skill becomes a plugin. Look at each file that lies in her folder: does it go into the box?',
     done: 'Two offices installed it',
     files: [
-      { file: 'plugin.json', shows: ['"name": "contract-check",', '"description": "Checks contracts before you sign."'], do: 'in', bad: { out: 'Without this file no agent can install the box.' }, why: 'It says what is in the box.' },
+      { file: 'plugin.json', shows: ['"name": "contract-check",', '"description": "Checks contracts before you sign."'], do: 'in', bad: { out: 'Without this file Kiro can’t install the box.' }, why: 'It says what is in the box.' },
       { file: '.env', shows: ['ARCHIVE_USER=nora', 'ARCHIVE_PASSWORD=Sunflower-77'], do: 'out', also: 'fix', bad: { in: 'Two offices have Nora’s password now, and so does everybody who finds the box.' }, why: 'Passwords stay at home. Each office has its own.', real: REAL.keys },
       { file: 'skills/contract-check/SKILL.md', shows: ['3. Look for dates that nobody can keep.', '4. Ask Nora if the price is normal.'], do: 'fix', bad: { in: 'At step 4, every agent in three offices asks for Nora.', out: 'The eleven steps are missing. That’s what they wanted.' }, why: 'Step 4 was only in Nora’s head. Now her price list is in there.' },
-      { file: 'mcp.json', shows: ['"archive": {', '  "url": "http://localhost:3000/mcp" }'], do: 'fix', bad: { in: '“localhost” means “this computer”. In the other offices nothing is running there.', out: 'The agents can’t look into the archive for older contracts.' }, why: 'It only worked on Nora’s own computer. Now the address of the archive is in there.' },
+      { file: 'mcp.json', shows: ['"archive": {', '  "url": "http://localhost:3000/mcp" }'], do: 'fix', bad: { in: '“localhost” means “this computer”. In the other offices nothing is running there.', out: 'The agents can’t look into the archive for older contracts.' }, why: 'It only worked on Nora’s own computer. Now each office puts in its own archive.' },
       { file: 'examples/lease-roth.pdf', shows: ['Lease between Adam Roth and', 'Elm Street Homes, signed 3 June 2026'], do: 'out', also: 'fix', bad: { in: 'A client’s contract lies in two other offices now.' }, why: 'That’s a client’s real contract. A made-up one explains it just as well.' },
       { file: 'skills/all-about-law/SKILL.md', shows: ['# Everything I know', '4,120 lines, 61,000 words'], do: 'out', also: 'fix', bad: { in: 'The agent fetches 61,000 words to answer a small question.' }, why: 'Too much at once. What the eleven steps need is in their own skill, and more could go into files that it opens only when needed.', real: REAL.length },
       { file: 'skills/contract-check/words.md', shows: ['“Best efforts”: means less than it sounds.', '“Time is of the essence”: one day late counts.'], do: 'in', bad: { out: 'The steps say “see words.md”, and there is no such file.' }, why: 'It’s Nora’s own experience, in a file that the skill opens when it needs it.' },
