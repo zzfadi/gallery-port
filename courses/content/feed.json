@@ -618,6 +618,15 @@
      "needs": [
       "dictate-your-prompt"
      ]
+    },
+    {
+     "id": "version-one",
+     "kind": "judgement",
+     "say": "Version 1 does one job from start to end, and everything else goes on a list.",
+     "needs": [
+      "pitched-out-loud"
+     ],
+     "take": "One job, from start to end. The rest goes on a list."
     }
    ],
    "cards": [
@@ -898,8 +907,76 @@
      "lab": "build",
      "uses": [
       "dictate-your-prompt",
-      "pitched-out-loud"
+      "pitched-out-loud",
+      "version-one"
      ]
+    },
+    {
+     "type": "read",
+     "id": "read-version-one",
+     "idea": "version-one",
+     "title": "What goes into version 1?",
+     "rows": [
+      [
+       "What the job needs",
+       "in, from start to end"
+      ],
+      [
+       "What makes it nicer",
+       "on the list"
+      ],
+      [
+       "“Might be useful”",
+       "on the list"
+      ]
+     ],
+     "text": "Of three ideas tested at Microsoft, about one helped, one changed nothing, and one made things worse. So use version 1 first, then open the list.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://hbr.org/2017/09/the-surprising-power-of-online-experiments",
+      "licence": "Own words, the numbers are from Ron Kohavi and Stefan Thomke, 2017"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-plants-version",
+     "idea": "version-one",
+     "q": "An app should remind you to water your plants. What goes into version 1?",
+     "options": [
+      "The plants, with photos and watering tips",
+      "The plants, the days and a reminder",
+      "The plants, and an account for each person"
+     ],
+     "right": 1,
+     "why": "That’s the whole job: it tells you when to water. The other two look like more, and neither of them reminds you of anything."
+    },
+    {
+     "type": "quiz",
+     "id": "q-five-more",
+     "idea": "version-one",
+     "later": true,
+     "q": "You describe version 1, and five more things come to mind. What do you do with them?",
+     "options": [
+      "I write them down for after version 1",
+      "I add them, it’s all one build anyway",
+      "I let the agent pick the best two"
+     ],
+     "right": 0,
+     "why": "Each one can break, before you know if the first job works. On a list they wait, and some of them you won’t miss."
+    },
+    {
+     "type": "quiz",
+     "id": "q-half-a-job",
+     "idea": "version-one",
+     "later": true,
+     "q": "Your bill splitter takes the total and the people. What each one pays comes in version 2. Good plan?",
+     "options": [
+      "Yes, version 1 should be small",
+      "Yes, if it looks good already",
+      "No, nobody can use it like that"
+     ],
+     "right": 2,
+     "why": "Small means one whole job, not half of one. Version 1 has to say what each one pays, even if it looks plain."
     },
     {
      "type": "embed",
@@ -921,7 +998,7 @@
      "type": "mission",
      "id": "do-describe-your-app",
      "title": "Your turn",
-     "text": "Sketch one small app you would use this week. Ask Kiro for version 1 only.",
+     "text": "Sketch one small app you would use this week, and ask Kiro for version 1 only. Then try it the way a careless person would.",
      "links": [],
      "where": "on your Mac"
     }
@@ -1514,6 +1591,20 @@
      "why": "It doesn’t know that it’s wrong, so it goes on. The other two stop and ask. Look at what they make while they work, and comment right away."
     },
     {
+     "type": "quiz",
+     "id": "q-three-parts",
+     "idea": "steer-with-a-comment",
+     "later": true,
+     "q": "Your guest list has a mistake. Which comment can the agent work with?",
+     "options": [
+      "I added Ana twice, and both stayed. One is enough",
+      "Something is odd with the names. Please check them",
+      "The list is broken, and yesterday it was still fine"
+     ],
+     "right": 0,
+     "why": "It says what you did, what happened and what should have happened. With the others, the agent can only guess."
+    },
+    {
      "type": "clip",
      "id": "m1-t2-04",
      "idea": "parallel-worktrees",
@@ -1696,6 +1787,49 @@
      ],
      "right": 1,
      "why": "You can place an order and see if it shows up. The other two are opinions, so a worker can call them done whenever it likes."
+    },
+    {
+     "type": "read",
+     "id": "read-careless",
+     "idea": "what-counts-as-done",
+     "title": "Try it the careless way",
+     "rows": [
+      [
+       "Leave a box empty",
+       "a line without a name appears"
+      ],
+      [
+       "Go below zero",
+       "it says “−1 people”"
+      ],
+      [
+       "Change it while it runs",
+       "it jumps back"
+      ],
+      [
+       "Go on after the end",
+       "it hangs"
+      ]
+     ],
+     "text": "The agent has tried the easy case. If something breaks, write what you did, what happened, and what should have.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://www.joelonsoftware.com/2000/11/08/painless-bug-tracking/",
+      "licence": "Own words, the three parts of a report are from Joel Spolsky, 2000"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-careless-try",
+     "idea": "what-counts-as-done",
+     "q": "Kiro says that your booking page works. Which try tells you the most?",
+     "options": [
+      "A table for two, tomorrow at seven",
+      "A table for nobody, yesterday",
+      "The same table again, on a bigger screen"
+     ],
+     "right": 1,
+     "why": "It has most likely tried the easy case itself. An empty box or a wrong day is what people really send, and what nobody thought of."
     },
     {
      "type": "quiz",
