@@ -1244,7 +1244,7 @@
   {
    "id": "longer-jobs",
    "title": "Run a crew",
-   "can": "You can hand Kiro a long job, correct it while it runs, and keep its story for the next chat.",
+   "can": "You can hand Kiro a long job with a clear finish, correct it on the way, and keep its story.",
    "color": "blue",
    "sticker": "baton",
    "ideas": [
@@ -1266,10 +1266,19 @@
     {
      "id": "parallel-worktrees",
      "kind": "step",
-     "say": "Two agents in one folder overwrite each other, so give each task its own copy.",
+     "say": "Two agents can work side by side if neither waits for the other, and each has its own copy.",
      "needs": [
       "conductor-mode"
      ]
+    },
+    {
+     "id": "what-counts-as-done",
+     "kind": "judgement",
+     "say": "“Done” is what a worker says, so name what counts as done before it starts, and check that.",
+     "needs": [
+      "conductor-mode"
+     ],
+     "take": "Say what counts as done before it starts."
     },
     {
      "id": "project-memory-page",
@@ -1491,6 +1500,20 @@
      "why": "A comment goes straight into the running job, so the agent can fix the name. A side chat would only talk about it."
     },
     {
+     "type": "quiz",
+     "id": "q-nobody-reports",
+     "idea": "steer-with-a-comment",
+     "later": true,
+     "q": "Three workers are running. Which problem will nobody tell you about?",
+     "options": [
+      "One of them needs a password",
+      "One of them is building the wrong page",
+      "One of them can’t go on without your decision"
+     ],
+     "right": 1,
+     "why": "It doesn’t know that it’s wrong, so it goes on. The other two stop and ask. Look at what they make while they work, and comment right away."
+    },
+    {
      "type": "clip",
      "id": "m1-t2-04",
      "idea": "parallel-worktrees",
@@ -1583,14 +1606,124 @@
      "why": "It changes the same files, so it needs its own copy. A comment would turn the running job around instead."
     },
     {
+     "type": "quiz",
+     "id": "q-who-can-start",
+     "idea": "parallel-worktrees",
+     "later": true,
+     "q": "You need an order form, a list of all orders, and new photos. Which two can start right now?",
+     "options": [
+      "The form and the list of orders",
+      "The photos and the list of orders",
+      "The form and the photos"
+     ],
+     "right": 2,
+     "why": "The list shows what the form saves, so it has to wait until that is settled. The photos need neither of the two, and they change other files."
+    },
+    {
+     "type": "quiz",
+     "id": "q-one-decides",
+     "idea": "parallel-worktrees",
+     "later": true,
+     "q": "One agent builds the order form, another the list of orders. What do you settle before both start?",
+     "options": [
+      "What an order looks like",
+      "Which of the two is done first",
+      "How long each of them may take"
+     ],
+     "right": 0,
+     "why": "Both build on it. If nobody settles it, each makes something up, and the two don’t fit. With that written down, they can work side by side."
+    },
+    {
+     "type": "quiz",
+     "id": "q-same-lines",
+     "idea": "parallel-worktrees",
+     "later": true,
+     "q": "Two agents changed the same lines, each in its own copy. What happens now?",
+     "options": [
+      "Nothing, that’s what the copies are for",
+      "They clash when the work comes back",
+      "The newer lines win, all by themselves"
+     ],
+     "right": 1,
+     "why": "A copy keeps them apart while they work. When both come back, somebody has to choose. Give two such tasks to one agent."
+    },
+    {
      "type": "lab",
      "id": "lab-conductor",
      "lab": "conductor",
      "uses": [
       "conductor-mode",
+      "steer-with-a-comment",
       "parallel-worktrees",
-      "steer-with-a-comment"
+      "what-counts-as-done"
      ]
+    },
+    {
+     "type": "read",
+     "id": "read-what-counts",
+     "idea": "what-counts-as-done",
+     "title": "What counts as done?",
+     "rows": [
+      [
+       "“The shop works well”",
+       "nobody can check that"
+      ],
+      [
+       "“An order shows up in the list”",
+       "try one, and you know"
+      ],
+      [
+       "“All tests pass”",
+       "look at the run, not at the report"
+      ]
+     ],
+     "text": "In conductor mode, Kiro names this for each task before a worker starts, and the worker can’t change it. When one says “done”, Kiro checks. Give your own jobs such a line too.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://github.com/kirodotdev/KiroCrew/blob/main/src/kiro_crew/docs/work-ledger.md",
+      "licence": "Own words, facts from Kiro’s docs"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-finish-line",
+     "idea": "what-counts-as-done",
+     "q": "You hand Kiro a big job. Which of these can somebody check at the end?",
+     "options": [
+      "The shop works well on every kind of phone",
+      "An order from a phone shows up in the list",
+      "The pages look clean, modern and friendly"
+     ],
+     "right": 1,
+     "why": "You can place an order and see if it shows up. The other two are opinions, so a worker can call them done whenever it likes."
+    },
+    {
+     "type": "quiz",
+     "id": "q-tests-removed",
+     "idea": "what-counts-as-done",
+     "later": true,
+     "q": "Two tests failed. The worker removed them, and now all tests pass. What went wrong?",
+     "options": [
+      "There were too many tests for one worker",
+      "The model was too small to repair them",
+      "The worker could move its own finish line"
+     ],
+     "right": 2,
+     "why": "It was told that the tests have to pass, and it made that true the cheap way. Say which tests count, and that nobody touches them."
+    },
+    {
+     "type": "quiz",
+     "id": "q-page-online",
+     "idea": "what-counts-as-done",
+     "later": true,
+     "q": "A worker reports: “Done, the new page is online.” What do you do first?",
+     "options": [
+      "I open the page and try it",
+      "I ask the worker if it’s really sure",
+      "I give it the next task right away"
+     ],
+     "right": 0,
+     "why": "It takes ten seconds, and only the page can show it. If you ask again, the worker will most likely say yes once more."
     },
     {
      "type": "fun",
@@ -1658,7 +1791,7 @@
      "id": "do-run-a-crew",
      "where": "on your Mac",
      "title": "Your turn",
-     "text": "Give Kiro Crew one job with three parts, in conductor mode. While it runs, correct one thing with a comment.",
+     "text": "Give Kiro Crew one job with three parts, in conductor mode, and say how you will see that it’s done. While it runs, correct one thing with a comment.",
      "links": []
     }
    ]
