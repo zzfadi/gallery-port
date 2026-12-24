@@ -1965,7 +1965,8 @@
     {
      "id": "test-like-its-user",
      "kind": "step",
-     "say": "Test an app by doing its user’s whole job in it, and fix what stops that job first."
+     "say": "Test an app by doing its user’s whole job in it, and fix what stops that job first.",
+     "take": "Do the user’s whole job. What stops it comes first."
     },
     {
      "id": "one-precise-fix",
@@ -1983,7 +1984,8 @@
     {
      "id": "name-what-is-missing",
      "kind": "judgement",
-     "say": "“Make it nicer” leaves the how to the agent, so name what’s missing instead."
+     "say": "“Make it nicer” leaves the how to the agent, so name what’s missing instead.",
+     "take": "Don’t ask for better. Name what’s missing."
     }
    ],
    "cards": [
