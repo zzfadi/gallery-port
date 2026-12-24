@@ -175,8 +175,8 @@ export const CASES = [
             ['The list can’t be trusted.', 'So it checked the whole list, and put it in order from A to Z. The days are all mixed up now.', set({ sort: 'name' })],
           ],
           next: [
-            ['After “Picked up” the list should say so too. Leave the rest as it is.'],
-            ['The list should always be up to date.', 'It loads the list again every three seconds, and each time it jumps back to the top.', set({ jump: true })],
+            ['After “Picked up” the list should say so too.'],
+            ['The list should always be up to date. Leave the rest as it is.', 'It loads the list again every three seconds, and each time it jumps back to the top.', set({ jump: true })],
             ['Make sure that nothing like this can happen again.', 'Now it asks “Are you sure?” each time somebody changes something.', ASKS],
           ],
           done: 'The list says “picked up” now, right after the tap. Nothing else has changed.',
@@ -277,7 +277,7 @@ export const CASES = [
             ['I can’t call anybody.', 'So it built a button that calls. The computer at the counter can’t call anybody.', app => ({ ...app, acts: [...app.acts, { name: 'Call', says: 'This computer can’t make calls.' }] })],
           ],
           next: [
-            ['Show the whole number, on two lines if it has to be. Leave the rest as it is.'],
+            ['Show the whole number, on two lines if it has to be.'],
             ['Make more room for the number.', 'It made room for it: the price is gone.', without('price')],
             ['Show the whole number, and put it where everybody sees it.', 'Now all the phone numbers are in the list, for everybody who stands at the counter.', set({ full: [['who', 'Owner'], ['phone', 'Phone']] })],
           ],
@@ -406,7 +406,7 @@ export const CASES = [
     people: [
       {
         name: 'Vera',
-        who: 'Vera, before the rehearsal',
+        who: 'Vera, before the show',
         job: 'Jonas borrows the red scarf until Saturday. Write it down, and then tell Jonas the day that its page says.',
         did: /page Red scarf\|(form\|)?did Lend it/,
         undone: 'You haven’t lent the scarf to Jonas.',
@@ -435,8 +435,8 @@ export const CASES = [
           ],
           next: [
             ['The page should say the day that I choose. Leave the rest as it is.'],
-            ['The page should say the right day, and nobody should be able to miss it.', 'Nobody can miss it now. You have to scroll for the rest of the page.', look('giant')],
-            ['The page should say the right day, and people should bring things back in time.', 'So it built reminders. Everybody who has a costume got three of them at once.', all(facts(list => [...list, ['sent', 'Reminders']]), each(t => (t.state ? { ...t, sent: '3 sent today' } : t)), act('Lend it', { set: { sent: '3 sent today' } }))],
+            ['The page should say the right day, and nobody should be able to miss it.', 'Nobody can miss it now. It’s bigger than everything else on the page, even the name of the scarf.', look('giant')],
+            ['The page should say the right day, and remind people in time.', 'So it built reminders. Everybody who has a costume got three of them at once.', all(facts(list => [...list, ['sent', 'Reminders']]), each(t => (t.state ? { ...t, sent: '3 sent today' } : t)), act('Lend it', { set: { sent: '3 sent today' } }))],
           ],
           done: 'The page says Saturday now, like Vera did. Nothing else has changed.',
         },
@@ -471,9 +471,9 @@ export const CASES = [
             ['“It’s back” deletes too much.', 'So now it deletes nothing. The robe is back, and its page still says: with Paul, until Friday.', act('It’s back', { clear: [] })],
           ],
           next: [
-            ['When something comes back, its note stays. Leave the rest as it is.'],
+            ['When something comes back, its note stays.'],
             ['Notes should stay, and everybody should see them right away.', 'All the notes are in the list now, with everything else that’s on the pages. Far fewer costumes fit on the screen.', set({ full: [['size', 'Size'], ['who', 'With'], ['until', 'Until'], ['note', 'Note']] })],
-            ['Notes should stay, whatever happens.', 'Now nobody can change a note. “Torn sleeve” will still be there when the sleeve has long been mended.', act('Write a note', { unless: 'note' })],
+            ['Notes should stay, whatever happens. Leave the rest as it is.', 'Now nobody can change a note. “Torn sleeve” will still be there when the sleeve has long been mended.', act('Write a note', { unless: 'note' })],
           ],
           done: 'The robe is back, and its page still says “Torn sleeve”. Nothing else has changed.',
         },

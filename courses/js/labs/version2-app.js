@@ -70,7 +70,7 @@ form { display: grid; gap: 13px; } form label, form > div { display: grid; gap: 
 .names .name { font-size: 1.36em; font-weight: 700; letter-spacing: -.012em; line-height: 1.12; } .names .lead { min-width: 0; font-weight: 400; font-size: .88em; color: var(--dim); }
 .huge .row { --text: 25px; --high: 84px; overflow-wrap: normal; } .huge .row .pic { width: 46px; height: 46px; font-size: 27px; } .huge .row .state { width: min-content; font-size: .8em; }
 .sizes .name b { font-weight: inherit; margin-left: .3em; }
-.shout .s1 .state { color: #d92d20; font-weight: 800; font-size: 1.12em; text-transform: uppercase; }
+.shout .s1 .state { color: #d92d20; font-weight: 800; font-size: 1.12em; text-transform: uppercase; } .huge.shout .s1 .state { font-size: .66em; }
 .off { color: var(--dim); } .off .pic { filter: grayscale(1); opacity: .5; } .off .name { font-weight: 400; }
 .strong .state { font-size: .85em; color: var(--dim); } .strong .s1 .state { padding: 5px 11px 6px; border-radius: 7px; background: #ffd400; color: #151515; font-size: 1.12em; font-weight: 800; }
 .colors .state { padding: 4px 9px 5px; border-radius: 7px; background: #d92d20; color: #fff; font-weight: 700; } .colors .s1 .state { background: #12924a; } .colors .s2 .state { background: #2563eb; }

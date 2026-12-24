@@ -43,7 +43,10 @@ export default function (ctx) {
   let turn = 0; // which app is open. The robot stops when there is another one
   function open(app, onSave) {
     turn++;
-    return b.open(smallApp(app), { title: name, onSave });
+    // whoever has just clicked in the app can still answer with a key. Escape leads out of the app, like out of a field
+    const onKey = key => (key === 'Escape' ? frame.el.blur() : ctx.key({ key }));
+    const frame = b.open(smallApp(app), { title: name, onSave, onKey });
+    return frame;
   }
   /** The robot does somebody's job in the app, for everybody to see. */
   async function walk(app, steps) {
@@ -201,7 +204,7 @@ export default function (ctx) {
     sum.slips += wrong.length;
     sound[wrong.length ? 'wrong' : 'right']();
     t.title('Round 3, a new chat', name);
-    t.facts(chat.knows, 'What it knows');
+    t.facts(chat.knows, 'Its memory');
     open(app);
     await ask('told', [h('h3', !wrong.length ? 'It had all that it needed.' : wrong.some(x => x.left) ? 'What you don’t say, the agent decides.' : 'What you bring, it uses.'),
       h('ul.t-sum', [...wrong, ...came.filter(x => !wrong.includes(x))].map(x => li(x.state, null, x.line)))], [['Go on', 'enter', 'main']]);
