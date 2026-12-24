@@ -304,5 +304,5 @@
 .v-mini figcaption { font-size: 14px; color: var(--gd); }
 @container (min-width: 540px) { .land .v-end { grid-template: auto 1fr / 1fr auto; gap: 14px 26px; } .land .v-both { grid-area: 1 / 2 / 3; grid-template-columns: repeat(2, clamp(120px, 24cqh + 70px, 240px)); } .land .t-sheet:has(.v-end) { --page: 940px; } }
 @container (max-width: 800px) { .land .v-both { grid-template-columns: 128px 128px; } }
-@container (max-width: 620px) { .land .v-both { grid-template-columns: 100px 100px; gap: 10px; } .land .v-end { gap: 12px 18px; } }
-@container (max-width: 345px) { .lab-version2 .t-title small { font-size: 12.5px; white-space: nowrap; } }
+@container (max-width: 620px) { .land .v-both { grid-template-columns: 100px 100px; gap: 10px; } .land .v-end { gap: 12px 18px; } .land [data-mode=write] .v-said { display: none; } }
+@container (max-width: 345px) { .lab-version2 .t-title small { font-size: 12.5px; white-space: nowrap; } .lab-version2 .t-title b { font-size: 15px; } }
