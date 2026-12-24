@@ -95,16 +95,15 @@ export const LABS = {
     title: 'Version 2',
     line: 'Use a small app like the people it’s for, and find what stops them. Repair that with one message each. Then make it good.',
     short: 'From very basic to a real app',
-    mins: 8,
+    mins: 10,
     wide: false,
     dense: true,
     load: () => import('./version2.js'),
     art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/>
-      <clipPath id="v2a"><rect x="38" y="38" width="136" height="204" rx="6"/></clipPath><clipPath id="v2b"><rect x="186" y="38" width="136" height="204" rx="13"/></clipPath>
-      <g clip-path="url(#v2a)" font-family="Figtree, sans-serif" font-size="14" fill="#33363E"><path fill="#fff" d="M38 38h136v204H38z"/><path fill="#E6E6E6" d="M38 38h136v32H38z"/><text x="46" y="59" font-weight="700">Lost &amp; Found at t…</text>
+      <g font-family="Figtree, sans-serif" font-size="14" fill="#33363E"><rect x="38" y="38" width="136" height="204" rx="6" fill="#fff"/><path fill="#E6E6E6" d="M38 70V44a6 6 0 0 1 6-6h124a6 6 0 0 1 6 6v26z"/><text x="46" y="59" font-weight="700">Lost &amp; Found at t…</text>
       <path d="M46 108h120M46 142h120M46 176h120M46 210h120" stroke="#C9CBD0" stroke-width="1.5"/><g font-weight="700"><text x="46" y="95">Thu</text><text x="46" y="129">Fri</text><text x="46" y="163">Sat</text><text x="46" y="197">Sun</text><text x="46" y="231">Sun</text></g>
       <text x="78" y="95">Umbrella</text><text x="78" y="129">Keys</text><text x="78" y="163">Backpack</text><text x="78" y="197">Purse</text><text x="78" y="231">Teddy bear</text></g>
-      <g clip-path="url(#v2b)" font-family="Figtree, sans-serif" fill="#13231C"><path fill="#F5F9F6" d="M186 38h136v204H186z"/><path fill="#14493A" d="M186 38h136v38H186z"/><text x="198" y="63" font-size="17" font-weight="700" fill="#fff">Lost &amp; Found</text>
+      <g font-family="Figtree, sans-serif" fill="#13231C"><rect x="186" y="38" width="136" height="204" rx="13" fill="#F5F9F6"/><path fill="#14493A" d="M186 76V51a13 13 0 0 1 13-13h110a13 13 0 0 1 13 13v25z"/><text x="198" y="63" font-size="17" font-weight="700" fill="#fff">Lost &amp; Found</text>
       <path d="M198 133h112M198 189h112" stroke="#D3DFD8" stroke-width="1.5"/><g font-size="22" font-weight="700"><text x="198" y="106">Keys</text><text x="198" y="162">Purse</text><text x="198" y="218">Teddy bear</text></g>
       <g font-size="14" fill="#5B6B63"><text x="198" y="123">Fri</text><text x="198" y="179">Sun</text><text x="198" y="235">Sun</text></g></g>`),
   },

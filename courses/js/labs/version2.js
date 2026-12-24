@@ -18,7 +18,7 @@ const LEARNED = [
 const TRYING = [
   'The app is real. Tap, type and save as much as you like.',
   'It isn’t pretty. There is something to say about every screen, and all of it is true.',
-  'What you want changed first costs a day. Until then they write on paper.',
+  'If something has to change first, that costs a day. Until then they write on paper.',
 ];
 const PARTS = ['tested', 'broke', 'next'];
 const CALLED = ['what you tested', 'what broke', 'what you want next'];
@@ -69,6 +69,7 @@ export default function (ctx) {
       h('div.t-job', cap('The rules'), t.know(TRYING))]);
     t.facts(TRYING, 'The rules');
     const report = [];
+    const tries = []; // what was done in the app, each time
     let { things } = it.app;
     for (const [n, p] of it.people.entries()) {
       // Everybody finds what the one before has left there. Only what this job is about is as it was.
@@ -85,20 +86,25 @@ export default function (ctx) {
         said = yes ? '' : await choose('comment', h('h3', 'What has to change first?'), says.map(s => [s, s]), true);
       }
       if (over) return;
+      tries.push(went);
       const good = said === (p.fine ? '' : p.says[0]);
-      const did = p.did.test(went);
-      mark(good);
-      if (!good && !p.fine) walk(appFor(it, n), p.walk);
-      report.push(li(good ? 'good' : 'harm', p.name, p.fine ? 'Version 1 was good enough.' : p.stops));
-      await ask('told', p.fine
-        ? [h('h3', good ? 'It’s good enough.' : 'True, and it can wait.'), h('p', good ? (did ? p.fine[0] : p.undone) : p.fine[1])]
-        : [h('h3', good ? `That’s what stops ${p.name}.` : said ? 'True, but it isn’t what comes first.' : 'It breaks off.'), h('p', p.harm, good || did ? null : ` ${p.undone}`)],
-      [[n < 2 ? 'Next person' : 'Go on', 'enter', 'main']]);
+      const did = tries.some(x => p.did.test(x));
+      const guess = good && !did;
+      mark(good && did);
+      if (p.fine ? !did : !good || !did) walk(appFor(it, n), p.walk); // whoever hasn't seen it sees it now
+      report.push(li(guess ? 'lost' : good ? 'good' : 'harm', p.name, `${guess ? 'A guess. ' : ''}${p.fine ? 'Version 1 was good enough.' : p.stops}`));
+      const title = guess ? 'Right, but it was a guess.'
+        : p.fine ? (good ? 'It’s good enough.' : 'True, and it can wait.')
+          : good ? `That’s what stops ${p.name}.` : said ? 'True, but it isn’t what comes first.' : `${p.name} gets stuck.`;
+      const text = p.fine ? (guess ? p.undone : p.fine[good ? 0 : 1]) : guess ? `${p.undone} ${p.harm}` : did ? p.harm : `${p.harm} ${p.undone}`;
+      await ask('told', [h('h3', title), h('p', text)], [[n < 2 ? 'Next person' : 'Go on', 'enter', 'main']]);
       if (over) return;
     }
     b.clear();
-    const right = report.filter(x => x.dataset.state === 'good').length;
-    await page('Next round', [cap(RANK[0]), h('h2', right === 3 ? 'You judged all three right' : `You judged ${right ? `${right} of three` : 'none of them'} right`),
+    const [guesses, right] = ['lost', 'good'].map(state => report.filter(x => x.dataset.state === state).length);
+    const hits = ['none of them', 'one of three', 'two of three', 'all three'][guesses + right];
+    const how = guesses + right === 1 ? 'it was a guess' : !right ? 'only by guessing' : guesses === 1 ? 'one was a guess' : 'two were guesses';
+    await page('Next round', [cap(RANK[0]), h('h2', guesses ? `${hits[0].toUpperCase()}${hits.slice(1)} right, but ${how}` : `You judged ${hits} right`),
       h('p.t-learned', LEARNED[0]), h('ul.t-sum', report), link(REAL.user)]);
   }
 
@@ -189,7 +195,7 @@ export default function (ctx) {
       });
       return h('div.t-desk',
         h('div.t-desk-a', cap(`${RANK[2]}, the next day`), h('h2', 'What do you bring?'),
-          h('p', `${chat.who} says: “${chat.says}” You open a new chat, and ask for a better list. Which of these notes does it need for that?`),
+          h('p', `${chat.who} says: “${chat.says}” You open a new chat, and ask for a better list. Which of these six notes does it need for that?`),
           h('div.t-job', cap('What it knows from its memory'), t.know(chat.knows))),
         h('div.t-sets.v-notes', rows));
     });
@@ -232,7 +238,7 @@ export default function (ctx) {
   function mini(label, app) {
     const frame = appFrame(smallApp(app), { title: label });
     const place = h('div', { inert: true }, frame.el);
-    const sized = new ResizeObserver(() => { frame.el.style.transform = `scale(${place.clientWidth / 375})`; });
+    const sized = new ResizeObserver(() => { frame.el.style.transform = `scale(${place.clientWidth / 410})`; });
     sized.observe(place);
     return { el: h('figure.v-mini', place, h('figcaption', label)), stop() { sized.disconnect(); frame.dispose(); } };
   }

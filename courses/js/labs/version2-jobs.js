@@ -3,13 +3,15 @@
 //
 // app      the spec for version2-app.js, as it is without a mistake
 // people   three, one after the other. { name, who, job, did, undone, walk, proof, says, leaves } and
-//          did     what the app has written down when somebody has done the whole job. If not, `undone` says what was left out
+//          did     what the app has written down when somebody has done the whole job. If not, `undone` says what was left out, and
+//                  the right answer was a guess
 //          walk    the job once more, as steps for the robot in harness.js. After the repair `proof` holds, and before it doesn’t
 //          says    four comments, and all of them are true. If something stops the job, the first one says it
 //          leaves  what the job changes in the app’s data. The next person finds it there
 //          fine    for whom version 1 is good enough: what comes of saying so, and of a comment
 //          wrong   for the others: puts the mistake into the app. `harm` is what it leads to, `stops` the same in a few words
 //          message what to write: three wordings for each part, the good one first, and `done`, what the good message leads to.
+//                  The good one must not stand out: it is the longest in about every third of them, and no more
 //                  [wording, what comes of it, what it does to the app]. If the first part is wrong, the mistake stays
 // chat     the next day, in a new chat. { who, says, knows, notes }. A note is { text, from, need, with, without }:
 //          what comes of it if you bring it, and if you don’t, each [line, change]
@@ -96,7 +98,7 @@ export const CASES = [
         who: 'Nora, in the morning',
         job: 'Somebody calls: blue goggles, lost on Sunday. Find them, and put the name on them: Lena.',
         did: /page Blue goggles\|(form\|)?did Put a name on it/,
-        undone: 'But you never put the name on the goggles, so you couldn’t know.',
+        undone: 'You never put the name on the goggles, so you couldn’t know.',
         walk: [{ tap: 'Blue goggles' }, { tap: 'Put a name on it' }, { type: 'Lena', into: 'Whose is it?' }, { tap: 'Save' }],
         proof: { see: 'For Lena' },
         says: [
@@ -130,7 +132,7 @@ export const CASES = [
           tested: [
             ['As Ben I wrote down a new jacket with its place, saved it, and opened its page.'],
             ['As Ben I opened the pages of a few things and compared them.', 'It opened the backpack and the keys. Their pages say where they were found, so it saw no mistake.'],
-            ['I went through the whole app as Ben, from the first screen to the last.', 'It went through the app too, with the things that were there. All of it was fine, so it saw no mistake.'],
+            ['I went through the whole app as Ben, every page and every button, from the first screen to the last.', 'It went through the app too, with the things that were there. All of it was fine, so it saw no mistake.'],
           ],
           broke: [
             ['The page says “today”, but not where the jacket was found.'],
@@ -140,7 +142,7 @@ export const CASES = [
           next: [
             ['Show the place there, like with the other things. Leave the rest as it is.'],
             ['Show the place there, and tidy up what you see on the way.', 'On the way it saw the search, and tidied it away.', set({ search: '' })],
-            ['Show the place there, and everywhere else where it could help.', 'Now it’s also in the list, for every single thing. Far fewer of them fit on the screen.', set({ full: [['day', 'Found'], ['where', 'Where']] })],
+            ['Show the place everywhere it could help. Leave the rest as it is.', 'Now it’s also in the list, for every single thing. Far fewer of them fit on the screen.', set({ full: [['day', 'Found'], ['where', 'Where']] })],
           ],
           done: 'The page says it now: changing room 2. Nothing else has changed.',
         },
@@ -150,7 +152,7 @@ export const CASES = [
         who: 'Ida, after lunch',
         job: 'Somebody comes for the red backpack. Hand it over. After that nobody should look for it on the shelf any more.',
         did: /page Red backpack\|did Picked up\|.*list/,
-        undone: 'You didn’t go back to the list after that.',
+        undone: 'You haven’t handed the backpack over and gone back to the list.',
         walk: [{ tap: 'Red backpack' }, { tap: 'Picked up' }, { tap: 'Back to the list' }],
         proof: { see: 'Red backpack picked up' },
         says: [
@@ -201,7 +203,7 @@ export const CASES = [
         says: 'I read the day first, every time. But what I’m looking for is the thing.',
         ways: [
           ['In each row the thing is the biggest text. The day stands below it, small and gray.', 'The thing comes first now, and the day is still there for those who need it.', look('names')],
-          ['The day isn’t so important. Make the rows clearer.', 'You left the how open, so it took the day out. “Lost on Sunday?” Nobody can tell any more.', set({ lead: '' })],
+          ['The day isn’t so important. Make the rows clearer, so that the list looks like a good app.', 'You left the how open, so it took the day out. “Lost on Sunday?” Nobody can tell any more.', set({ lead: '' })],
           ['Make everything bigger, so that I can read it from here.', 'You said how, but not what’s missing. Everything is bigger, the day is still in front, and only a few rows fit on the screen.', look('huge')],
         ],
       },
@@ -209,7 +211,7 @@ export const CASES = [
         says: 'And twice I’ve walked to the shelf for something that had been picked up.',
         ways: [
           ['What has been picked up goes to the end of the list, in gray.', 'What’s here is on top now. The rest is still there if somebody asks.', set({ last: 1 })],
-          ['Show more clearly what has been picked up.', 'You left the how open. Now it’s the loudest thing in the list, and it still stands between the others.', look('shout')],
+          ['Show more clearly what has been picked up, so that nobody can overlook it any more.', 'You left the how open. Now it’s the loudest thing in the list, and it still stands between the others.', look('shout')],
           ['What has been picked up doesn’t have to be there any more.', 'It deleted all of it. An hour later somebody asks who came for the red backpack.', only(t => t.state !== 1)],
         ],
       },
@@ -269,7 +271,7 @@ export const CASES = [
           tested: [
             ['As Mara I opened the blue bike, because I had to call the owner.'],
             ['As Mara I opened a bike, because I had to call the owner.', 'It opened the red one. That number is short, and all of it was there. So it saw no mistake.'],
-            ['As Mara I clicked through the pages for a while.', 'It clicked through a few pages too. All the numbers there were short, so it saw no mistake.'],
+            ['As Mara I clicked through the pages for a while, and looked closely at each one.', 'It clicked through a few pages too. All the numbers there were short, so it saw no mistake.'],
           ],
           broke: [
             ['The number stops after “+44 20 79”.'],
@@ -279,7 +281,7 @@ export const CASES = [
           next: [
             ['Show the whole number, on two lines if it has to be.'],
             ['Make more room for the number.', 'It made room for it: the price is gone.', without('price')],
-            ['Show the whole number, and put it where everybody sees it.', 'Now all the phone numbers are in the list, for everybody who stands at the counter.', set({ full: [['who', 'Owner'], ['phone', 'Phone']] })],
+            ['Show the whole number where everybody sees it. Leave the rest as it is.', 'Now all the phone numbers are in the list, for everybody who stands at the counter.', set({ full: [['who', 'Owner'], ['phone', 'Phone']] })],
           ],
           done: 'The whole number is there: +44 20 7946 0958. Nothing else has changed.',
         },
@@ -289,7 +291,7 @@ export const CASES = [
         who: 'Jo, on a busy day',
         job: 'Somebody comes for the red city bike. Is it ready, and what does it cost? Then hand it over, so that it’s off the list of bikes in the shop.',
         did: /page Red city bike\|did Picked up/,
-        undone: 'But you never handed the bike over, so you couldn’t know.',
+        undone: 'You never handed the bike over, so you couldn’t know.',
         walk: [{ tap: 'Red city bike' }, { tap: 'Picked up' }, { tap: 'Back to the list' }],
         proof: { see: 'Red city bike picked up' },
         says: [
@@ -323,7 +325,7 @@ export const CASES = [
           tested: [
             ['As Pit I ticked off the brakes of the green bike, went to the list, and opened it again.'],
             ['As Pit I opened the green bike and ticked off the brakes.', 'It did just that. The tick was there, so it saw no mistake. It never left the page.'],
-            ['As Pit I worked with the green bike all morning.', 'It couldn’t do that, so it opened the green bike and looked at it. All was in its place.'],
+            ['As Pit I worked with the green bike all morning, in the workshop, with my gloves on and no break.', 'It couldn’t do that, so it opened the green bike and looked at it. All was in its place.'],
           ],
           broke: [
             ['The tick was gone.'],
@@ -333,7 +335,7 @@ export const CASES = [
           next: [
             ['A tick stays until somebody takes it away. Leave the rest as it is.'],
             ['Ticks should stay, and what’s done should be out of the way.', 'What’s ticked off disappears. When the bike gets picked up, nobody can say what was done to it.', set({ hides: true })],
-            ['Ticks should stay. Make sure that nothing gets lost.', 'Now it asks “Are you sure?” at every single tick.', ASKS],
+            ['Make sure that no tick ever gets lost. Leave the rest as it is.', 'Now it asks “Are you sure?” at every single tick.', ASKS],
           ],
           done: 'The tick is still there when Pit comes back. Nothing else has changed.',
         },
@@ -354,18 +356,18 @@ export const CASES = [
     },
     looks: [
       {
-        says: 'Everybody asks me the same thing: is it ready? I have to search each row for that word.',
+        says: 'Everybody asks me: is it ready? I have to search each row for that word.',
         ways: [
           ['“Ready” is the strongest thing in the row, black on yellow. The rest stays as it is.', 'Jo looks up once and sees which ones are ready.', look('strong')],
           ['Give every state a color of its own, so that people see the difference.', 'You said how, but not what’s missing. Now everything shines, and “ready” is one color of three.', look('colors')],
-          ['Make the list clearer.', 'You left open what’s missing. It put a frame around each row, and “ready” is as small as before.', look('boxes')],
+          ['Make the list clearer and more modern, so that it looks good when people see it.', 'You left open what’s missing. It put a frame around each row, and “ready” is as small as before.', look('boxes')],
         ],
       },
       {
         says: 'And the bikes for today are somewhere between all the others.',
         ways: [
-          ['First the bikes for today, under the heading “Today”. Below them all the others.', 'Today’s bikes are on top now, and Pit still finds the rest below.', set({ group: ['due', 'today', 'Today', 'Later'] })],
-          ['Sort the list better.', 'You left the how open. It sorted the bikes by price.', set({ sort: 'price' })],
+          ['First the bikes for today, under the heading “Today”. Below them all the others.', 'Today’s bikes are on top now, and Pit still finds the rest below.', set({ group: ['due', 'today', 'Today', 'All the others'] })],
+          ['Sort the list better, so that it makes sense for everybody who works with it.', 'You left the how open. It sorted the bikes by price.', set({ sort: 'price' })],
           ['Show only what I need today.', 'The others are gone from the list. At noon somebody asks about the cargo bike, and Jo can’t find it.', only(t => t.due === 'today')],
         ],
       },
@@ -435,7 +437,7 @@ export const CASES = [
           ],
           next: [
             ['The page should say the day that I choose. Leave the rest as it is.'],
-            ['The page should say the right day, and nobody should be able to miss it.', 'Nobody can miss it now. It’s bigger than everything else on the page, even the name of the scarf.', look('giant')],
+            ['Nobody should be able to miss the right day. Leave the rest as it is.', 'Nobody can miss it now. It’s bigger than everything else on the page, even the name of the scarf.', look('giant')],
             ['The page should say the right day, and remind people in time.', 'So it built reminders. Everybody who has a costume got three of them at once.', all(facts(list => [...list, ['sent', 'Reminders']]), each(t => (t.state ? { ...t, sent: '3 sent today' } : t)), act('Lend it', { set: { sent: '3 sent today' } }))],
           ],
           done: 'The page says Saturday now, like Vera did. Nothing else has changed.',
@@ -462,7 +464,7 @@ export const CASES = [
         message: {
           tested: [
             ['As Ugo I wrote “torn sleeve” on the robe, tapped “It’s back”, and read its page.'],
-            ['As Ugo I wrote “torn sleeve” on the robe, and read its page.', 'It did just that, and the note was there. It never tapped “It’s back”.'],
+            ['As Ugo I opened the robe, wrote “torn sleeve” on it, saved that, and read its page once more.', 'It did just that, and the note was there. It never tapped “It’s back”.'],
             ['As Ugo I tapped “It’s back” on the robe, and read its page.', 'It did just that. The robe was free, as it should be. It hadn’t written a note before.'],
           ],
           broke: [
@@ -483,7 +485,7 @@ export const CASES = [
         who: 'Luis, during the show',
         job: 'Act two needs a hat in size L that’s free. Find one, and write “act two” on it, so that nobody takes it.',
         did: /page Bowler hat\|(form\|)?did Write a note/,
-        undone: 'But you never wrote on the bowler hat, so you couldn’t know.',
+        undone: 'You never wrote on the bowler hat, so you couldn’t know.',
         walk: [{ type: 'hat', into: 'Search' }, { tap: 'Bowler hat' }, { tap: 'Write a note' }, { type: 'Act two', into: 'What should the next one know?' }, { tap: 'Save' }],
         proof: { see: 'Note Act two' },
         says: [
@@ -514,7 +516,7 @@ export const CASES = [
         says: 'I need what’s free, and I have to read each row to its very end.',
         ways: [
           ['What’s free comes first. What’s lent stands below it, in gray.', 'Luis looks at the top of the list, and that’s it. The rest is still there if somebody asks.', set({ last: 1 })],
-          ['Make it easier to see what’s free.', 'You left the how open. It put a small green dot behind it. The rows are where they were.', look('dots')],
+          ['Make it easier to see what’s free, for me and for everybody else.', 'You left the how open. It put a small green dot behind it. The rows are where they were.', look('dots')],
           ['What’s lent doesn’t have to be in the list.', 'It deleted all of it. After the show Vera asks who has the top hat, and nobody can tell.', only(t => t.state !== 1)],
         ],
       },
@@ -523,7 +525,7 @@ export const CASES = [
         ways: [
           ['Each row shows the size, right behind the name and just as big.', 'Luis sees the size before running.', all(set({ tail: 'size' }), look('sizes'))],
           ['Put everything into the list that’s on the page.', 'You said how, but not what’s missing. Each row has up to five lines now, and the size is one of them.', set({ full: [['rail', 'Where'], ['size', 'Size'], ['who', 'With'], ['until', 'Until'], ['note', 'Note']] })],
-          ['Make everything bigger.', 'You said how, but not what’s missing. Everything is bigger, and the size still isn’t there.', look('huge')],
+          ['Make everything bigger, so that I can read it while I run.', 'You said how, but not what’s missing. Everything is bigger, and the size still isn’t there.', look('huge')],
         ],
       },
     ],

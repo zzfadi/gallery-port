@@ -299,8 +299,8 @@
 @container (max-width: 800px) { .land .lab-version2 :is(.t-opts button, .v-said, .t-sum) { font-size: 15px; line-height: 1.3; } .land .v-said { padding: 5px 11px 6px; } .land .lab-version2 .t-body { gap: 7px; } .land .lab-version2 .t-title b { font-size: 15.5px; } }
 .v-notes .t-set { padding-block: 7px; } .v-notes small { display: block; margin: 1px 0 0; white-space: normal; font-size: 14px; }
 .v-end { display: grid; gap: 13px; } .v-end > :first-child { display: grid; gap: 4px; }
-.v-both { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 470px; }
-.v-mini { margin: 0; display: grid; gap: 6px; } .v-mini > div { position: relative; aspect-ratio: 375 / 590; overflow: hidden; border-radius: 10px; background: #fff; } .v-mini iframe { position: absolute; left: 0; top: 0; width: 375px; height: 590px; border: 0; transform-origin: 0 0; }
+.v-both { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; max-width: 470px; }
+.v-mini { margin: 0; display: grid; gap: 6px; } .v-mini > div { position: relative; aspect-ratio: 410 / 645; overflow: hidden; border-radius: 10px; background: #fff; } .v-mini iframe { position: absolute; left: 0; top: 0; width: 410px; height: 645px; border: 0; transform-origin: 0 0; }
 .v-mini figcaption { font-size: 14px; color: var(--gd); }
 @container (min-width: 540px) { .land .v-end { grid-template: auto 1fr / 1fr auto; gap: 14px 26px; } .land .v-both { grid-area: 1 / 2 / 3; grid-template-columns: repeat(2, clamp(120px, 24cqh + 70px, 240px)); } .land .t-sheet:has(.v-end) { --page: 940px; } }
 @container (max-width: 800px) { .land .v-both { grid-template-columns: 128px 128px; } }
