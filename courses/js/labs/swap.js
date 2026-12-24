@@ -183,7 +183,7 @@ export default function (ctx) {
       stars: slips < 3 ? 3 : slips < 8 ? 2 : 1,
       title: slips ? `${plural(runs, 'run')} for eight agents` : 'Eight agents, eight runs',
       lines: [
-        `The large model alone would have fixed ${big ? `${big} of the six that failed` : 'none of the six that failed'}.`,
+        `The large model alone would have fixed ${['none', 'one', 'two', 'three', 'four', 'five', 'six'][big]} of the six that failed.`,
         'The same model with another harness or another tool is a different agent. So when one fails, read what it did first, and then change one part.',
       ],
       note: slips ? `${plural(runs, 'run')} for eight agents` : 'Eight agents, eight runs',
