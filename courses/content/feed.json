@@ -1599,7 +1599,7 @@
       "The list is broken, and yesterday it was still fine"
      ],
      "right": 0,
-     "why": "It says what you did, what happened and what should have happened. With the others, the agent can only guess."
+     "why": "It says what you did, what you saw, and what you want instead. With the others, the agent can only guess."
     },
     {
      "type": "clip",
@@ -1808,11 +1808,11 @@
        "it hangs"
       ]
      ],
-     "text": "The agent has tried the easy case. If something breaks, write what you did, what happened, and what should have.",
+     "text": "The agent has tried the easy case. If something breaks, write what you did and what you saw.",
      "credit": {
       "by": "Fadi Zuabi",
       "source": "https://www.joelonsoftware.com/2000/11/08/painless-bug-tracking/",
-      "licence": "Own words, the three parts of a report are from Joel Spolsky, 2000"
+      "licence": "Own words, what belongs in a report is from Joel Spolsky, 2000"
      }
     },
     {
@@ -2019,12 +2019,12 @@
      "idea": "test-like-its-user",
      "q": "Kiro built an order app for your bakery. How do you test it?",
      "options": [
-      "I open every page and look at it",
+      "I check how it looks on my phone and laptop",
       "I take an order, bake it and hand it over",
       "I ask Kiro if everything works"
      ],
      "right": 1,
-     "why": "That’s the whole job, from the first screen to the last. A page can look right and still lose the order on the way to the next one."
+     "why": "That’s the whole job, from the first screen to the last. An app can look good everywhere and still lose the order on the way."
     },
     {
      "type": "read",
@@ -2059,6 +2059,20 @@
      ],
      "right": 2,
      "why": "With that bill the vet can’t finish the job, because the money is wrong. The other two are ugly or slow, but the work gets done.",
+     "later": true
+    },
+    {
+     "type": "quiz",
+     "id": "q-good-enough",
+     "idea": "test-like-its-user",
+     "q": "You did the whole job in your new app. It works, but two headings are ugly. What now?",
+     "options": [
+      "I fix the headings first",
+      "Its user starts with it today",
+      "I do the whole job again, to be sure"
+     ],
+     "right": 1,
+     "why": "The job gets done, so each day without the app is a day lost. And its user will soon tell you what matters more than two headings.",
      "later": true
     },
     {
@@ -2106,18 +2120,18 @@
      "idea": "one-precise-fix",
      "q": "You tried your booking app. Which message gets you further?",
      "options": [
-      "Great work! Please go over the whole app once more",
+      "Great work! Please check the whole app again",
       "I entered 3 pm, and the list says 3 am. Please fix that",
-      "The times are wrong. And add a login, a map and reminders"
+      "The times are wrong. And add a login and a map"
      ],
      "right": 1,
-     "why": "It says what you tried, what came out, and one thing to do. The first leaves the search to Kiro, and in the third the mistake is one of four jobs."
+     "why": "It says what you tried, what came out, and one thing to do. The first leaves the search to Kiro, and in the third the mistake is one of three jobs."
     },
     {
      "type": "read",
      "id": "read-three-parts",
      "idea": "one-precise-fix",
-     "title": "Why the three parts work",
+     "title": "Why three parts?",
      "rows": [
       [
        "“I opened an X-ray from the chart”",
@@ -2132,11 +2146,11 @@
        "Kiro knows when it’s done"
       ]
      ],
-     "text": "Write what you saw, and copy the error if there is one. What you think is broken inside is a guess. If it’s wrong, Kiro may repair the wrong part.",
+     "text": "Write what you saw, and copy the error. What’s broken inside is only your guess, and a wrong guess sends Kiro to the wrong part.",
      "credit": {
       "by": "Fadi Zuabi",
       "source": "https://www.chiark.greenend.org.uk/~sgtatham/bugs.html",
-      "licence": "Own words, what you saw before what you guess is from Simon Tatham, 1999"
+      "licence": "Own words, the idea is from Simon Tatham, 1999"
      }
     },
     {
@@ -2179,7 +2193,7 @@
      "wide": "media/v/m1-notes-to-a-new-chat.mp4",
      "more": [
       "Here’s a mistake I almost made. I’d worked things out in two chats, and then I opened a brand new one to build in. It had none of that. A new chat starts with what Kiro saved to memory, but it doesn’t see your other open chats.",
-      "So I copied the answers from those two into the new one, and built there. The other way is Fork: it copies a whole chat into a new one."
+      "So I copied the answers from those two into the new one, asked it to write down what we’d learned, and built there. The other way is Fork: it copies a whole chat into a new one."
      ],
      "take": "Build in the one chat that has it all.",
      "voice": "clone",
@@ -2322,16 +2336,16 @@
     },
     {
      "type": "quiz",
-     "id": "q-boring-poster",
+     "id": "q-poster-date",
      "idea": "name-what-is-missing",
-     "q": "Your flea market poster looks boring. What do you write to Kiro?",
+     "q": "People keep asking for the date, although it’s on your poster. What do you tell Kiro?",
      "options": [
       "Make it look more professional",
-      "Nobody finds the date. Make it the biggest thing",
-      "Make five more, and take the best one"
+      "Take brighter colors and a bolder font",
+      "Make the date the biggest thing on it"
      ],
-     "right": 1,
-     "why": "It names what’s missing, so Kiro can do it, and you can see if it’s there. “Professional” and “the best” leave that to Kiro."
+     "right": 2,
+     "why": "That’s what was missing, and you can see at once if it’s done. Brighter and bolder change everything, and the date can still get lost in it."
     },
     {
      "type": "quiz",
