@@ -6,7 +6,7 @@
   "by": "Fadi",
   "classic": "https://zuabi.dev/kiro/",
   "classicDone": "kiro-course2.done",
-  "pitch": "Six lessons, one skill each. You start with an empty Mac and end with your own app.",
+  "pitch": "Seven lessons, one skill each. You start with an empty Mac and end with your own app.",
   "can": "You can describe an app, let Kiro build it, and stay in charge of what it does and what it costs.",
   "credit": {
    "by": "Fadi Zuabi",
@@ -1956,6 +1956,461 @@
    ]
   },
   {
+   "id": "basic-to-real",
+   "title": "From very basic to a real app",
+   "can": "You can take a first version, find what stops its user, and get to a real app one message at a time.",
+   "color": "mint",
+   "sticker": "pumpkin",
+   "ideas": [
+    {
+     "id": "test-like-its-user",
+     "kind": "step",
+     "say": "Test an app by doing its user’s whole job in it, and fix what stops that job first."
+    },
+    {
+     "id": "one-precise-fix",
+     "kind": "step",
+     "say": "After a test, write what you tested, what broke, and the one thing you want next.",
+     "needs": [
+      "test-like-its-user"
+     ]
+    },
+    {
+     "id": "bring-your-notes",
+     "kind": "step",
+     "say": "A new chat doesn’t see your other open chats, so bring it the answers that it needs."
+    },
+    {
+     "id": "name-what-is-missing",
+     "kind": "judgement",
+     "say": "“Make it nicer” leaves the how to the agent, so name what’s missing instead."
+    }
+   ],
+   "cards": [
+    {
+     "type": "clip",
+     "id": "m1-test-like-its-user",
+     "idea": "test-like-its-user",
+     "title": "Test it like its user",
+     "hook": "My app looked good, until I tested it like a dentist.",
+     "src": "media/vv/m1-test-like-its-user.mp4",
+     "secs": 30.9,
+     "poster": "media/p/m1-test-like-its-user.webp",
+     "wide": "media/v/m1-test-like-its-user.mp4",
+     "more": [
+      "I used the first version of my dental app the way a dentist would: today’s schedule, the patients, a chart, and then the images. The patients are made up, but the screens worked, and it all looked good.",
+      "Then I opened an X-ray. “We could not load this X-ray.” You only find that if you go as far as your user does.",
+      "Apart from that it was in a good state, so the next step was clear: a real dentist should take a look."
+     ],
+     "take": "Do the whole job, the way its user would.",
+     "voice": "clone",
+     "frame": {
+      "clear": [
+       0.082,
+       0.903
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-bakery-job",
+     "idea": "test-like-its-user",
+     "q": "Kiro built an order app for your bakery. How do you test it?",
+     "options": [
+      "I open every page and look at it",
+      "I take an order, bake it and hand it over",
+      "I ask Kiro if everything works"
+     ],
+     "right": 1,
+     "why": "That’s the whole job, from the first screen to the last. A page can look right and still lose the order on the way to the next one."
+    },
+    {
+     "type": "read",
+     "id": "read-what-stops",
+     "idea": "test-like-its-user",
+     "title": "What stops the job?",
+     "rows": [
+      [
+       "The X-ray doesn’t open",
+       "the dentist is stuck, so this comes first"
+      ],
+      [
+       "The list is slow",
+       "annoying, but the job gets done"
+      ],
+      [
+       "The logo is old",
+       "goes on the list"
+      ]
+     ],
+     "text": "Do the whole job once, with made-up data that has everything real data has. Write down all you notice. Then ask of each thing: could the person still finish?"
+    },
+    {
+     "type": "quiz",
+     "id": "q-what-comes-first",
+     "idea": "test-like-its-user",
+     "q": "You tried your vet’s new app. All three are true. What do you tell Kiro first?",
+     "options": [
+      "The photo of the dog is upside down",
+      "The list of animals takes a while",
+      "The bill leaves out the medicine"
+     ],
+     "right": 2,
+     "why": "With that bill the vet can’t finish the job, because the money is wrong. The other two are ugly or slow, but the work gets done.",
+     "later": true
+    },
+    {
+     "type": "quiz",
+     "id": "q-made-up-patients",
+     "idea": "test-like-its-user",
+     "q": "Your app for a dentist has no patients yet. Who do you test it with?",
+     "options": [
+      "Made-up patients with visits, notes and X-rays",
+      "Three real patients, so that the test counts",
+      "Nobody yet, the empty screens are enough"
+     ],
+     "right": 0,
+     "why": "Patients like that get you as far as the dentist will go. Real people’s X-rays don’t belong in an app that you’re still testing.",
+     "later": true
+    },
+    {
+     "type": "clip",
+     "id": "m1-one-precise-fix",
+     "idea": "one-precise-fix",
+     "title": "One precise fix",
+     "hook": "One reply, three parts: tested, broke, and what comes next.",
+     "src": "media/vv/m1-one-precise-fix.mp4",
+     "secs": 30.5,
+     "poster": "media/p/m1-one-precise-fix.webp",
+     "wide": "media/v/m1-one-precise-fix.mp4",
+     "more": [
+      "After the test I wrote one reply. “I updated the app, looked around”: that’s what I tested. “Some issues with viewing the images”: that’s what broke. And next I wanted much more data, and realistic.",
+      "It isn’t pretty, but Kiro knows what I saw and what I want now. Compare that with “make it better”."
+     ],
+     "take": "What you tested, what broke, and one thing next.",
+     "voice": "clone",
+     "frame": {
+      "clear": [
+       0.082,
+       0.871
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-three-pm",
+     "idea": "one-precise-fix",
+     "q": "You tried your booking app. Which message gets you further?",
+     "options": [
+      "Great work! Please go over the whole app once more",
+      "I entered 3 pm, and the list says 3 am. Please fix that",
+      "The times are wrong. And add a login, a map and reminders"
+     ],
+     "right": 1,
+     "why": "It says what you tried, what came out, and one thing to do. The first leaves the search to Kiro, and in the third the mistake is one of four jobs."
+    },
+    {
+     "type": "read",
+     "id": "read-three-parts",
+     "idea": "one-precise-fix",
+     "title": "Why the three parts work",
+     "rows": [
+      [
+       "“I opened an X-ray from the chart”",
+       "Kiro can do the same"
+      ],
+      [
+       "“It says: We could not load this X-ray”",
+       "Kiro sees what you saw"
+      ],
+      [
+       "“Make it open there”",
+       "Kiro knows when it’s done"
+      ]
+     ],
+     "text": "Write what you saw, and copy the error if there is one. What you think is broken inside is a guess. If it’s wrong, Kiro may repair the wrong part.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://www.chiark.greenend.org.uk/~sgtatham/bugs.html",
+      "licence": "Own words, what you saw before what you guess is from Simon Tatham, 1999"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-saw-or-guess",
+     "idea": "one-precise-fix",
+     "q": "Your address book loses people. Which message helps Kiro the most?",
+     "options": [
+      "I saved Tom, closed the app, and Tom was gone",
+      "The database is broken. Please build a new one",
+      "Saving isn’t safe. Please make it safer"
+     ],
+     "right": 0,
+     "why": "Kiro can do the same and watch it happen. “The database is broken” is a guess, and if it’s wrong, you lose time and maybe the people you still have.",
+     "later": true
+    },
+    {
+     "type": "quiz",
+     "id": "q-one-next",
+     "idea": "one-precise-fix",
+     "q": "After a test you want a repair, a new page and other colors. What goes into your next message?",
+     "options": [
+      "All three, so that Kiro sees the whole plan",
+      "The colors, because they’re quick",
+      "The repair. The rest waits on my list"
+     ],
+     "right": 2,
+     "why": "Then you see right away if the repair worked. If three things change at once and something new breaks, you can’t tell which of them did it.",
+     "later": true
+    },
+    {
+     "type": "clip",
+     "id": "m1-notes-to-a-new-chat",
+     "idea": "bring-your-notes",
+     "title": "Bring your notes to a new chat",
+     "hook": "A new chat can’t see your other chats. Bring your notes.",
+     "src": "media/vv/m1-notes-to-a-new-chat.mp4",
+     "secs": 23,
+     "poster": "media/p/m1-notes-to-a-new-chat.webp",
+     "wide": "media/v/m1-notes-to-a-new-chat.mp4",
+     "more": [
+      "Here’s a mistake I almost made. I’d worked things out in two chats, and then I opened a brand new one to build in. It had none of that. A new chat starts with what Kiro saved to memory, but it doesn’t see your other open chats.",
+      "So I copied the answers from those two into the new one, and built there. The other way is Fork: it copies a whole chat into a new one."
+     ],
+     "take": "Build in the one chat that has it all.",
+     "voice": "clone",
+     "frame": {
+      "clear": [
+       0.082,
+       0.819
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-new-chat-knows",
+     "idea": "bring-your-notes",
+     "q": "You open a new chat in Kiro Crew. What does it know already?",
+     "options": [
+      "What I wrote in my other open chats",
+      "What Kiro saved to its memory",
+      "Nothing at all"
+     ],
+     "right": 1,
+     "why": "It starts with Kiro’s memory: what you like, your projects, and what it learned. What you worked out in another open chat isn’t there, so bring it along."
+    },
+    {
+     "type": "read",
+     "id": "read-which-chat",
+     "idea": "bring-your-notes",
+     "title": "Which chat knows what?",
+     "rows": [
+      [
+       "A new chat",
+       "Kiro’s memory, but none of your open chats"
+      ],
+      [
+       "A fork",
+       "the whole conversation so far"
+      ],
+      [
+       "A side chat",
+       "reads along, and its answers stay out"
+      ]
+     ],
+     "text": "New work gets a new chat, a second way gets a fork, and a question gets a side chat. Copy in the answers that a new chat needs, not the whole talk.",
+     "credit": {
+      "by": "Fadi Zuabi",
+      "source": "https://kiro.dev/docs/crew/chat/sessions/",
+      "licence": "Own words, facts from Kiro’s docs"
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-two-answers",
+     "idea": "bring-your-notes",
+     "q": "One chat settled the colors, another the prices. Now a new one should build the page. What do you do?",
+     "options": [
+      "I just start, it sees the other two",
+      "I copy both answers into the new chat",
+      "I copy both chats over, every message"
+     ],
+     "right": 1,
+     "why": "It needs the two answers, not the way you got there. By itself it sees neither of the two chats.",
+     "later": true
+    },
+    {
+     "type": "quiz",
+     "id": "q-second-way",
+     "idea": "bring-your-notes",
+     "q": "You planned a party in a long chat. Now you want to try a cheaper plan, too. What do you open?",
+     "options": [
+      "A fork of that chat",
+      "A new chat",
+      "A side chat"
+     ],
+     "right": 0,
+     "why": "The fork knows the whole plan and goes its own way. A new chat has never heard of the party, and a side chat is for a question.",
+     "later": true
+    },
+    {
+     "type": "lab",
+     "id": "lab-version2",
+     "lab": "version2",
+     "uses": [
+      "test-like-its-user",
+      "one-precise-fix",
+      "bring-your-notes",
+      "name-what-is-missing"
+     ]
+    },
+    {
+     "type": "clip",
+     "id": "m1-make-it-nice-not-a-plan",
+     "idea": "name-what-is-missing",
+     "title": "“Make it really nice” is not a plan",
+     "hook": "I asked for something really nice. I got two pasted pictures.",
+     "src": "media/vv/m1-make-it-nice-not-a-plan.mp4",
+     "secs": 25,
+     "poster": "media/p/m1-make-it-nice-not-a-plan.webp",
+     "wide": "media/v/m1-make-it-nice-not-a-plan.mp4",
+     "more": [
+      "The Halloween corner of my dental app was very basic, so I asked Kiro to remake it: take a person’s picture and their X-ray, and make a spooky photo out of them. It could be a filter, I said, or Kiro’s AI, or any of that. Just make it really nice.",
+      "I got the X-ray laid on top of the photo. Two pictures, no AI at all. I’d left the how open, so Kiro picked for me."
+     ],
+     "take": "What you leave open, the agent decides.",
+     "voice": "clone",
+     "frame": {
+      "clear": [
+       0.082,
+       0.848
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     }
+    },
+    {
+     "type": "clip",
+     "id": "m1-name-what-is-missing",
+     "idea": "name-what-is-missing",
+     "title": "Name what’s missing",
+     "hook": "Second try, better picture. I named what the first one missed.",
+     "src": "media/vv/m1-name-what-is-missing.mp4",
+     "secs": 37.8,
+     "poster": "media/p/m1-name-what-is-missing.webp",
+     "wide": "media/v/m1-name-what-is-missing.mp4",
+     "more": [
+      "For the second try I didn’t ask for a better picture. I said what was missing. A completely new interface, with a Halloween theme, 3D and pumpkins. A skill and a model that make the picture. And a clean start: remove the old one, with all its data.",
+      "That became Pumpkin Parlour. It still needs work, but it’s along the lines of what I wanted."
+     ],
+     "take": "Don’t ask for better. Name what’s missing.",
+     "voice": "clone",
+     "frame": {
+      "clear": [
+       0.082,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true
+     }
+    },
+    {
+     "type": "quiz",
+     "id": "q-boring-poster",
+     "idea": "name-what-is-missing",
+     "q": "Your flea market poster looks boring. What do you write to Kiro?",
+     "options": [
+      "Make it look more professional",
+      "Nobody finds the date. Make it the biggest thing",
+      "Make five more, and take the best one"
+     ],
+     "right": 1,
+     "why": "It names what’s missing, so Kiro can do it, and you can see if it’s there. “Professional” and “the best” leave that to Kiro."
+    },
+    {
+     "type": "quiz",
+     "id": "q-pasted-pictures",
+     "idea": "name-what-is-missing",
+     "q": "I asked for a spooky portrait and got two pictures on top of each other. What went wrong?",
+     "options": [
+      "I’d left open how to make it",
+      "The model was too small for pictures",
+      "I hadn’t said that it should look good"
+     ],
+     "right": 0,
+     "why": "I’d said that a filter would do, as long as it’s really nice. The second time I named the theme, the skill and the model, and got close to what I wanted.",
+     "later": true
+    },
+    {
+     "type": "quiz",
+     "id": "q-wedding-speech",
+     "idea": "name-what-is-missing",
+     "q": "Kiro’s draft for your wedding speech is fine, but not good. What do you write?",
+     "options": [
+      "Make it more touching, and a bit funnier",
+      "Try again, and take more time for it",
+      "The boat trip isn’t in it. Start with that"
+     ],
+     "right": 2,
+     "why": "Only you know what’s missing, so say it. “More touching” means something else to everyone.",
+     "later": true
+    },
+    {
+     "type": "quiz",
+     "id": "q-wrong-idea",
+     "idea": "name-what-is-missing",
+     "q": "The first try isn’t a bit off, it’s the wrong idea. What do you ask for?",
+     "options": [
+      "Small repairs, one after the other",
+      "Once more, maybe it works this time",
+      "Take it out, and build it the way I describe now"
+     ],
+     "right": 2,
+     "why": "Repairs keep the wrong idea alive. I had Kiro remove the old portrait with all its data, and told it what the new one needs.",
+     "later": true
+    },
+    {
+     "type": "fun",
+     "id": "m2-pp",
+     "title": "Pumpkin Parlour",
+     "hook": "Why a dental app has a Halloween portrait booth.",
+     "src": "vv/m2-pp.mp4",
+     "secs": 22.6,
+     "poster": "media/p/m2-pp.webp",
+     "wide": "v/m2-pp.mp4",
+     "more": [
+      "Because we built Dental Crew for Kiroween, it has Pumpkin Parlour: a seasonal portrait booth with its own pumpkin-artist agent. It turns a smile photo and an X-ray into a playful keepsake.",
+      "It runs while you keep working in another tab. I tested it live on my own photo on a clean Mac."
+     ],
+     "take": "Fun features are a good test of your platform.",
+     "voice": "clone",
+     "frame": {
+      "clear": [
+       0.083,
+       0.906
+      ],
+      "back": "#0a0b10",
+      "titled": true,
+      "voiced": true
+     }
+    },
+    {
+     "type": "mission",
+     "id": "do-basic-to-real",
+     "where": "on your Mac",
+     "title": "Your turn",
+     "text": "Open version 1 of your own app, and do its user’s whole job in it. Then send Kiro one message: what you tested, what broke, and the one thing you want next.",
+     "links": []
+    }
+   ]
+  },
+  {
    "id": "xray-to-claim",
    "title": "The AI drafts, you decide",
    "can": "You can plan an app where the AI drafts, a person decides, and Kiro runs the agents.",
@@ -2237,31 +2692,6 @@
      ],
      "right": 0,
      "why": "The app and the intelligence are separate. You plug in the new model, and the pages and the back end stay."
-    },
-    {
-     "type": "fun",
-     "id": "m2-pp",
-     "title": "Pumpkin Parlour",
-     "hook": "Why a dental app has a Halloween portrait booth.",
-     "src": "vv/m2-pp.mp4",
-     "secs": 22.6,
-     "poster": "media/p/m2-pp.webp",
-     "wide": "v/m2-pp.mp4",
-     "more": [
-      "Because we built Dental Crew for Kiroween, it has Pumpkin Parlour: a seasonal portrait booth with its own pumpkin-artist agent. It turns a smile photo and an X-ray into a playful keepsake.",
-      "It runs while you keep working in another tab. I tested it live on my own photo on a clean Mac."
-     ],
-     "take": "Fun features are a good test of your platform.",
-     "voice": "clone",
-     "frame": {
-      "clear": [
-       0.083,
-       0.906
-      ],
-      "back": "#0a0b10",
-      "titled": true,
-      "voiced": true
-     }
     },
     {
      "type": "clip",
