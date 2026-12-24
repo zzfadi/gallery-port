@@ -48,6 +48,16 @@ export const STICKERS = {
       <g fill="#0A0C14"><circle cx="30" cy="46" r="1.9"/><circle cx="36.5" cy="46" r="1.9"/><circle cx="52.5" cy="27" r="1.6"/><circle cx="57.5" cy="27" r="1.6"/><circle cx="90" cy="61" r="1.8"/><circle cx="96" cy="61" r="1.8"/><circle cx="73" cy="86" r="2"/><circle cx="79.5" cy="86" r="2"/></g>
       <path d="M36 88L86 37" stroke="#0A0C14" stroke-width="8" stroke-linecap="round"/><path d="M38 86L85 38" stroke="#F5F3EE" stroke-width="3.6" stroke-linecap="round"/><circle cx="33" cy="91" r="10.5" fill="#0A0C14"/><circle cx="30" cy="88" r="3" fill="#4B5270"/>`,
   },
+  // one half is still a sketch, the other one is done
+  pumpkin: {
+    edge: '<path d="M60 35c10-6 24-4 30 4 14 2 22 16 20 32-2 20-14 32-28 31-6 5-16 5-22 1-6 4-16 4-22-1C24 103 12 91 10 71 8 55 16 41 30 39c6-8 20-10 30-4z"/><path d="M54 37c2-10-1-15-7-19l13-6c6 6 8 15 6 25z"/>',
+    art: `<path d="M60 35c10-6 24-4 30 4 14 2 22 16 20 32-2 20-14 32-28 31-6 5-16 5-22 1-6 4-16 4-22-1C24 103 12 91 10 71 8 55 16 41 30 39c6-8 20-10 30-4z" fill="#FFFDF6"/><path d="M54 37c2-10-1-15-7-19l13-6v25z" fill="#FFFDF6"/>
+      <g fill="none" stroke="#0C2A20" stroke-linecap="round" stroke-linejoin="round"><path d="M60 35c-10-6-24-4-30 4-14 2-22 16-20 32 2 20 14 32 28 31 6 5 16 5 22 1M55 33c1-8-2-12-8-15l13-6" stroke-width="2.8" stroke-dasharray="5 5.4"/>
+      <path d="M46 34C33 48 32 88 43 104" stroke-width="1.8" stroke-dasharray="2 5" opacity=".6"/><path d="M51 66 39 54l-9 14zM60 68l-6 9h6M60 84l-7 4-6-5-7 4-9-9c4 15 16 21 29 21" stroke-width="2.2"/></g>
+      <path d="M60 12c6 6 8 15 6 25h-6z" fill="#2F7D4F"/><path d="M60 35c10-6 24-4 30 4 14 2 22 16 20 32-2 20-14 32-28 31-6 5-16 5-22 1z" fill="#F58A1F"/>
+      <path d="M74 34c13 14 14 54 3 70M91 40c10 15 10 45-2 60" stroke="#D2650B" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <path d="M69 66l12-12 9 14zM60 68l6 9h-6zM60 84l7 4 6-5 7 4 9-9c-4 15-16 21-29 21z" fill="#FFE066" stroke="#5A2503" stroke-width="3" stroke-linejoin="round"/>`,
+  },
 };
 
 const GOLD = '<stop offset="0" stop-color="#ffe3a6"/><stop offset=".32" stop-color="#d1931f"/><stop offset=".5" stop-color="#ffcf6b"/><stop offset=".68" stop-color="#a86e12"/>';

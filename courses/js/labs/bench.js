@@ -18,7 +18,9 @@ export function bench() {
     const { clientWidth: w, clientHeight: tall } = el;
     if (!w || !tall) return;
     const k = Math.min(1, Math.max(LEAST, tall / TALL));
-    Object.assign(phone.style, { width: `${Math.min(410, w / k)}px`, height: `${tall / k}px`, transform: `translateX(-50%) scale(${k})` });
+    const wide = Math.min(410, w / k);
+    // It stands in the middle, on a whole pixel. Between two of them its edges and its text get blurred.
+    Object.assign(phone.style, { left: `${Math.round((w - wide * k) / 2)}px`, width: `${wide}px`, height: `${tall / k}px`, transform: `scale(${k})` });
   });
   sized.observe(el);
 
@@ -33,11 +35,12 @@ export function bench() {
     el,
     place,
     clear,
-    /** An app to try. */
+    /** An app to try. The robot can work in it too. */
     open(html, options) {
       clear();
       live = appFrame(html, options);
       place.append(live.el);
+      return live;
     },
     /** The end of what has been written so far. */
     code(all) {

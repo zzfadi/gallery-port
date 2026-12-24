@@ -13,6 +13,7 @@
 #phone[data-color=paper], [data-color=paper] { --bg: #EFE9DC; --fg: #171A24; --soft: #4c4a43; --pop: #C73E0F; --popink: #FFFDF6; --deep: #DFD7C4; --line: rgba(23, 26, 36, .2); --glow: #e8d8b0; }
 #phone[data-color=coral], [data-color=coral] { --bg: #FF7A59; --fg: #2A0E1E; --soft: #4d1b2c; --pop: #3A1638; --popink: #FFE9E1; --deep: #F0623F; --line: rgba(42, 14, 30, .26); --glow: #ff7a59; }
 [data-color=night] { --bg: #232A44; --fg: #F5F3EE; --soft: #B7BCCB; --line: rgba(245, 243, 238, .24); }
+#phone[data-color=mint], [data-color=mint] { --bg: #9FE3C4; --fg: #0C2A20; --soft: #24493B; --pop: #0F3D2E; --popink: #E9FBF3; --deep: #84D3B0; --line: rgba(12, 42, 32, .24); --glow: #6fe0b0; }
 #phone[data-color=blue], [data-color=blue] { --bg: #1D3FA8; --fg: #FFFFFF; --soft: #d3ddfb; --pop: #9CC2FF; --popink: #06123A; --deep: #142E80; --line: rgba(255, 255, 255, .24); --glow: #5b8cff; }
 
 .panes { position: absolute; inset: 0; }

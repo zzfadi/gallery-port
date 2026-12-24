@@ -87,7 +87,7 @@ node tools/check-course.mjs content/feed.json --before /tmp/live.json
 
 **`course`** has a `title`, a `pitch`, what you `can` do after it, `by` (a first name, for the line about the voice), and three things that count for every card unless the card says otherwise: `credit` (`by`, `source`, `licence`), `filmed` (the month, like `2026-11`) and `checked` (the day somebody last made sure it is all still true, at most six months ago).
 
-**`lessons`** are shown in the order of the file. Each has an `id`, a `title`, what you `can` do after it, a `color` (`violet`, `yellow`, `forest`, `paper`, `coral`, `blue`), a `sticker` (see `js/art.js`), its `ideas` and its `cards`.
+**`lessons`** are shown in the order of the file. Each has an `id`, a `title`, what you `can` do after it, a `color` (`violet`, `yellow`, `forest`, `paper`, `coral`, `blue`, `mint`), a `sticker` (see `js/art.js`), its `ideas` and its `cards`.
 
 **`ideas`** have an `id`, the sentence they `say`, a `kind` (`fact`, `difference`, `step`, `judgement`) and `needs`, the ideas somebody should have met before. The last card of a lesson lists them, each in one short line: its `take`, or else the `take` of its first clip.
 
@@ -123,7 +123,7 @@ A `src` like `vv/m2-a1.mp4` is a file on the media bucket. One that starts with 
 ## Add a lab
 
 1. Describe it in `js/labs/index.js`: `title`, `line`, `short`, `mins` (how long it takes), `wide`, `dense`, `art` (an SVG) and `load`. A lab with `wide: true` is always played sideways. Any other lab stays upright on a phone, and lies down on a computer, where that makes it much bigger. `dense: true` is for a lab that looks like a real tool: on a computer it gets more room, so its text is as small as it is there.
-2. Write the module it loads. It exports one function that gets `ctx` and returns a function that stops it. `js/labs/tool.js` is the frame that all six labs share, and it lays itself out both ways:
+2. Write the module it loads. It exports one function that gets `ctx` and returns a function that stops it. `js/labs/tool.js` is the frame that all seven labs share, and it lays itself out both ways:
 
 ```js
 import { h } from '../util.js';

@@ -15,6 +15,59 @@ function find(parts, name, fields) {
   return by(l => l === want) || by(l => l.startsWith(want)) || by(l => l.includes(want)) || by(l => l.length > 2 && want.includes(l)) || (fields && set.length === 1 ? set[0] : null);
 }
 
+const crash = frame => (frame.errors.length ? `The app crashed: ${frame.errors[0]}` : '');
+
+/**
+ * The robot's hand in an app that is open: does one step, and answers with what went wrong, or with nothing.
+ * A step is { tap }, { type, into }, { see }, { hide } or { wait }. finger(x, y, tap) shows where the hand is.
+ */
+export function hand(frame, { finger, pace = 1, stopped = () => false } = {}) {
+  /** Looks until what it wants is there. A slow computer needs longer for everything, so it gives up only when nothing on the
+      screen has changed for a while. */
+  const watch = async want => {
+    let seen = await frame.ask('look');
+    const began = performance.now();
+    let changed = began;
+    while (!seen.late && !want(seen) && !crash(frame) && !stopped()) {
+      const now = performance.now();
+      if (now - changed > 1800 || now - began > 4500) break;
+      await wait(120);
+      const next = await frame.ask('look');
+      if (next.text !== seen.text) changed = performance.now();
+      seen = next;
+    }
+    return seen;
+  };
+
+  return async s => {
+    if (s.wait) { await wait(Math.min(2500, +s.wait || 0)); return ''; }
+    const typing = s.type !== undefined;
+    const name = typing ? s.into : s.tap;
+    const says = (text, texts) => list(texts).find(t => plain(text).includes(plain(t)));
+    const { parts = [], text = '', late } = await watch(now => {
+      if (name !== undefined) return find(now.parts || [], name, typing);
+      return s.see !== undefined ? says(now.text, s.see) !== undefined : says(now.text, s.hide) === undefined;
+    });
+    if (late) return 'The app stopped answering.';
+    if (name !== undefined) {
+      const part = find(parts, name, typing);
+      if (!part) return `There is no ${typing ? 'box' : 'button'} called ${quote(name)}. I can see: ${parts.filter(p => field(p) === typing).map(p => quote(p.label)).slice(0, 8).join(', ') || 'none'}.`;
+      const at = await frame.ask('where', { i: part.i });
+      finger?.(at.x, at.y, false);
+      await wait(150 * pace);
+      finger?.(at.x, at.y, true);
+      await frame.ask(typing ? 'type' : 'tap', { i: part.i, value: String(s.type ?? '') });
+      await wait(110 * pace);
+      return '';
+    }
+    if (s.see !== undefined) {
+      return says(text, s.see) !== undefined ? '' : `The screen should say ${list(s.see).slice(0, 3).map(quote).join(' or ')}. It says: ${quote(text.slice(0, 60))}`;
+    }
+    const bad = says(text, s.hide);
+    return bad === undefined ? '' : `The screen says ${quote(bad)}.`;
+  };
+}
+
 export const OPENS = 'It opens without an error';
 export const FITS = 'It fits on a phone';
 
@@ -39,56 +92,10 @@ export async function testApp(html, checks, { place, on = {}, pace = 1, stopped 
     results.push(r);
     on.result?.(r);
   };
-  const crash = () => (frame.errors.length ? `The app crashed: ${frame.errors[0]}` : '');
-
-  /** Looks until what it wants is there. A slow computer needs longer for everything, so it gives up only when nothing on the
-      screen has changed for a while. */
-  const watch = async want => {
-    let seen = await frame.ask('look');
-    const began = performance.now();
-    let changed = began;
-    while (!seen.late && !want(seen) && !crash() && !stopped()) {
-      const now = performance.now();
-      if (now - changed > 1800 || now - began > 4500) break;
-      await wait(120);
-      const next = await frame.ask('look');
-      if (next.text !== seen.text) changed = performance.now();
-      seen = next;
-    }
-    return seen;
-  };
-
-  const step = async s => {
-    if (s.wait) { await wait(Math.min(2500, +s.wait || 0)); return ''; }
-    const typing = s.type !== undefined;
-    const name = typing ? s.into : s.tap;
-    const says = (text, texts) => list(texts).find(t => plain(text).includes(plain(t)));
-    const { parts = [], text = '', late } = await watch(now => {
-      if (name !== undefined) return find(now.parts || [], name, typing);
-      return s.see !== undefined ? says(now.text, s.see) !== undefined : says(now.text, s.hide) === undefined;
-    });
-    if (late) return 'The app stopped answering.';
-    if (name !== undefined) {
-      const part = find(parts, name, typing);
-      if (!part) return `There is no ${typing ? 'box' : 'button'} called ${quote(name)}. I can see: ${parts.filter(p => field(p) === typing).map(p => quote(p.label)).slice(0, 8).join(', ') || 'none'}.`;
-      const at = await frame.ask('where', { i: part.i });
-      on.finger?.(at.x, at.y, false);
-      await wait(150 * pace);
-      on.finger?.(at.x, at.y, true);
-      await frame.ask(typing ? 'type' : 'tap', { i: part.i, value: String(s.type ?? '') });
-      await wait(110 * pace);
-      return '';
-    }
-    if (s.see !== undefined) {
-      return says(text, s.see) !== undefined ? '' : `The screen should say ${list(s.see).slice(0, 3).map(quote).join(' or ')}. It says: ${quote(text.slice(0, 60))}`;
-    }
-    const bad = says(text, s.hide);
-    return bad === undefined ? '' : `The screen says ${quote(bad)}.`;
-  };
 
   on.start?.(OPENS);
   const opened = await open();
-  report(OPENS, crash() || (opened ? '' : 'It did not start.'));
+  report(OPENS, crash(frame) || (opened ? '' : 'It did not start.'));
   if (stopped()) { frame.dispose(); return results; }
   if (opened) {
     const look = await frame.ask('look');
@@ -98,9 +105,10 @@ export async function testApp(html, checks, { place, on = {}, pace = 1, stopped 
       if (stopped()) break;
       on.start?.(check.name);
       await open();
+      const step = hand(frame, { finger: on.finger, pace, stopped });
       let why = '';
       for (const s of check.steps) {
-        why = await step(s) || crash();
+        why = await step(s) || crash(frame);
         if (why || stopped()) break;
       }
       if (stopped()) break;

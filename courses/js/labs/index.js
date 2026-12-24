@@ -91,6 +91,23 @@ export const LABS = {
       <g fill="#A9AEBD"><text x="308" y="64" text-anchor="end">works</text><text x="52" y="86">write history.html, chapter 1 of 8</text><text x="52" y="155">“Done! The list shows all orders.”</text><text x="52" y="224">“Where do I find the key?”</text></g>
       <g font-weight="600" fill="#0F1219" text-anchor="middle"><rect x="212" y="118" width="98" height="22" rx="6" fill="#F1EFE9"/><text x="261" y="134">says it’s done</text><rect x="244" y="187" width="66" height="22" rx="6" fill="#FFE07F"/><text x="277" y="203">asks you</text></g></g>`),
   },
+  version2: {
+    title: 'Version 2',
+    line: 'Use a small app like the people it’s for, and find what stops them. Repair that with one message each. Then make it good.',
+    short: 'From very basic to a real app',
+    mins: 8,
+    wide: false,
+    dense: true,
+    load: () => import('./version2.js'),
+    art: wrap(`<rect x="22" y="22" width="316" height="236" rx="20" fill="#0F1219"/>
+      <clipPath id="v2a"><rect x="38" y="38" width="136" height="204" rx="6"/></clipPath><clipPath id="v2b"><rect x="186" y="38" width="136" height="204" rx="13"/></clipPath>
+      <g clip-path="url(#v2a)" font-family="Figtree, sans-serif" font-size="14" fill="#33363E"><path fill="#fff" d="M38 38h136v204H38z"/><path fill="#E6E6E6" d="M38 38h136v32H38z"/><text x="46" y="59" font-weight="700">Lost &amp; Found at t…</text>
+      <path d="M46 108h120M46 142h120M46 176h120M46 210h120" stroke="#C9CBD0" stroke-width="1.5"/><g font-weight="700"><text x="46" y="95">Thu</text><text x="46" y="129">Fri</text><text x="46" y="163">Sat</text><text x="46" y="197">Sun</text><text x="46" y="231">Sun</text></g>
+      <text x="78" y="95">Umbrella</text><text x="78" y="129">Keys</text><text x="78" y="163">Backpack</text><text x="78" y="197">Purse</text><text x="78" y="231">Teddy bear</text></g>
+      <g clip-path="url(#v2b)" font-family="Figtree, sans-serif" fill="#13231C"><path fill="#F5F9F6" d="M186 38h136v204H186z"/><path fill="#14493A" d="M186 38h136v38H186z"/><text x="198" y="63" font-size="17" font-weight="700" fill="#fff">Lost &amp; Found</text>
+      <path d="M198 133h112M198 189h112" stroke="#D3DFD8" stroke-width="1.5"/><g font-size="22" font-weight="700"><text x="198" y="106">Keys</text><text x="198" y="162">Purse</text><text x="198" y="218">Teddy bear</text></g>
+      <g font-size="14" fill="#5B6B63"><text x="198" y="123">Fri</text><text x="198" y="179">Sun</text><text x="198" y="235">Sun</text></g></g>`),
+  },
 };
 
 /** Played sideways? Some labs always are. The others lie down where that makes them clearly bigger, as on most computers. */

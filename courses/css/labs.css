@@ -159,7 +159,7 @@
 @container (min-width: 600px) { .land .s-build { grid-template-columns: 1fr 1fr; } .land .s-group:last-child { grid-area: 1 / 2 / 3; } .land .t-sheet:has(.s-build) { --page: 900px; } }
 .land.short .lab-swap .t-card { min-height: 0; } .land.short .lab-swap .t-body { gap: 6px; }
 @container (min-width: 900px) and (min-height: 412px) { .land .s-build .t-set { min-height: 40px; padding-block: 3px; } }
-@container (min-width: 900px) and (min-height: 460px) { .land :is(.lab-swap, .lab-build) .t-opts { gap: 5px; } .land :is(.lab-swap, .lab-build) .t-opts button { min-height: 42px; padding-block: 4px 5px; } }
+@container (min-width: 900px) and (min-height: 460px) { .land :is(.lab-swap, .lab-build, .lab-version2) .t-opts { gap: 5px; } .land :is(.lab-swap, .lab-build, .lab-version2) .t-opts button { min-height: 42px; padding-block: 4px 5px; } .land .lab-version2 .t-body { gap: 6px; } }
 
 /* 2. The gate */
 .g-did { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 2px; }
@@ -265,13 +265,13 @@
 .b-voice { margin: 0; padding: 12px 15px 14px; border-radius: 4px 14px 14px; background: var(--g1); text-wrap: pretty; }
 .b-voice small { display: block; margin-bottom: 4px; font-size: 14px; color: var(--gd); }
 .b-bench { flex: 1; min-height: 0; position: relative; margin: 6px 10px 10px; }
-.b-phone { position: absolute; left: 50%; top: 0; transform-origin: 50% 0; border-radius: 16px; overflow: hidden; background: var(--g1); }
+.b-phone { position: absolute; top: 0; transform-origin: 0 0; border-radius: 16px; overflow: hidden; background: var(--g1); }
 .b-app, .b-app iframe, .b-phone .b-text { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .b-phone .b-text { padding: 12px 14px; background: var(--g1); color: var(--gd); white-space: pre; overflow: hidden; opacity: 0; pointer-events: none; }
 .b-phone.writing .b-text { opacity: 1; } .b-phone:not(.writing, :has(iframe)) { visibility: hidden; }
 .b-finger { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: rgba(15, 18, 25, .3); border: 2px solid #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .45); transition: transform .15s; pointer-events: none; }
 .b-finger.tap { background: rgba(15, 18, 25, .72); }
-.lab-build .t-card { min-height: 214px; }
+:is(.lab-build, .lab-version2) .t-card { min-height: 214px; }
 .port .lab-build [data-mode=build] { max-height: 46%; }
 .b-note, .b-comment { position: relative; }
 .b-note textarea, .b-comment input, .b-face input { display: block; width: 100%; padding: 10px 14px; border: 1px solid rgba(245, 243, 238, .3); border-radius: 12px; background: var(--g1); color: inherit; font: 400 16px/1.42 var(--text); }
@@ -292,3 +292,14 @@
 .tool pre.b-code { max-width: 100%; font-size: 13px; }
 .land .b-bench { margin: 4px 10px 0; }
 .land .b-note textarea { height: 86px; min-height: 0; } .land .b-wishes { gap: 5px; } .land .b-wishes .t-set { min-height: 42px; padding-block: 3px; }
+
+/* 7. Version 2 */
+.port .lab-version2 :is([data-mode=write], [data-mode=send]) { min-height: min(362px, 43cqh); }
+.v-said { padding: 7px 12px 8px; border: 1.5px solid rgba(245, 243, 238, .3); border-radius: 13px 13px 4px 13px; text-wrap: pretty; }
+@container (max-width: 800px) { .land .lab-version2 :is(.t-opts button, .v-said, .t-sum) { font-size: 15px; line-height: 1.3; } .land .v-said { padding: 5px 11px 6px; } .land .lab-version2 .t-body { gap: 7px; } .land .lab-version2 .t-title b { font-size: 15.5px; } }
+.v-notes .t-set { padding-block: 7px; } .v-notes small { display: block; margin: 1px 0 0; white-space: normal; font-size: 14px; }
+.v-end { display: grid; gap: 13px; } .v-end > :first-child { display: grid; gap: 4px; }
+.v-both { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 470px; }
+.v-mini { margin: 0; display: grid; gap: 6px; } .v-mini > div { position: relative; aspect-ratio: 375 / 590; overflow: hidden; border-radius: 10px; background: #fff; } .v-mini iframe { position: absolute; left: 0; top: 0; width: 375px; height: 590px; border: 0; transform-origin: 0 0; }
+.v-mini figcaption { font-size: 14px; color: var(--gd); }
+@container (min-width: 540px) { .land .v-end { grid-template: auto 1fr / 1fr auto; gap: 14px 26px; } .land .v-both { grid-area: 1 / 2 / 3; grid-template-columns: repeat(2, clamp(120px, 24cqh + 70px, 240px)); } .land .t-sheet:has(.v-end) { --page: 940px; } }
