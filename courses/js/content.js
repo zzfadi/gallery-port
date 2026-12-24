@@ -48,11 +48,12 @@ export class Content {
 
   topic(id) { return id === this.round.id ? this.round : this.topics.find(t => t.id === id); }
   card(id) { return this.byCard.get(id)?.card; }
-  /** The next lesson of the same course. */
-  nextTopic(id) {
+  /** The next lesson of the same course. After the last one: the first that has no sticker yet. So whoever had finished the
+      course finds a lesson that came later, wherever it stands. */
+  nextTopic(id, { stickers }) {
     const topic = this.topic(id);
     const list = this.topics.filter(t => t.course === topic?.course);
-    return list[list.indexOf(topic) + 1];
+    return list[list.indexOf(topic) + 1] || list.find(t => t !== topic && !stickers[t.id]);
   }
 
   /** Where a file really lives: next to this page if it was bundled, otherwise on the media bucket. */
@@ -92,7 +93,7 @@ export class Content {
         return last ? [card, ...waiting.splice(0, OLD).map(idea => this.again(idea, store, topic, card.id))] : [card];
       });
     }
-    const next = topic.round ? null : this.nextTopic(topicId) || (waiting.length ? this.round : null);
+    const next = topic.round ? null : this.nextTopic(topicId, state) || (waiting.length ? this.round : null);
     return [
       { type: 'cover', id: `cover-${topicId}`, topic },
       ...cards.map(card => ({ ...card, topic })),
@@ -128,11 +129,11 @@ export class Content {
     return done && this.due(store).length ? [this.round.id, ''] : [topic.id, left.card];
   }
   /** Where somebody goes on in one course. After the end of a lesson that is the next one. */
-  resume(course, { places, at: last, stickers }) {
-    const place = places[course.id] || last;
+  resume(course, state) {
+    const place = state.places[course.id] || state.at;
     const topic = place && this.topic(place.topic);
     if (topic?.course !== course) return null;
-    const next = place.card === `end-${topic.id}` && stickers[topic.id] && this.nextTopic(topic.id);
+    const next = place.card === `end-${topic.id}` && state.stickers[topic.id] && this.nextTopic(topic.id, state);
     return next ? { topic: next } : { topic, card: place.card };
   }
 

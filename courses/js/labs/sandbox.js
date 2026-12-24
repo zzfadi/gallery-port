@@ -16,6 +16,11 @@ const DRIVER = `(() => {
   };
   addEventListener('error', e => say('error', { text: String(e.message).slice(0, 300) }));
   addEventListener('unhandledrejection', e => say('error', { text: String(e.reason && e.reason.message || e.reason).slice(0, 300) }));
+  addEventListener('keydown', e => {
+    const at = document.activeElement;
+    if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape' || (e.key.length === 1 && e.key !== ' ' && !(at && at.matches('input,select,textarea,[contenteditable]')))) say('key', { key: e.key });
+  });
   for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { say('error', { text: k + '() does not work inside the phone' }); return k === 'confirm' ? true : null; };
   const seen = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > .05; };
   const label = el => (el.getAttribute('aria-label') || (el.labels && el.labels[0] && el.labels[0].innerText) || el.innerText || el.placeholder || el.value || el.name || el.tagName).trim().replace(/\\s+/g, ' ').slice(0, 60);
@@ -60,7 +65,8 @@ export function seal(html, id, saved = null) {
   return doc.replace(/<html[^>]*>/i, m => `${m}<head>${head}</head>`);
 }
 
-export function appFrame(html, { title = 'App', saved = null, onError, onSave } = {}) {
+/** `onKey` gets the keys that were pressed in the app and that it had no use for. */
+export function appFrame(html, { title = 'App', saved = null, onError, onSave, onKey } = {}) {
   const id = uid();
   const errors = [];
   const waiting = new Map();
@@ -76,6 +82,7 @@ export function appFrame(html, { title = 'App', saved = null, onError, onSave } 
     const m = e.data;
     if (m.type === 'ready') go(true);
     if (m.type === 'error') { errors.push(String(m.text)); onError?.(String(m.text)); }
+    if (m.type === 'key') onKey?.(String(m.key));
     if (m.type === 'answer') { waiting.get(m.n)?.(m.out); waiting.delete(m.n); }
     if (m.type === 'save' && typeof m.data === 'string' && m.data.length <= MOST) {
       try { onSave?.(JSON.parse(m.data)); } catch { /* not JSON: not ours */ }

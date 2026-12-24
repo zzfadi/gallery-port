@@ -11,7 +11,7 @@ import { awards } from './awards.js';
 import { LABS, lies } from '../labs/index.js';
 
 const TABS = [['home', 'Home', 'home'], ['feed', 'Feed', 'feed'], ['topics', 'Lessons', 'topics'], ['labs', 'Labs', 'labs'], ['you', 'You', 'you']];
-const LIGHT = new Set(['yellow', 'paper', 'coral']); // topic colours that carry dark text
+const LIGHT = new Set(['yellow', 'paper', 'coral', 'mint']); // topic colours that carry dark text
 
 export function createApp({ root, content, store, sound, env, view }) {
   const bus = emitter();

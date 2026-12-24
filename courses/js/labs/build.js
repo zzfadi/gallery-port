@@ -11,7 +11,7 @@ import { GAMES, NOTES, REAL, TRIES } from './build-jobs.js';
 const RANK = ['Round 1 of 3', 'Round 2 of 3', 'Round 3 of 3'];
 const LEARNED = [
   'Version 1 does one job, from start to end. The rest goes on a list.',
-  'Try what careless people do. Then write what you did, what happened, and what should have happened.',
+  'Try what careless people do. Then write what you did, what you saw, and what you want instead.',
 ];
 const TRYING = [
   'The agent says that everything works.',

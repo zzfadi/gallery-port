@@ -444,7 +444,7 @@ function end(card, app) {
     const steps = content.steps(topic, state);
     const open = steps.filter(s => !s.done);
     const got = !open.length || !!state.stickers[topic.id];
-    const next = content.nextTopic(topic.id);
+    const next = content.nextTopic(topic.id, state);
     const asked = idea => topic.cards.find(c => c.type === 'quiz' && c.idea === idea.id) || idea.questions[0];
     const back = ({ idea, lab }) => app.openCard((lab || asked(idea)).id);
     const kept = steps.filter(s => s.kept).length;
